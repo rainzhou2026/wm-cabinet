@@ -1,3 +1,4 @@
+import {drawingTools,drawingLayers} from './draft-tools.js'
 import {$,$$,esc,icon,button as b,field as f,options,read,readFields,setKey,toast,api,upload} from './ui.js'
 import {source,onMissingPhoto,allParts,brandParts,product,enrichModels} from './appearance.js'
 import {productView,partDetail} from './catalog.js'
@@ -10,7 +11,7 @@ import {uid,faces,colors,size,pinMap,nextNo,clonePart,replacePart,wire,template}
 import {library,inspector,projectFields,deviceFields,grid,sheet} from './panels.js'
 import {editSite} from './audit.js'
 
-const s={view:innerWidth>=1220?'both':'2d',left:brandParts.length?'catalog':'library',brand:'',category:'',right:'props',query:'',face:'panel',tool:'select',start:'',id:'',snap:true,showNo:true,zoom:1,dx:0,dy:0,drawer:''}
+const s={view:innerWidth>=1220?'both':'2d',left:brandParts.length?'catalog':'library',brand:'',category:'',right:'props',query:'',face:'panel',tool:'select',start:'',id:'',snap:true,layers:drawingLayers(),zoom:1,dx:0,dy:0,drawer:''}
 let p,a,stamp,dirty,scene,drag,opening3d,busy=false,epoch=0,undo=[],redo=[]
 const device=()=>p.devices.find(d=>d.id===s.id), wireAt=()=>p.wires.find(w=>w.id===s.id)
 const current=()=>device()||wireAt()||p
@@ -34,6 +35,7 @@ function recoverable(){
   catch{toast('浏览器暂存空间不足，请手动保存',true)}
 }
 function setProject(data){
+  editorTools.reset();Object.assign(s.layers,drawingLayers())
   p=data.p; a=data.analysis; stamp=data.stamp; dirty=!!data.dirty
   undo=[];redo=[]; epoch++
   Object.assign(s,{id:p.devices.find(d=>d.catalogId==='opta-03'||d.kind===(p.number==='VCM-IO'?'board':'drive'))?.id||'',start:'',tool:'select',drawer:'',face:'panel',right:'props',query:''})
@@ -51,16 +53,17 @@ async function switchProject(action) {
   setProject(data)
 }
 function renderHead(){
+  const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl+'
   $('#head').innerHTML=`<div class="brand"><img src="mark.svg" alt="">电控柜工作台</div>${sep}
     <button class="project" data-act="projects"><span>${esc(p.title)}</span><b>${esc(p.revision)}</b>${icon('ChevronDown',14)}</button><span class="status">${p.status}</span>
     <div class="space"></div><small class="save-state">${icon(dirty?'HardDrive':'CircleCheck',14)} ${dirty?'已暂存':stamp?'已保存':'本地工程'}</small>
     ${b('configure','Workflow','按需求配柜','','border')}
-    <div class="split">${b('save','Save','保存','保存 ⌘S')}${b('revision','ChevronDown','','另存为新版本')}</div>
+    <div class="split">${b('save','Save','保存','保存 '+mod+'S')}${b('revision','ChevronDown','','另存为新版本')}</div>
     ${b('eplan','FileBox','生成 EPLAN 工程','','border')}${b('export','Download','导出生产包','','primary')}`
   $('#toolbar').innerHTML=`<div class="row">${b('new','FilePlus2','新建')}${b('projects','FolderOpen','打开')}${b('settings','Settings2','工程设置')}${sep}
-    ${b('undo','Undo2','','撤销 ⌘Z','',!undo.length)}${b('redo','Redo2','','重做 ⇧⌘Z','',!redo.length)}${b('copy','Copy','','复制器件 ⌘D','',!device())}${b('delete','Trash2','','移除选中对象','',current()===p)}${sep}
-    ${act('tool',s.tool,'select','MousePointer2','选择')}${act('tool',s.tool,'wire','Cable','接线')}${b('template','Workflow','回路模板')}${b('issues','ShieldCheck','校验')}${sep}
-    ${b('snap','Magnet','','网格吸附 · 5 mm',s.snap?'on':'')}${b('numbers',s.showNo?'Eye':'EyeOff','','显示或隐藏线号',s.showNo?'on':'')}
+    ${b('undo','Undo2','','撤销 '+mod+'Z','',!undo.length)}${b('redo','Redo2','','重做 '+mod+'Shift+Z','',!redo.length)}${b('copy','Copy','','复制器件 '+mod+'D','',!device())}${b('delete','Trash2','','移除选中对象','',current()===p)}${sep}
+    ${act('tool',editorTools.active?'':s.tool,'select','MousePointer2','选择')}${act('tool',s.tool,'wire','Cable','接线')}${b('template','Workflow','回路模板')}${b('issues','ShieldCheck','校验')}${sep}
+    ${b('snap','Magnet','','网格吸附 · 5 mm',s.snap?'on':'')}${b('numbers',s.layers.numbers?'Eye':'EyeOff','','显示或隐藏线号',s.layers.numbers?'on':'')}
     </div><div class="space"></div><div class="toggle">${act('view',s.view,'2d','SquareDashed','二维')}${act('view',s.view,'3d','Box','三维')}${act('view',s.view,'both','Columns2','双视图')}</div>`
 }
 function renderLib(){
@@ -71,7 +74,7 @@ function renderLib(){
 }
 function renderRight(reset=false){
   const node=$('#inspector'),y=reset?0:node.scrollTop
-  $('#rtabs').innerHTML=act('right',s.right,'props','SlidersHorizontal','属性')+act('right',s.right,'pins','CircleDot','端子')+act('right',s.right,'issues','','校验结果')+`<span class="count" title="冲突数">${a.issues.filter(i=>i.level==='冲突').length}</span>`
+  $('#rtabs').innerHTML=act('right',s.right,'props','SlidersHorizontal','属性')+act('right',s.right,'pins','CircleDot','端子')+act('right',s.right,'issues','','校验结果')+`<span class="count" title="校验项合计">${a.issues.length}</span>`
   node.innerHTML=inspector(p,a,s)
   node.scrollTop=y
 }
@@ -81,6 +84,7 @@ function repaint(){
   frame.innerHTML=draw(p,a,s,frame.getBoundingClientRect())
   $('#zoom').innerHTML=b('minus','Minus','','缩小')+b('fit','',Math.round(s.zoom*100)+'%','复位视图')+b('plus','Plus','','放大')+sep+b('focus','Scan','','定位选中对象 F')
   $('#surfaces').innerHTML=Object.entries(faces).map(([key,label])=>act('face',s.face,key,'',label)).join('')
+  editorTools.refresh()
   $('#hint').textContent=s.tool==='wire'?(s.start?(pinMap(p).get(s.start)?.label||'')+' → 请选择终点':'请选择起点端子')+' · Esc 退出':''
 }
 function update3D(){
@@ -94,7 +98,7 @@ function update3D(){
   }
 }
 function renderSheet(){
-  $('#bottomtabs').innerHTML=b('front','PanelTop','整柜实物接线')+b('procure','Boxes','已有硬件与采购')+b('connections','Cable','器件接线图')+act('drawer',s.drawer,'wires','Table2','接线表 '+p.wires.length)+act('drawer',s.drawer,'changes','GitCompareArrows','变更记录 '+a.changes.length)+act('drawer',s.drawer,'feedback','ClipboardList','实装反馈')+'<div class="space"></div>'+b('toggle',s.drawer?'ChevronDown':'ChevronUp','',s.drawer?'收起表格':'展开表格')
+  $('#bottomtabs').innerHTML=b('front','PanelTop','整柜接线图')+b('procure','Boxes','库存与采购')+b('connections','Cable','器件接线图')+act('drawer',s.drawer,'wires','Table2','接线表 '+p.wires.length)+act('drawer',s.drawer,'changes','GitCompareArrows','变更记录 '+a.changes.length)+act('drawer',s.drawer,'feedback','ClipboardList','实装反馈')+'<div class="space"></div>'+b('toggle',s.drawer?'ChevronDown':'ChevronUp','',s.drawer?'收起表格':'展开表格')
   $('#sheet').innerHTML=sheet(p,a,s)
   $('#sheet').hidden=!s.drawer
 }
@@ -457,6 +461,10 @@ function focus(){
 }
 async function handle(action){
   const [key,val,rev]=action.split(':'),d=device(),w=wireAt()
+  if(['face','view','tool','fit','focus','front','connections','procure','issues'].includes(key)){
+    editorTools.reset()
+    $('#toolbar [data-act="tool:select"]')?.classList.toggle('on',s.tool==='select')
+  }
   switch(key){
     case 'close':dialog.close();return
     case 'new':return newProject()
@@ -492,7 +500,7 @@ async function handle(action){
       await save()
     })
     case 'opta':return switchProject(()=>api('new',{sample:'opta'}))
-    case 'front':return openFront(p,a,id=>select(id),()=>handle('procure').catch(warn))
+    case 'front':return openFront(p,a,id=>select(id),()=>handle('procure').catch(warn),()=>handle('issues').catch(warn))
     case 'only-imported':
       s.onlyImported=!s.onlyImported;s.query=s.brand=s.category='';renderLib();return
     case 'oem':{
@@ -543,7 +551,7 @@ async function handle(action){
     },'应用设置')
     case 'view':s.view=val;resetZoom();break
     case 'face':s.face=val;resetZoom();if(d&&d.face!==val)s.id='';if(!w)s.right='props';break
-    case 'tool':s.tool=val;s.start='';if(val==='wire')s.right='pins';break
+    case 'tool':s.tool=val;s.start='';if(val==='wire'){s.right='pins';s.layers.devices=true;s.layers.wires=true}break
     case 'left':s.left=val;s.query='';break
     case 'right':s.right=val;return renderRight(true)
     case 'drawer':s.drawer=s.drawer===val?'':val;return renderSheet()
@@ -624,10 +632,10 @@ async function handle(action){
       return commit(prev)
     }
     case 'snap':s.snap=!s.snap;break
-    case 'numbers':s.showNo=!s.showNo;break
+    case 'numbers':s.layers.numbers=!s.layers.numbers;if(s.layers.numbers)s.layers.wires=true;break
     case 'fit':resetZoom();return repaint()
     case 'focus':return focus()
-    case 'plus':case 'minus':s.zoom=Math.min(8,Math.max(.25,s.zoom*(key==='plus'?1.2:1/1.2)));return repaint()
+    case 'plus':case 'minus':s.zoom=Math.min(14,Math.max(.25,s.zoom*(key==='plus'?1.2:1/1.2)));return repaint()
     case 'break':{
       const prev=begin();d.disabled=!d.disabled
       return commit(prev,d.disabled?'已断开 '+d.tag+'，校验可定位受影响的导线':'已恢复 '+d.tag)
@@ -688,6 +696,31 @@ function local(e) {
   return new DOMPoint(e.clientX,e.clientY).matrixTransform($('#paper').getScreenCTM().inverse())
 }
 const canvas=$('#draft')
+const editorTools=drawingTools({
+  host:$('#two'),bar:$('#view-actions'),surface:canvas,layers:s.layers,
+  activate(){s.tool='select';s.start='';renderHead();repaint()},
+  redraw(){renderHead();repaint()},
+  toPlan:pt=>{
+    const box=canvas.getBoundingClientRect()
+    return local({clientX:box.left+pt.x,clientY:box.top+pt.y})
+  },
+  toScreen:pt=>{
+    const box=canvas.getBoundingClientRect()
+    const q=new DOMPoint(pt.x,pt.y).matrixTransform($('#paper').getScreenCTM())
+    return {x:q.x-box.left,y:q.y-box.top}
+  },
+  plane:pt=>{
+    const d=p[s.face]
+    return s.face!=='field'&&d&&pt.x>=0&&pt.y>=0&&pt.x<=d.w&&pt.y<=d.h?s.face:null
+  },
+  frame:(u,v)=>{
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    const factor=Math.min((w-30)/Math.abs(u.x-v.x),(h-30)/Math.abs(u.y-v.y),14/s.zoom)
+    s.dx=(w/2+12+s.dx-(u.x+v.x)/2)*factor-12
+    s.dy=(h/2+10+s.dy-(u.y+v.y)/2)*factor-10
+    s.zoom*=factor;repaint();renderHead()
+  }
+})
 canvas.onpointerdown=e=>{
   if(e.button>1)return
   const pin=e.target.closest('[data-pin]')?.dataset.pin
@@ -727,7 +760,7 @@ canvas.onpointerup=canvas.onpointercancel=()=>{
 canvas.onwheel=e=>{
   e.preventDefault()
   const before=s.zoom,rect=canvas.getBoundingClientRect()
-  s.zoom=Math.max(.25,Math.min(8,s.zoom*Math.exp(-e.deltaY*.0015)))
+  s.zoom=Math.max(.25,Math.min(14,s.zoom*Math.exp(-e.deltaY*.0015)))
   s.dx+=(e.clientX-rect.left-rect.width/2-s.dx-12)*(1-s.zoom/before)
   s.dy+=(e.clientY-rect.top-rect.height/2-s.dy-10)*(1-s.zoom/before)
   repaint()
@@ -746,6 +779,7 @@ canvas.ondrop=e=>{
 }
 document.addEventListener('keydown',e=>{
   if(dialog.open||!p)return
+  if(e.key==='Escape'&&editorTools.escape()){e.preventDefault();renderHead();return}
   const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey
   if(mod&&key==='s'){
     e.preventDefault();document.activeElement.blur();setTimeout(()=>save().catch(warn),50);return

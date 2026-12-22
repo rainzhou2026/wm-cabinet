@@ -1,3 +1,4 @@
+import {visiblePart} from './draft-tools.js'
 import {wireDiameter} from './cable.js'
 import {colors,world,pinMap} from './model.js'
 export const hue=w=>Object.hasOwn(colors,w.color)?colors[w.color]:'#476177'
@@ -101,7 +102,7 @@ function axisDetails(c,p,view,strip,text){
   }
 }
 
-function unfolded(c,p,images,view){
+function unfolded(c,p,images,view,layers){
   const devices=new Map(p.devices.map(d=>[d.id,d]))
   const layer=i=>({rail:0,duct:1}[devices.get(i.id).kind]??2)
   const text=(s,x,y,width,size,color=ink)=>{
@@ -204,6 +205,7 @@ function unfolded(c,p,images,view){
   }
   for(const item of [...view.items].sort((a,b)=>layer(a)-layer(b))){
     const {x,y,w,h,id,tag,mode}=item,d=devices.get(id)
+    if(layers&&!visiblePart(d,layers))continue
     const img=images.get(id+(mode==='face'?'-face':''))
     c.save()
     if(mode==='face'){
@@ -211,14 +213,14 @@ function unfolded(c,p,images,view){
       box(c,-w/2-.8,-h/2-.2,w+2,h+2,w/2+1,'#7a8996')
       c.save();c.beginPath();c.arc(0,0,w/2,0,Math.PI*2);c.clip()
       if(img)c.drawImage(img,-w/2,-h/2,w,h)
-      c.restore();caption(c,tag,0,h/2+8,59,13,ink,'#fbfcfd',8.6)
+      c.restore();if(!layers)caption(c,tag,0,h/2+8,59,13,ink,'#fbfcfd',8.6)
     }else if(d.boundary){
       const field=d.face==='field'
       box(c,x,y,w,h,1.2,field?'#657683':'#254258')
       for(const t of d.pins)caption(c,t.no,x+w*t.x/d.w,y+h/2,16,7.5,'#fff','#ffffff00',5)
       const head=field?tag+'  端部绝缘':tag+'  '+d.name
       const sy=field||d.pins[0]?.y===0?y+h+6.5:y-5.7
-      caption(c,head,x+w/2,sy,Math.max(36,head.length*5.2),9,ink,'#fdfefb',5.6)
+      if(!layers)caption(c,head,x+w/2,sy,Math.max(36,head.length*5.2),9,ink,'#fdfefb',5.6)
     }else{
       const stock=layer(item)<2
       c.translate(x+w/2,y+h/2)
@@ -232,6 +234,8 @@ function unfolded(c,p,images,view){
       c.restore()
       if(stock){
         if(d.kind==='duct')box(c,-w/2,-h/2,w,h,.4,'#e5edf2aa')
+      }else if(layers){
+        // 交互视图的位号和端子号在缩放后单独绘制。
       }else if(d.kind==='terminal'){
         c.rotate(-Math.PI/2);caption(c,d.tag,0,0,11.4,4.9,ink,'#fffeee',3.1)
       }else if(d.face==='door'){
@@ -276,8 +280,8 @@ function unfolded(c,p,images,view){
   }
 }
 
-export function cabinet(c,p,images,view=null){
-  if(view)return unfolded(c,p,images,view)
+export function cabinet(c,p,images,view=null,layers=null){
+  if(view)return unfolded(c,p,images,view,layers)
   const {w,h}=p.panel
   const steel=c.createLinearGradient(0,0,w,h)
   ;['#f2f5f5','#bbc3c7','#e1e6e6','#ccd3d6'].forEach((v,i)=>steel.addColorStop(i/3,v))
@@ -290,12 +294,13 @@ export function cabinet(c,p,images,view=null){
   }
   const layer=d=>d.kind==='rail'?0:d.kind==='duct'?1:2
   for(const d of p.devices.filter(d=>d.face==='panel').sort((a,b)=>layer(a)-layer(b))){
+    if(layers&&!visiblePart(d,layers))continue
     const [w,h]=[d.w,d.h],img=images.get(d.id)
     c.save()
     c.translate(...world(d,{x:0,y:0}));c.rotate(d.rotation*Math.PI/180)
     if(d.boundary){
       box(c,0,0,w,h,1,'#23394b')
-      caption(c,d.tag,-10,h*.5,16,7,ink,'#fffffa',4.5)
+      if(!layers)caption(c,d.tag,-10,h*.5,16,7,ink,'#fffffa',4.5)
       for(const t of d.pins)caption(c,t.no,t.x,t.y-6,11,6,'white','#23394b',4)
       c.restore();continue
     }
@@ -310,7 +315,7 @@ export function cabinet(c,p,images,view=null){
     if(d.kind==='duct'){
       const vert=w<h
       box(c,vert?1.9:0,vert?0:1.9,w-(vert?3.8:0),h-(vert?0:3.8),.3,'#4c617647')
-    }else if(!stock){
+    }else if(!stock&&!layers){
       const wide=d.kind!=='terminal',labelWidth=wide?Math.min(35,w*.85):Math.min(w*.92,19)
       caption(c,d.tag,w/2,wide?h*.47:h*.5,labelWidth,wide?7.2:6.2,ink,'#fffef3',wide?5.2:4.4)
       if(wide&&h>48&&w>38)caption(c,d.order||d.model,w/2,h*.47+6,labelWidth,4.7,'#eaf2fc','#152a3c',3.25)
@@ -352,7 +357,7 @@ function marker(c,x,y,no,{d,t},toward){
   }
   c.restore()
 }
-export function paintWires(c,entries,selected,labels){
+export function paintWires(c,entries,selected,labels,screenScale=0){
   c.lineCap='round';c.lineJoin='round'
   const ids=[],markers=[]
   for(const item of entries){
@@ -361,7 +366,7 @@ export function paintWires(c,entries,selected,labels){
     if(selected&&!active)continue
     const col=hue(w)
     const thickness=Math.max(.85,Math.min(1.65,wireDiameter(w)*.69))
-    if(active){c.strokeStyle='#ffdb65';c.lineWidth=thickness+2.6;c.stroke(path)}
+    if(active){c.strokeStyle='#ffda52';c.lineWidth=Math.max(thickness+2.6,screenScale?5/screenScale:0);c.stroke(path)}
     for(const [delta,color] of [[.8,'#f2f6f6e0'],[.36,'#19273c'],[0,col]]){
       c.strokeStyle=color;c.lineWidth=thickness+delta;c.stroke(path)
     }
@@ -385,6 +390,22 @@ export function paintWires(c,entries,selected,labels){
     }
   }
   for(const values of markers)marker(c,...values)
+  if(screenScale&&ids.length){
+    // 在低倍全图下保持端子代号可读，相邻端点的标注分置于连线两侧。
+    const k=1/screenScale,dy=ids[0][1]<=ids[1][1]?-1:1
+    const matrix=c.getTransform()
+    for(const [i,[x,y,label]] of ids.entries()){
+      const width=Math.max(48,8*label.length+12)*k
+      const px=Math.min((c.canvas.width-matrix.e)/matrix.a-width/2-3*k,Math.max(x,-matrix.e/matrix.a+width/2+3*k))
+      const py=Math.min((c.canvas.height-matrix.f)/matrix.d-13*k,Math.max(y+(i?-dy:dy)*24*k,-matrix.f/matrix.d+13*k))
+      c.beginPath();c.moveTo(x,y);c.lineTo(px,py);c.lineWidth=1.3*k;c.strokeStyle='#41371b';c.stroke()
+      box(c,x-4*k,y-4*k,8*k,8*k,4*k,'#352f1e')
+      box(c,x-2.5*k,y-2.5*k,5*k,5*k,2.5*k,'#ffdf60')
+      box(c,px-width/2-k,py-11*k,width+2*k,22*k,2*k,'#41371b')
+      caption(c,label,px,py,width,20*k,'#1e2830','#ffe082',13*k)
+    }
+    return
+  }
   for(const [x,y,label] of ids){
     const w=Math.max(25,label.length*3.15)
     caption(c,label,x,y>19?y-9:y+9,w,7,ink,'#ffe16e',4.6)

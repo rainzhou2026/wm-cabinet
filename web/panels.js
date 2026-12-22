@@ -52,7 +52,7 @@ function issuePanel(p,a) {
   }
   const item=i=>`<button class="issue" data-act="select:${esc(i.id)}"><div>${badge(i.level,i.level==='冲突'?'red':'amber')} <b>${esc(idName(p,i.id))}</b></div><span>${esc(i.reason)}</span><small>${esc(i.basis)}</small></button>`
   const status=!p.devices.length?'等待布置器件':conflicts.length?'发现 '+conflicts.length+' 项冲突':'结构校验通过'
-  return `<div class="summary ${conflicts.length?'has-conflict':''}">${icon(conflicts.length?'TriangleAlert':'CircleCheck',20)}<div><strong>${status}</strong><small>${p.devices.length} 个对象 · ${p.wires.length} 根线 · ${conflicts.length} 项冲突</small></div></div>`+
+  return `<div class="summary ${conflicts.length?'has-conflict':''}">${icon(conflicts.length?'TriangleAlert':'CircleCheck',20)}<div><strong>${status}</strong><small>${p.devices.length} 个对象 · ${p.wires.length} 根线 · ${conflicts.length} 项冲突 · ${a.issues.length-conflicts.length} 项待核实或建议</small></div></div>`+
     conflicts.filter(i=>!siteKeys.has(i.site)).map(item).join('')+
     auditSummary(a.audit)+
     (a.template?b('template','Workflow','回路模板 · 已匹配 '+a.template.filter(r=>r.status==='保留').length+' / '+a.template.length,'','outline wide'):'')+
@@ -105,9 +105,11 @@ export function inspector(p,a,s){
   const wires=p.wires.filter(w=>d.pins.some(t=>w.from===t.id||w.to===t.id)||a.routes[w.id]?.path.includes(d.id))
   const match=a.audit?.devices?.[d.id],pattern=a.audit?.patterns?.[d.id],boundary=a.audit?.boundaries?.includes(d.id)
   const status=match?badge('自动匹配'):boundary?badge('现场接口'):badge(d.confirmed?'已核对':'待核实',d.confirmed?'':'amber')
-  return `<div class="identity"><button class="preview" data-act="photo" title="查看或更换器件照片">${thumbnail(d)}</button><div><h3>${esc(d.tag)} · ${esc(d.name)}</h3><small>${esc(d.model||'型号待核实')} · ${d.photoFile?(source(d)?'器件照片':'照片缺失'):d.catalogId?(product(d)?.view||'型号已变更'):d.kind==='custom'?'包络':'拟真参考'}　${status}</small></div></div>`+
+  return `<div class="identity"><button class="preview" data-act="photo" title="查看或更换器件照片">${thumbnail(d)}</button><div><h3>${esc(d.tag)} · ${esc(d.name)}</h3><small>${esc(d.model||'型号待核实')}</small><small>${esc(d.brand||'')}　${status}</small></div></div>`+
     flags.filter(i=>!sites.some(t=>t.key===i.site)).map(i=>`<div class="notice red">${esc(i.reason)}</div>`).join('')+
-    (match||pattern?group('资料与工艺',deviceEvidence(match,pattern)):'')+
+    '<div class="device-facts">'+fact('订货号',d.order||'待核实')+fact('外形 mm',[d.w,d.h,d.d].join(' × '))+fact('安装方式',d.mount||'待核实')+
+      (d.pins.length?b('pins:'+d.id,'PlugZap','端子定义　'+d.pins.length+' 个','','link'):'')+'</div>'+
+    (match||pattern?'<details class="device-evidence"><summary>'+icon('ChevronDown',14)+'资料与工艺</summary>'+deviceEvidence(match,pattern)+'</details>':'')+
     sitePanel(p,sites,flags)+
     (d.kind==='duct'?group('线槽网络',b('break','Unplug',d.disabled?'恢复线槽':'断开线槽','','outline wide')):'')+
     group('位置与尺寸',grid(num(d,'x','X',{min:-100000})+num(d,'y','Y',{min:-100000})+num(d,'w','宽 W')+num(d,'h','高 H')+num(d,'d','深 D')+f(d,'rotation','旋转',{0:'0°',90:'90°',180:'180°',270:'270°'}))+

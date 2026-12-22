@@ -1,0 +1,135 @@
+/* 二维布盘与接线图共用的视图工具 */
+.draft-actions{display:flex;gap:3px;align-items:center}
+.draft-actions button{border-radius:2px;gap:5px}
+.draft-actions [aria-pressed=true]{color:#124f82;background:#dcecfb}
+.draft-layers{position:absolute;top:4px;z-index:7;width:175px;max-height:calc(100% - 10px);overflow:auto;border:1px solid #94a1ae;background:white;box-shadow:0 3px 12px #182c4230;padding:4px 0;color:#263949}
+.draft-layers>div{display:flex;align-items:center;justify-content:space-between;padding:0 3px 3px 10px;border-bottom:1px solid #d6dce1}
+.draft-layers label{display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer}
+.draft-layers label:hover{background:#ecf3fa}
+.draft-layers input{accent-color:#105e9a}
+.draft-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.draft-overlay>span{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center;font-size:12px;color:white;background:#233747f5;border:1px solid white;padding:6px 10px;font-variant-numeric:tabular-nums}
+.draft-cross,.draft-cross *, .front-stage canvas.draft-cross:active,.front-stage canvas.draft-cross{cursor:crosshair!important}
+
+/* 工作台、图纸和清单采用同一套紧凑控件。 */
+:root{
+  --ui:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --ink:#222d37;--body:#364451;--line:#cbd1d6;--muted:#657586;
+  --accent:#145f9a;--active:#dcecfb;--light:#edf3f9;--bar:#f4f5f7;
+  --left:clamp(228px,17vw,295px);--right:clamp(290px,21vw,362px);
+  --mono:Consolas,"SFMono-Regular","Microsoft YaHei",monospace;
+}
+body{grid-template-rows:48px 42px minmax(0,1fr) 26px}
+button,a,.preview,.badge,.notice,.field input,.field select,.split,.border,.split button+button,.catalog-filter select,.toggle,.status,.floating,.part-row,.count,.site-card>span>span:last-child{border-radius:2px}
+button,a{font-weight:400;transition:none}
+button:hover,a:hover,.part-row:hover,tr:hover,tr.selected{background:var(--light)}
+button:active:not(:disabled),button.on{background:var(--active);color:var(--accent)}
+:is(button,input,select,summary,a):focus-visible{outline-color:var(--accent)}
+button.primary,header button.primary{background:#1769a8;border:1px solid #2176b7}
+button.primary:hover,header button.primary:hover{background:#125689}
+button.outline:hover,.field :is(input,select):focus,#searchbar:focus-within{border-color:var(--accent);box-shadow:none}
+#head{background:#293a48;padding:0 12px;gap:7px}
+#head .brand{font-size:15px;gap:8px;letter-spacing:0}
+#head .brand img{width:25px;filter:grayscale(1) brightness(1.35)}
+#head .project{font-size:13px}
+#head .project b{font:13px var(--mono)}
+#head :is(.status,.save-state){font-size:12px}
+#head .border{border-color:transparent}
+#head .border:hover{background:#405362}
+#head button:focus-visible{outline-color:#d3e3f1}
+#toolbar,.tabs,.draft-bar,#zoom,.cabinet-scene .scene-tools,.viewlabel,#footer,#libfoot{background:var(--bar)}
+#toolbar{padding:0 10px}
+#toolbar .toggle{border:1px solid var(--line);background:white;padding:0;gap:0}
+#toolbar .toggle button{border-radius:0;min-height:28px}
+#toolbar .toggle button+button{border-left:1px solid var(--line)}
+.toggle .on{box-shadow:none;background:var(--active);color:var(--accent)}
+#left,#right{background:#fff}
+#libtabs,#rtabs,#bottomtabs{height:36px;gap:7px;padding:0 7px}
+#rtabs button,#bottomtabs button{padding:0 7px}
+#rtabs .count{margin:0 0 0 -8px;line-height:17px;color:#4f5d68;height:auto;font:12px var(--mono);background:none;padding:0}
+#searchbar{margin:9px 10px 4px;border:1px solid #c1c9d1;height:30px;border-radius:2px;background:white}
+#lib{padding-inline:6px}
+#libfoot{padding:6px 9px}
+#libfoot button:first-child{min-height:29px}
+#lib .catalog-item .preview{width:43px;height:43px}
+#lib .catalog-item .part-row{padding:5px 4px;min-height:52px}
+#lib .catalog-count{margin:5px;color:#526475}
+#lib .catalog-filter select{height:29px}
+#lib .part-row b{font-weight:600}
+#lib .part-row small,#lib .catalog-item strong{font-size:12px}
+#views{background:#cdd2d6}
+#two{container-type:inline-size;background:#d7dbdf}
+#two .draft-bar,.draft-bar #surfaces{display:flex;align-items:center;gap:2px}
+#two .draft-bar{border-bottom:1px solid #bbc5cf;height:36px;justify-content:space-between;padding:0 6px}
+.draft-bar button{font-size:12px;min-height:28px;padding:0 9px}
+#draft{top:36px}
+#two>.draft-layers{top:38px}
+#two>.draft-overlay{top:36px}
+#two>.draft-overlay span{bottom:52px}
+#zoom{bottom:9px;left:10px;box-shadow:none;border:1px solid #adb7bf;padding:1px}
+#three{border-color:#a1adb7}
+.cabinet-scene{background:#e2e6ea;color:var(--ink)}
+.cabinet-scene .scene-tools{top:0;left:0;right:0;height:36px;justify-content:flex-end;gap:2px;box-shadow:none;border:0;border-bottom:1px solid #bbc5cf;border-radius:0;padding:0 6px}
+.cabinet-scene .scene-tools button{border-radius:2px;min-height:28px}
+.cabinet-scene .scene-tools button:hover,.cabinet-scene .scene-tools button[aria-pressed=true]{background:var(--active);color:var(--accent)}
+.viewlabel{top:9px;left:12px;color:#42576b}
+#bottomtabs{border-top:0;overflow-x:auto;scrollbar-width:thin}
+#bottomtabs button{font-size:12px}
+#bottomtabs button:last-child{margin-left:auto}
+#bottomtabs [data-act=front]{color:var(--accent);font-weight:600}
+#footer{padding-inline:11px;font-size:12px;color:#465560}
+#coords{font:12px var(--mono)}
+.online{background:#148459}
+#right .identity{padding:12px}
+#right .identity small{font-size:12px;color:#495a6a}
+#right .group{padding:12px}
+#right .fact{gap:8px}
+#right .fact b{overflow-wrap:anywhere}
+#right .fact span{flex:none}
+#right .field :is(input,select){height:29px;background:#fff}
+.device-facts,.device-evidence{padding:7px 13px;border-bottom:1px solid var(--line)}
+.device-facts button.link{margin-top:2px}
+.device-evidence{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.device-evidence summary{height:22px;padding:0}
+.device-evidence[open] summary{margin-bottom:7px}
+.device-evidence a{display:inline-flex;color:var(--accent)}
+#right .summary{background:#f5f7f9;border-bottom:1px solid var(--line);padding:12px;gap:7px}
+#right .summary small{margin-top:3px;font-size:12px}
+#right .audit-summary{background:white;border:0;padding:10px 12px 6px;margin:0}
+#right .site-card{padding:9px 12px}
+#right .site-card:hover{background:var(--light)}
+#right .site-list h4,#right .review-note{background:#edf0f3;border-top:1px solid var(--line);padding:9px 12px}
+#right .site-list h4{font-size:13px}
+dialog:not(.front-view){border-radius:3px;box-shadow:0 6px 22px #071d3038}
+dialog:not(.front-view)::backdrop{backdrop-filter:none;background:#15232f66}
+.modalhead{background:#293a48;color:white;padding:7px 15px}
+.modalhead button:hover{color:white;background:#405362}
+.modalhead h2{font-size:15px}
+.modalfoot{padding:9px 16px;background:var(--bar)}
+.procurement{width:min(1240px,95vw)}
+.procurement .proc-input{padding:12px 16px 8px;gap:12px}
+.procurement textarea{border-radius:2px;font-size:13px}
+.procurement .proc-summary{padding:8px 16px;background:var(--bar);color:#293a48;font-size:13px;font-weight:500}
+.procurement .proc-help{margin-inline:16px}
+:is(.proc-results,#sheet) th{background:#e9edf1;border-right:1px solid #ced6dd;box-shadow:0 1px #b9c5ce;color:#354759;font-weight:600}
+:is(.proc-results,#sheet) td{border-right:1px solid #e0e5ea;border-bottom:1px solid #dbe1e6;padding-block:6px}
+:is(.proc-results,#sheet) tr:nth-child(even):not(:hover,:is(.selected)){background:#f7f9fb}
+.proc-results td:first-child b{font-family:var(--mono);font-size:13px}
+.proc-results td small{color:#506274}
+@container(width<560px){
+  .draft-bar .draft-actions span{display:none}
+  .draft-bar button{padding:0 6px}
+}
+@container(width<320px){.draft-bar button{padding:0 4px}.draft-bar svg{width:14px}}
+@media(max-width:1300px){
+  :root{--left:218px;--right:282px}
+  #bottomtabs{gap:0;padding:0 3px}
+  #bottomtabs button{padding-inline:6px}
+}
+@media(max-width:1140px){
+  :root{--left:198px;--right:260px}
+  #rtabs,#bottomtabs{gap:2px}
+  #rtabs button{padding:0 4px}
+  #bottomtabs button .ico{display:none}
+  #head button{padding:0 6px}
+}
