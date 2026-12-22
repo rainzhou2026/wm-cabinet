@@ -1,0 +1,48 @@
+[
+  {
+    "profile": "relay",
+    "kind": "relay",
+    "group": "接触器与继电器",
+    "tag": "KA",
+    "brand": "菲尼克斯 Phoenix Contact",
+    "model": "PLC-RSC-24DC/21AU",
+    "order": "2966265",
+    "aliases": ["PLC-RSC- 24DC/21AU"],
+    "name": "24 V DC 镀金触点中间继电器及底座",
+    "mount": "导轨",
+    "size": [6.2, 80, 94],
+    "dimensionSource": "菲尼克斯 2966265 数据表第 3–4 页，含螺钉底座，NS 35/7.5 导轨安装",
+    "facts": {"coil_v": 24, "current_ma": 9, "contacts": "1CO", "min_contact_ma": 1, "max_contact_ma": 50},
+    "electrical": "A1 接 24 V DC 正极，A2 接 0 V。输入电流典型值 9 mA，内置防反接及续流二极管。11 公共端，12 常闭，14 常开。镀金信号触点在 24 V DC 下切换 1–50 mA，最大浪涌 50 mA，阻性负载上限 1.2 W。单根带端头软线 0.2–2.5 mm²，剥线 8 mm，M3 螺钉紧固 0.6–0.8 N·m。",
+    "rows": [
+      [0.0521, ["A1/线圈正极 +24 V"], [0.5]],
+      [0.1814, ["A2/线圈负极 0 V"], [0.5]],
+      [0.7053, ["11/公共端 COM"], [0.5]],
+      [0.8096, ["14/常开 NO"], [0.5]],
+      [0.9266, ["12/常闭 NC"], [0.5]]
+    ],
+    "author": "Phoenix Contact",
+    "license": "厂商资料",
+    "view": "原厂斜视图按线圈在上、触点在下投影。11 号孔部分遮挡，按可见孔缘估计中心。端号见数据表第 7 页。",
+    "crop": [325, 185, 835, 762],
+    "panes": [
+      {"quad": [[1160, 828], [1138, 858], [1043, 821], [1066, 794]], "span": [0, 0.112]},
+      {"quad": [[1088, 587], [1064, 613], [991, 584], [1015, 557]], "span": [0.112, 0.224]},
+      {"quad": [[1034, 354], [1011, 377], [889, 334], [914, 307]], "span": [0.224, 0.365]},
+      {"quad": [[914, 312], [892, 334], [620, 288], [648, 266]], "span": [0.365, 0.568]},
+      {"quad": [[656, 193], [632, 285], [510, 299], [539, 205]], "span": [0.568, 0.672]},
+      {"quad": [[541, 480], [517, 511], [463, 511], [490, 482]], "span": [0.672, 0.776]},
+      {"quad": [[488, 696], [461, 729], [394, 728], [419, 700]], "span": [0.776, 0.888]},
+      {"quad": [[418, 912], [392, 947], [325, 947], [352, 915]], "span": [0.888, 1]}
+    ],
+    "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21au-2966265",
+    "doc": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21au-2966265?type=pdf",
+    "imageUrl": "https://caas.phoenixcontact.com/caas/v1/stable/media/27958/full/b1500?format=jpg",
+    "evidence": [
+      {
+        "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21au-2966265?type=pdf",
+        "match": ["PLC-RSC- 24DC/21AU", "2966265", "1 changeover contact", "24 V DC", "9 mA", "Maximum inrush current 50 mA", "1 mA (24 V)", "Width 6.2 mm", "Height 80 mm", "Depth 94 mm", "Circuit diagram A1 A2 11 14 12"]
+      }
+    ]
+  }
+]

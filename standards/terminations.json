@@ -1,0 +1,70 @@
+[
+  {
+    "orders":["6ES7212-1AE40-0XB0"],
+    "size":[90,100,75],"count":25,"clearance":[0,25,0],
+    "reference":"S7-1200 系统手册 V20 · 1212C DC/DC/DC 端子图，上下各留 25 mm 散热空间",
+    "link":"https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/installation/wiring-guidelines/guidelines-for-wiring-the-s7-1200",
+    "terms":[{"range":[0.3,2],"method":"铜线剥线 6.4 mm，螺钉最大 0.56 N·m。X11 使用镀金插头"}]
+  },
+  {
+    "orders":["01050202"],"size":[40,170,150],"count":56,
+    "reference":"SV660P 硬件手册 C00 · PDF 19、43–48、63、67–70、75、83–85 页。上圆孔、下开口槽，2 × M4，1.2 N·m",
+    "clearance":[20,50,75],
+    "terms":[
+      {"match":"CN1:*","range":[0.0509,0.205],"method":"CN1 选 AWG24–30 屏蔽双绞线，HDB44P 焊接，双端屏蔽接地"},
+      {"match":"L1 L2","recommend":1.31,"method":"CN8 单相输入，推荐 AWG16，按 9EDGK-5.0-09P-13-01AH 配套插头端接"},
+      {"match":"PE PE2","recommend":2.08,"method":"独立黄绿铜线，TVR2-4 环形端头，同规格双 PE，接地螺钉扭矩按实配端子"},
+      {"match":"U V W PEM","factory":"motor","method":"CN8 动力端，优先使用原厂已压接的四芯线"},
+      {"match":"CN2","factory":"encoder","method":"CN2 原厂编码器整插头，屏蔽双端接地"}
+    ]
+  },
+  {
+    "orders":["MS1H1-40B30CB-A331Z"],"size":[60,74,121],"count":5,
+    "reference":"汇川样本 19120119-CY A01 · 37、39、43 页及 SV660P C00 表 4–7、4–15",
+    "terms":[
+      {"match":"U V W PE","factory":"motor","method":"前出线动力插头，4 白 U、3 黑 V、2 红 W、1 黄绿 PE"},
+      {"match":"ENC","factory":"encoder","method":"7 芯编码器原厂插头，电池分支按断电保持需求处理"}
+    ]
+  },
+  {
+    "orders":["HDR-60-24"],"size":[52.5,90,54.5],"count":6,"clearance":[5,40,0,20],
+    "reference":"明纬 HDR 安装说明第 2 页第 2–7 项，6 孔全接按推荐电流 80% 核算",
+    "link":"https://www.meanwell.com/Upload/PDF/HDR%20DIN%20rail%20power%20supply.pdf#page=2",
+    "terms":[
+      {"match":"1 2 3 4","awg":{"18":0.823,"16":1.31,"14":2.08},"method":"直流输出朝上，≥80 ℃ 铜线剥 6 mm，约 0.49 N·m"},
+      {"match":"5 6","awg":{"18":0.823,"16":1.31,"14":2.08},"method":"交流输入朝下，≥80 ℃ 铜线剥 6 mm，0.50–0.68 N·m"}
+    ]
+  },
+  {
+    "orders":["A9F74206","A9F74210","A9F74216","A9F74220","A9F74225","A9F74232"],
+    "size":[36,85,78.5],"count":4,"reference":"Acti9 iC60N 2P 产品规格 · 上下端子",
+    "terms":[{"range":[1,16],"method":"单根软铜线，剥线 14 mm，紧固 2 N·m，两极分别接 L 和 N"}]
+  },
+  {
+    "orders":["LC1D09BD"],"size":[45,77,95],"count":12,
+    "reference":"TeSys Deca 产品数据表第 2–3 页 · 主回路和控制回路单线",
+    "terms":[{"range":[1,4],"method":"单根软铜线，可带管形端头，螺钉 1.7 N·m，线圈 A1 正、A2 负"}]
+  },
+  {
+    "orders":["2966171","2966265"],"size":[6.2,80,94],"count":5,
+    "reference":"PLC-RSC 数据表 · Connection data 与触点接线图",
+    "terms":[{"range":[0.2,2.5],"method":"单线管形端头，端子剥线基准 8 mm，0.6–0.8 N·m，线圈 A1 正、A2 负"}]
+  },
+  {
+    "orders":["3044076","3045062","3044089","3044092","3044077","3044078","3045046","3045059","3045075","3045088","3045091"],
+    "size":[5.2,47.7,47.5],"count":2,"reference":"UT 2,5 数据表 · Connection data 和 Dimensions。本体深 46.9 mm，含 7.5 mm 导轨深 47.5 mm",
+    "terms":[{"range":[0.14,2.5],"method":"单根软铜线带管形端头，端子剥线基准 9 mm，M3 螺钉 0.5–0.6 N·m"}]
+  },
+  {
+    "orders":["XB5AA21","XB5AA31","XB5AA42","XB5AA61"],"size":[30,42,52],"count":2,
+    "reference":"Harmony XB5 · BRU46063 第 2、3、5 页 · 固定螺母 2.2 ± 0.2 N·m",
+    "link":"https://download.se.com/files?p_Doc_Ref=BRU46063#page=5",
+    "terms":[{"range":[0.34,1.5],"method":"ZBE 铜线剥长或端头接触长度 6.8 mm，0.8–1.2 N·m"}]
+  },
+  {
+    "orders":["XB5AVB3","XB5AVB4"],"size":[30,42,54],"count":2,
+    "reference":"Harmony XB5 · BRU46063 第 2、3、5 页 · 固定螺母 2.2 ± 0.2 N·m",
+    "link":"https://download.se.com/files?p_Doc_Ref=BRU46063#page=5",
+    "terms":[{"range":[0.34,1.5],"method":"ZBV 铜线剥长或端头接触长度 6.8 mm，0.8–1.2 N·m，X1 接正极"}]
+  }
+]

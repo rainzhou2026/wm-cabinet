@@ -1,0 +1,4138 @@
+{
+  "oem-01050202": {
+    "profile": "servo",
+    "brand": "汇川 Inovance",
+    "model": "SV660PS2R8I",
+    "order": "01050202",
+    "name": "400 W 脉冲型伺服驱动器",
+    "kind": "drive",
+    "group": "伺服驱动",
+    "tag": "U",
+    "mount": "螺钉",
+    "size": [
+      40,
+      170,
+      150
+    ],
+    "holes": [
+      {
+        "x": 35,
+        "y": 5,
+        "d": 4.8
+      },
+      {
+        "x": 7,
+        "y": 166,
+        "d": 4.8
+      }
+    ],
+    "dimensionSource": "汇川 SV660P 硬件手册 C00 图 1-3、1-6。Size A 竖装，后视孔位已换算至正面左上角。上圆孔、下开口槽，孔距横向 28、纵向 161 mm，2 × M4，1.2 N·m。柜壁侧各留 20 mm，驱动器间留 10 mm，上下各留 50 mm。上接通信线留 60 mm，前方留 75 mm。",
+    "electrical": "单相 AC 200–240 V，50/60 Hz，4 A。CN8 接 L1、L2，机身 PE 接地。U、V、W、PEM 接电机，CN2 接编码器。CN1 外部 24 V 源型脉冲和方向接 41、37，35 和 11 接外部 0 V，43、39 悬空。使能 33，复位 8，就绪 7/6，故障 1/26。见 C00 图 4-1、4-8、4-22 及第 68–70、74、82–84 页。",
+    "view": "端子位置示意图",
+    "url": "https://www.inovance.com/portal/product/details?productId=263",
+    "doc": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "facts": {
+      "power_w": 400,
+      "input_v": 220,
+      "input_a": 4,
+      "output_a": 2.8,
+      "peak_output_a": 10.1,
+      "motor": "MS1H1-40B30CB-A331Z",
+      "motor_rpm": 3000,
+      "motor_nm": 1.27,
+      "motor_brake": false,
+      "pulse_hz": 200000,
+      "min_pulse_us": 2.5,
+      "control": "24 V PNP，外部供电，使用内部限流电阻。CN1 的 17、14 不接外部电源，信号电缆屏蔽层双端接地。",
+      "feedback": "DO 光耦输出，正端为集电极，负端为发射极。每路最高 DC 30 V、50 mA。",
+      "braking": "无内置制动电阻和短接片。外接制动电阻接 P+ 与 C，P+、C、N- 不接交流电源。",
+      "CN2": "1 为 +5 V，2 为 0 V，3、4 保留，5 为 PS+，6 为 PS-，外壳接屏蔽。",
+      "CN3_CN4": "顶部两只通信口内部并联，见硬件手册图 4-39、表 4-34。"
+    },
+    "rows": [
+      [
+        0.23537,
+        [
+          "CN1:15/本配置不接"
+        ],
+        [
+          0.419
+        ]
+      ],
+      [
+        0.24211,
+        [
+          "CN1:30/DI8 HomeSwitch 原点开关"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.24884,
+        [
+          "CN1:44/PZ-OUT Z 相开集电极输出",
+          "CN1:14/COM- 内部 24 V 公共端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.25557,
+        [
+          "CN1:29/GND Z 相开集电极信号地"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.2623,
+        [
+          "CN1:43/PULSE- 脉冲负端",
+          "CN1:13/PZO+ Z 相分频正端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.26904,
+        [
+          "CN1:28/DO5+ HomeAttain+ 回零完成正端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.27577,
+        [
+          "CN1:42/HSIGN+ 高速方向正端",
+          "CN1:12/DI9 保留"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.2825,
+        [
+          "CN1:27/DO5- HomeAttain- 回零完成负端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.28923,
+        [
+          "CN1:41/PULSE+ 脉冲正端",
+          "CN1:11/COM+ 数字输入公共端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.29597,
+        [
+          "CN1:26/DO4- ALM- 故障负端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.3027,
+        [
+          "CN1:40/HSIGN- 高速方向负端",
+          "CN1:10/DI2 N-OT 反向超程"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.30943,
+        [
+          "CN1:25/PBO+ B 相分频正端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.31617,
+        [
+          "CN1:39/SIGN- 方向负端",
+          "CN1:9/DI1 P-OT 正向超程"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.3229,
+        [
+          "CN1:24/PZO- Z 相分频负端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.32963,
+        [
+          "CN1:38/HPULSE+ 高速脉冲正端",
+          "CN1:8/DI4 ALM-RST 报警复位"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.33636,
+        [
+          "CN1:23/PBO- B 相分频负端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.3431,
+        [
+          "CN1:37/SIGN+ 方向正端",
+          "CN1:7/DO1+ S-RDY+ 就绪正端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.34983,
+        [
+          "CN1:22/PAO- A 相分频负端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.35656,
+        [
+          "CN1:36/HPULSE- 高速脉冲负端",
+          "CN1:6/DO1- S-RDY- 就绪负端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.36329,
+        [
+          "CN1:21/PAO+ A 相分频正端"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.37003,
+        [
+          "CN1:35/PULLHI 内部限流电阻公共端",
+          "CN1:5/DO2+ COIN+ 定位完成正端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.37676,
+        [
+          "CN1:20/本配置不接"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.38349,
+        [
+          "CN1:34/DI3 INHIBIT 脉冲禁止",
+          "CN1:4/DO2- COIN- 定位完成负端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.39023,
+        [
+          "CN1:19/本配置不接"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.39696,
+        [
+          "CN1:33/DI5 S-ON 伺服使能",
+          "CN1:3/DO3+ BK+ 抱闸正端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.40369,
+        [
+          "CN1:18/本配置不接"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.41042,
+        [
+          "CN1:32/本配置不接",
+          "CN1:2/DO3- BK- 抱闸负端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.41716,
+        [
+          "CN1:17/+24 V 内部电源输出"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.42389,
+        [
+          "CN1:31/本配置不接",
+          "CN1:1/DO4+ ALM+ 故障正端"
+        ],
+        [
+          0.319,
+          0.419
+        ]
+      ],
+      [
+        0.43062,
+        [
+          "CN1:16/GND 信号地"
+        ],
+        [
+          0.368
+        ]
+      ],
+      [
+        0.54365,
+        [
+          "CN2/绝对值编码器插头"
+        ],
+        [
+          0.376
+        ]
+      ],
+      [
+        0.64896,
+        [
+          "L1/CN8 单相电源火线"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.67844,
+        [
+          "L2/CN8 单相电源中性线"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.70792,
+        [
+          "P+/CN8 直流母线正端及制动电阻公共端"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.7374,
+        [
+          "C/CN8 外接制动电阻"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.76688,
+        [
+          "N-/CN8 直流母线负端"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.79635,
+        [
+          "U/CN8 电机 U 相"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.82583,
+        [
+          "V/CN8 电机 V 相"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.85531,
+        [
+          "W/CN8 电机 W 相"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.88479,
+        [
+          "PEM/CN8 标记 PE，电机保护接地"
+        ],
+        [
+          0.382
+        ]
+      ],
+      [
+        0.9685,
+        [
+          "PE2/机身左侧保护接地",
+          "PE/机身右侧保护接地"
+        ],
+        [
+          0.634,
+          0.878
+        ]
+      ]
+    ],
+    "evidence": [
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+        "pages": [
+          19,
+          44,
+          50,
+          69,
+          70
+        ],
+        "match": [
+          "SV660PS2R8I",
+          "Dimension drawing of servo drives in size A",
+          "S2R8 4 2.8 10.1",
+          "Main circuit terminal pins of size A drive",
+          "PULSE+ 41",
+          "SIGN+ 37",
+          "PULLHI 35",
+          "33 Servo ON",
+          "7 Servo ready",
+          "1 Fault output"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "pages": [
+          17,
+          18
+        ],
+        "match": [
+          "SV660P/A/C Series Drive Installation Dimensions",
+          "SIZE A 40 170 150 28 161 75 2-M4",
+          "MS1H1-40B30CB-A331Z",
+          "0.4 1.27 4.46 2.8 10.1"
+        ]
+      }
+    ],
+    "image": "oem-01050202.png",
+    "localKey": "oem-01050202",
+    "pointCount": 56,
+    "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment"
+  },
+  "oem-2966171": {
+    "profile": "relay",
+    "kind": "custom",
+    "group": "接触器与继电器",
+    "tag": "KA",
+    "brand": "菲尼克斯 Phoenix Contact",
+    "model": "PLC-RSC-24DC/21",
+    "order": "2966171",
+    "aliases": [
+      "PLC-RSC- 24DC/21"
+    ],
+    "name": "24 V DC 银合金触点中间继电器及底座",
+    "mount": "导轨",
+    "size": [
+      6.2,
+      80,
+      94
+    ],
+    "dimensionSource": "菲尼克斯 2966171 数据表第 1、3 页，含螺钉底座，NS 35/7.5 导轨安装",
+    "facts": {
+      "coil_v": 24,
+      "current_ma": 9,
+      "contacts": "1CO",
+      "contact_material": "AgSnO",
+      "min_contact_ma": 10,
+      "min_contact_test_v": 12,
+      "max_contact_ma": 1500,
+      "dc13_24v_a": 2,
+      "dc13_24v_no_photo_a": 1.5,
+      "continuous_a": 6,
+      "freewheeling_diode": true
+    },
+    "electrical": "A1 接 +24 V DC，A2 接 0 V。线圈典型输入 9 mA，自带防反接和续流二极管。11 公共端，14 常开，12 常闭。AgSnO 银合金触点，持续电流上限 6 A。24 V DC 感性负载按 DC-13 核算，数据表列 2 A，原厂照片的常开触点标注 1.5 A，11–14 按 1.5 A 校核。最小切换电流为 10 mA（12 V）。单根带端头软线 0.2–2.5 mm²，剥线 8 mm，M3 螺钉紧固 0.6–0.8 N·m。",
+    "rows": [
+      [
+        0.0521,
+        [
+          "A1/线圈正极 +24 V"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.1814,
+        [
+          "A2/线圈负极 0 V"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.7053,
+        [
+          "11/公共端 COM"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.8096,
+        [
+          "14/常开 NO"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.9266,
+        [
+          "12/常闭 NC"
+        ],
+        [
+          0.5
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21-2966171",
+    "doc": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21-2966171?type=pdf",
+    "evidence": [
+      {
+        "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21-2966171?type=pdf",
+        "pages": [
+          1,
+          2,
+          3,
+          9
+        ],
+        "match": [
+          "PLC-RSC- 24DC/21",
+          "2966171",
+          "1 changeover contact",
+          "24 V DC",
+          "9 mA",
+          "Polarity protection diode",
+          "Freewheeling diode",
+          "Contact material AgSnO",
+          "Limiting continuous current 6 A",
+          "10 mA (12 V)",
+          "2 A (at 24 V, DC13)",
+          "Width 6.2 mm",
+          "Height 80 mm",
+          "Depth 94 mm",
+          "Circuit diagram A1 A2 11 14 12"
+        ]
+      }
+    ],
+    "image": "oem-2966171.png",
+    "localKey": "oem-2966171",
+    "pointCount": 5,
+    "imageUrl": "https://caas.phoenixcontact.com/caas/v1/stable/media/27952/full/b1500?format=jpg"
+  },
+  "oem-2966265": {
+    "profile": "relay",
+    "kind": "custom",
+    "group": "接触器与继电器",
+    "tag": "KA",
+    "brand": "菲尼克斯 Phoenix Contact",
+    "model": "PLC-RSC-24DC/21AU",
+    "order": "2966265",
+    "aliases": [
+      "PLC-RSC- 24DC/21AU"
+    ],
+    "name": "24 V DC 镀金触点中间继电器及底座",
+    "mount": "导轨",
+    "size": [
+      6.2,
+      80,
+      94
+    ],
+    "dimensionSource": "菲尼克斯 2966265 数据表第 3–4 页，含螺钉底座，NS 35/7.5 导轨安装",
+    "facts": {
+      "coil_v": 24,
+      "current_ma": 9,
+      "contacts": "1CO",
+      "min_contact_ma": 1,
+      "max_contact_ma": 50
+    },
+    "electrical": "A1 接 24 V DC 正极，A2 接 0 V。输入电流典型值 9 mA，内置防反接及续流二极管。11 公共端，12 常闭，14 常开。镀金信号触点在 24 V DC 下切换 1–50 mA，最大浪涌 50 mA，阻性负载上限 1.2 W。单根带端头软线 0.2–2.5 mm²，剥线 8 mm，M3 螺钉紧固 0.6–0.8 N·m。",
+    "rows": [
+      [
+        0.0521,
+        [
+          "A1/线圈正极 +24 V"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.1814,
+        [
+          "A2/线圈负极 0 V"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.7053,
+        [
+          "11/公共端 COM"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.8096,
+        [
+          "14/常开 NO"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.9266,
+        [
+          "12/常闭 NC"
+        ],
+        [
+          0.5
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21au-2966265",
+    "doc": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21au-2966265?type=pdf",
+    "evidence": [
+      {
+        "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21au-2966265?type=pdf",
+        "match": [
+          "PLC-RSC- 24DC/21AU",
+          "2966265",
+          "1 changeover contact",
+          "24 V DC",
+          "9 mA",
+          "Maximum inrush current 50 mA",
+          "1 mA (24 V)",
+          "Width 6.2 mm",
+          "Height 80 mm",
+          "Depth 94 mm",
+          "Circuit diagram A1 A2 11 14 12"
+        ]
+      }
+    ],
+    "image": "oem-2966265.png",
+    "localKey": "oem-2966265",
+    "pointCount": 5,
+    "imageUrl": "https://caas.phoenixcontact.com/caas/v1/stable/media/27958/full/b1500?format=jpg"
+  },
+  "oem-3044089": {
+    "group": "接线端子",
+    "tag": "X",
+    "kind": "terminal",
+    "profile": "feed-through",
+    "name": "蓝色螺钉贯通端子",
+    "brand": "菲尼克斯 Phoenix Contact",
+    "model": "UT 2,5 BU",
+    "order": "3044089",
+    "aliases": [
+      "UT 2.5 BU"
+    ],
+    "facts": {
+      "color": "蓝",
+      "current_a": 24
+    },
+    "mount": "导轨",
+    "size": [
+      5.2,
+      47.7,
+      47.5
+    ],
+    "dimensionSource": "原厂单片尺寸，深度含 NS 35/7.5 导轨",
+    "doc": "https://www.phoenixcontact.com/en-us/products/feed-through-terminal-block-ut-25-bu-3044089",
+    "manual": "https://www.phoenixcontact.com/en-us/products/feed-through-terminal-block-ut-25-bu-3044089?type=pdf",
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "url": "https://caas.phoenixcontact.com/caas/v1/stable/media/222646/full/b1500?format=jpg",
+    "image": "oem-3044089.png",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "view": "端子位置示意图",
+    "rows": [
+      [
+        0.306,
+        [
+          "A/上端贯通"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.693,
+        [
+          "B/下端贯通"
+        ],
+        [
+          0.5
+        ]
+      ]
+    ],
+    "electrical": "A、B 为工程孔号，单片上下贯通，额定 24 A。相邻片独立，可用 FBS 5-5（3030190）桥接五片。单根软线带绝缘冷压端头 0.14–2.5 mm²，剥线 9 mm，M3 螺钉 0.5–0.6 N·m。",
+    "localKey": "oem-3044089",
+    "pointCount": 2
+  },
+  "oem-3045062": {
+    "group": "接线端子",
+    "tag": "X",
+    "kind": "terminal",
+    "profile": "feed-through",
+    "name": "红色螺钉贯通端子",
+    "brand": "菲尼克斯 Phoenix Contact",
+    "model": "UT 2,5 RD",
+    "order": "3045062",
+    "aliases": [
+      "UT 2.5 RD"
+    ],
+    "facts": {
+      "color": "红",
+      "current_a": 24
+    },
+    "mount": "导轨",
+    "size": [
+      5.2,
+      47.7,
+      47.5
+    ],
+    "dimensionSource": "原厂单片尺寸，深度含 NS 35/7.5 导轨",
+    "doc": "https://www.phoenixcontact.com/en-us/products/feed-through-terminal-block-ut-25-rd-3045062",
+    "manual": "https://www.phoenixcontact.com/en-us/products/feed-through-terminal-block-ut-25-rd-3045062?type=pdf",
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "url": "https://caas.phoenixcontact.com/caas/v1/stable/media/234558/full/b1500?format=jpg",
+    "image": "oem-3045062.png",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "view": "端子位置示意图",
+    "rows": [
+      [
+        0.306,
+        [
+          "A/上端贯通"
+        ],
+        [
+          0.5
+        ]
+      ],
+      [
+        0.693,
+        [
+          "B/下端贯通"
+        ],
+        [
+          0.5
+        ]
+      ]
+    ],
+    "electrical": "A、B 为工程孔号，单片上下贯通，额定 24 A。相邻片独立，可用 FBS 5-5（3030190）桥接五片。单根软线带绝缘冷压端头 0.14–2.5 mm²，剥线 9 mm，M3 螺钉 0.5–0.6 N·m。",
+    "localKey": "oem-3045062",
+    "pointCount": 2
+  },
+  "oem-6es7212-1ae40-0xb0": {
+    "profile": "plc",
+    "interface": "s7-1200-dc-dc-dc",
+    "brand": "西门子 Siemens",
+    "model": "S7-1200 CPU 1212C DC/DC/DC",
+    "order": "6ES7212-1AE40-0XB0",
+    "aliases": [
+      "CPU 1212C DC/DC/DC",
+      "SIMATIC S7-1200 CPU 1212C DC/DC/DC"
+    ],
+    "name": "PLC 本体",
+    "kind": "board",
+    "group": "PLC 与扩展",
+    "tag": "A",
+    "mount": "导轨",
+    "size": [
+      90,
+      100,
+      75
+    ],
+    "rows": [
+      [
+        0.079,
+        [
+          "X10.1/L+ 电源",
+          "X10.2/M 电源",
+          "X10.3/功能接地",
+          "X10.4/L+ 传感器电源输出",
+          "X10.5/M 传感器电源输出",
+          "X10.6/1M",
+          "X10.7/DI a.0",
+          "X10.8/DI a.1",
+          "X10.9/DI a.2",
+          "X10.10/DI a.3",
+          "X10.11/DI a.4",
+          "X10.12/DI a.5",
+          "X10.13/DI a.6",
+          "X10.14/DI a.7"
+        ],
+        [
+          0.11833,
+          0.16278,
+          0.20722,
+          0.25167,
+          0.29611,
+          0.34056,
+          0.385,
+          0.42944,
+          0.47389,
+          0.51833,
+          0.56278,
+          0.60722,
+          0.65167,
+          0.69611
+        ]
+      ],
+      [
+        0.079,
+        [
+          "X11.1/2M",
+          "X11.2/AI 0",
+          "X11.3/AI 1"
+        ],
+        [
+          0.76278,
+          0.80722,
+          0.85167
+        ]
+      ],
+      [
+        0.903,
+        [
+          "X12.1/3L+",
+          "X12.2/3M",
+          "X12.3/DQ a.0",
+          "X12.4/DQ a.1",
+          "X12.5/DQ a.2",
+          "X12.6/DQ a.3",
+          "X12.7/DQ a.4",
+          "X12.8/DQ a.5"
+        ],
+        [
+          0.61333,
+          0.65778,
+          0.70222,
+          0.74667,
+          0.79111,
+          0.83556,
+          0.88,
+          0.92444
+        ]
+      ]
+    ],
+    "dimensionSource": "西门子 6ES7212-1AE40-0XB0 技术数据，宽 90 × 高 100 × 深 75 mm",
+    "electrical": "DC 24 V，CPU 本体 400 mA，8 DI、6 路源型晶体管输出（阻性负载每路最大 0.5 A）、2 AI（0–10 V）。PTO1 默认 Q0.0 发脉冲、Q0.1 控方向，最高 100 kHz。X11 使用镀金插头，未用模拟输入与 2M 短接。螺钉端子接 0.3–2 mm² 导线，剥线 6.4 mm，最大扭矩 0.56 N·m。",
+    "view": "端子位置示意图",
+    "doc": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+    "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7212-1AE40-0XB0&lang=en",
+    "dimensionUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/G_ST70_XX_98588i.jpg",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "facts": {
+      "di": 8,
+      "do": 6,
+      "ai": 2,
+      "input_v": 24,
+      "current_ma": 400,
+      "pto": 4,
+      "pulse_hz": 100000
+    },
+    "evidence": [
+      {
+        "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7212-1AE40-0XB0&lang=en",
+        "match": [
+          "6ES7212-1AE40-0XB0",
+          "CPU 1212C DC/DC/DC",
+          "8 DI 24 V DC",
+          "6 DO 24 V DC",
+          "2 AI 0-10 V DC",
+          "20.4-28.8 V DC",
+          "400 mA",
+          "4; 100 kHz Pulse Train Output",
+          "with resistive load, max. 0.5 A",
+          "Width 90 mm",
+          "Height 100 mm",
+          "Depth 75 mm"
+        ]
+      },
+      {
+        "url": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+        "match": [
+          "6ES7212-1AE40-0XB0",
+          "CPU 1212C DC/DC/DC",
+          "24 VDC 传感器电源"
+        ]
+      }
+    ],
+    "image": "oem-6es7212-1ae40-0xb0.png",
+    "localKey": "oem-6es7212-1ae40-0xb0",
+    "pointCount": 25,
+    "imageUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/P_ST70_XX_04509i.jpg"
+  },
+  "oem-6es7215-1ag40-0xb0": {
+    "profile": "plc",
+    "interface": "s7-1200-dc-dc-dc",
+    "brand": "西门子 Siemens",
+    "model": "S7-1200 CPU 1215C DC/DC/DC",
+    "order": "6ES7215-1AG40-0XB0",
+    "aliases": [
+      "CPU 1215C DC/DC/DC",
+      "SIMATIC S7-1200 CPU 1215C DC/DC/DC"
+    ],
+    "name": "PLC 本体",
+    "kind": "board",
+    "group": "PLC 与扩展",
+    "tag": "A",
+    "mount": "导轨",
+    "size": [
+      130,
+      100,
+      75
+    ],
+    "rows": [
+      [
+        0.071,
+        [
+          "X10.1/L+ 电源",
+          "X10.2/M 电源",
+          "X10.3/功能接地",
+          "X10.4/L+ 传感器电源输出",
+          "X10.5/M 传感器电源输出",
+          "X10.6/1M",
+          "X10.7/DI a.0",
+          "X10.8/DI a.1",
+          "X10.9/DI a.2",
+          "X10.10/DI a.3",
+          "X10.11/DI a.4",
+          "X10.12/DI a.5",
+          "X10.13/DI a.6",
+          "X10.14/DI a.7",
+          "X10.15/DI b.0",
+          "X10.16/DI b.1",
+          "X10.17/DI b.2",
+          "X10.18/DI b.3",
+          "X10.19/DI b.4",
+          "X10.20/DI b.5"
+        ],
+        [
+          0.065385,
+          0.096154,
+          0.126923,
+          0.157692,
+          0.188462,
+          0.219231,
+          0.25,
+          0.280769,
+          0.311538,
+          0.342308,
+          0.373077,
+          0.403846,
+          0.434615,
+          0.465385,
+          0.496154,
+          0.526923,
+          0.557692,
+          0.588462,
+          0.619231,
+          0.65
+        ]
+      ],
+      [
+        0.071,
+        [
+          "X11.1/2M",
+          "X11.2/AQ 0",
+          "X11.3/AQ 1",
+          "X11.4/3M",
+          "X11.5/AI 0",
+          "X11.6/AI 1"
+        ],
+        [
+          0.726923,
+          0.757692,
+          0.788462,
+          0.819231,
+          0.85,
+          0.880769
+        ]
+      ],
+      [
+        0.934,
+        [
+          "X12.1/4L+",
+          "X12.2/4M",
+          "X12.3/DQ a.0",
+          "X12.4/DQ a.1",
+          "X12.5/DQ a.2",
+          "X12.6/DQ a.3",
+          "X12.7/DQ a.4",
+          "X12.8/DQ a.5",
+          "X12.9/DQ a.6",
+          "X12.10/DQ a.7",
+          "X12.11/DQ b.0",
+          "X12.12/DQ b.1"
+        ],
+        [
+          0.588462,
+          0.619231,
+          0.65,
+          0.680769,
+          0.711538,
+          0.742308,
+          0.773077,
+          0.803846,
+          0.834615,
+          0.865385,
+          0.896154,
+          0.926923
+        ]
+      ]
+    ],
+    "dimensionSource": "西门子 6ES7215-1AG40-0XB0 技术数据，宽 130 × 高 100 × 深 75 mm",
+    "electrical": "DC 24 V，CPU 本体 500 mA。14 DI、10 路源型晶体管输出（阻性负载每路最大 0.5 A）、2 AI（0–10 V）、2 AQ（0–20 mA）。PTO1 默认 Q0.0 脉冲、Q0.1 方向，PTO2 默认 Q0.2 脉冲、Q0.3 方向，脉冲最高 100 kHz。X11 使用镀金插头，未用 AI 与 3M 短接，AQ 不接入短接排。",
+    "view": "端子位置示意图",
+    "doc": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+    "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7215-1AG40-0XB0&lang=en",
+    "dimensionUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/G_ST70_XX_98600i.jpg",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "facts": {
+      "di": 14,
+      "do": 10,
+      "ai": 2,
+      "ao": 2,
+      "input_v": 24,
+      "current_ma": 500,
+      "pto": 4,
+      "pulse_hz": 100000
+    },
+    "audit": {
+      "reference": "西门子 S7-1200 系统手册 V4.4，第 54、75 页安装与接线，表 10-49 脉冲及方向，表 A-85、A-86 接线及端号。上、下、前方各留 25 mm",
+      "link": "https://cache.industry.siemens.com/dl/files/940/109772940/att_1002391/v1/s71200_system_manual_en-US_en-US.pdf#page=75",
+      "clearance": [
+        0,
+        25,
+        25
+      ],
+      "terms": [
+        {
+          "range": [
+            0.3,
+            2
+          ],
+          "method": "铜线剥线 6.4 mm，螺钉最大 0.56 N·m。X11 使用镀金插头"
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7215-1AG40-0XB0&lang=en",
+        "match": [
+          "6ES7215-1AG40-0XB0",
+          "CPU 1215C DC/DC/DC",
+          "14 DI 24 V DC",
+          "10 DO 24 V DC",
+          "2 AI 0-10 V DC",
+          "2 AO 0-20 mA DC",
+          "20.4-28.8 V DC",
+          "500 mA; CPU only",
+          "4; 100 kHz Pulse Train Output",
+          "with resistive load, max. 0.5 A",
+          "Width 130 mm Height 100 mm Depth 75 mm"
+        ]
+      },
+      {
+        "url": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+        "match": [
+          "6ES7215-1AG40-0XB0",
+          "CPU 1215C DC/DC/DC (6ES7215-1AG40-0XB0)",
+          "24 VDC 传感器电源"
+        ]
+      },
+      {
+        "url": "https://cache.industry.siemens.com/dl/files/940/109772940/att_1002391/v1/s71200_system_manual_en-US_en-US.pdf",
+        "pages": [
+          54,
+          75,
+          657,
+          1357,
+          1358,
+          1364,
+          1365
+        ],
+        "match": [
+          "6ES7215-1AG40-0XB0",
+          "Connector pin locations for CPU 1215C DC/DC/DC (6ES7215-1AG40-0XB0)",
+          "a clearance of at least 25 mm above and below the devices",
+          "at least 25 mm of depth between the front of the modules and the inside of the enclosure",
+          "2 mm2 to 0.3 mm2 (14 AWG to 22 AWG)",
+          "6.4 mm",
+          "0.56 N-m (5 inch-pounds)",
+          "X11 connectors must be gold",
+          "MOSFET (sourcing)",
+          "100 kHz (Qa.0 to Qa.3)",
+          "PTO1 Built-in I/O Q0.0 Q0.1",
+          "PTO2 Built-in I/O Q0.2 Q0.3",
+          "Pin X10 X11 (gold) X12",
+          "2 M 4L+",
+          "2 M / 24 V DC AQ 0 4M",
+          "3 Functional Earth AQ 1 DQ a.0",
+          "4 L+ / 24 V DC Sensor Out 3M DQ a.1",
+          "5 M / 24 V DC Sensor Out AI 0 DQ a.2",
+          "6 1M AI 1 DQ a.3",
+          "7 DI a.0 -- DQ a.4",
+          "12 DI a.5 -- DQ b.1",
+          "20 DI b.5",
+          "Unused analog inputs should be shorted"
+        ]
+      }
+    ],
+    "manualCheck": {
+      "model": {
+        "brand": "西门子 Siemens",
+        "model": "S7-1200 CPU 1215C DC/DC/DC",
+        "kind": "board",
+        "mount": "导轨",
+        "face": "panel",
+        "holes": [],
+        "source": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+        "pins": {
+          "X10.1": [
+            8.5,
+            7.1,
+            "L+ 电源"
+          ],
+          "X10.2": [
+            12.5,
+            7.1,
+            "M 电源"
+          ],
+          "X10.3": [
+            16.5,
+            7.1,
+            "功能接地"
+          ],
+          "X10.4": [
+            20.5,
+            7.1,
+            "L+ 传感器电源输出"
+          ],
+          "X10.5": [
+            24.5,
+            7.1,
+            "M 传感器电源输出"
+          ],
+          "X10.6": [
+            28.5,
+            7.1,
+            "1M"
+          ],
+          "X10.7": [
+            32.5,
+            7.1,
+            "DI a.0"
+          ],
+          "X10.8": [
+            36.5,
+            7.1,
+            "DI a.1"
+          ],
+          "X10.9": [
+            40.5,
+            7.1,
+            "DI a.2"
+          ],
+          "X10.10": [
+            44.5,
+            7.1,
+            "DI a.3"
+          ],
+          "X10.11": [
+            48.5,
+            7.1,
+            "DI a.4"
+          ],
+          "X10.12": [
+            52.5,
+            7.1,
+            "DI a.5"
+          ],
+          "X10.13": [
+            56.5,
+            7.1,
+            "DI a.6"
+          ],
+          "X10.14": [
+            60.5,
+            7.1,
+            "DI a.7"
+          ],
+          "X10.15": [
+            64.5,
+            7.1,
+            "DI b.0"
+          ],
+          "X10.16": [
+            68.5,
+            7.1,
+            "DI b.1"
+          ],
+          "X10.17": [
+            72.5,
+            7.1,
+            "DI b.2"
+          ],
+          "X10.18": [
+            76.5,
+            7.1,
+            "DI b.3"
+          ],
+          "X10.19": [
+            80.5,
+            7.1,
+            "DI b.4"
+          ],
+          "X10.20": [
+            84.5,
+            7.1,
+            "DI b.5"
+          ],
+          "X11.1": [
+            94.5,
+            7.1,
+            "2M"
+          ],
+          "X11.2": [
+            98.5,
+            7.1,
+            "AQ 0"
+          ],
+          "X11.3": [
+            102.5,
+            7.1,
+            "AQ 1"
+          ],
+          "X11.4": [
+            106.5,
+            7.1,
+            "3M"
+          ],
+          "X11.5": [
+            110.5,
+            7.1,
+            "AI 0"
+          ],
+          "X11.6": [
+            114.5,
+            7.1,
+            "AI 1"
+          ],
+          "X12.1": [
+            76.5,
+            93.4,
+            "4L+"
+          ],
+          "X12.2": [
+            80.5,
+            93.4,
+            "4M"
+          ],
+          "X12.3": [
+            84.5,
+            93.4,
+            "DQ a.0"
+          ],
+          "X12.4": [
+            88.5,
+            93.4,
+            "DQ a.1"
+          ],
+          "X12.5": [
+            92.5,
+            93.4,
+            "DQ a.2"
+          ],
+          "X12.6": [
+            96.5,
+            93.4,
+            "DQ a.3"
+          ],
+          "X12.7": [
+            100.5,
+            93.4,
+            "DQ a.4"
+          ],
+          "X12.8": [
+            104.5,
+            93.4,
+            "DQ a.5"
+          ],
+          "X12.9": [
+            108.5,
+            93.4,
+            "DQ a.6"
+          ],
+          "X12.10": [
+            112.5,
+            93.4,
+            "DQ a.7"
+          ],
+          "X12.11": [
+            116.5,
+            93.4,
+            "DQ b.0"
+          ],
+          "X12.12": [
+            120.5,
+            93.4,
+            "DQ b.1"
+          ]
+        }
+      },
+      "rule": {
+        "reference": "西门子 S7-1200 系统手册 V4.4，第 54、75 页安装与接线，表 10-49 脉冲及方向，表 A-85、A-86 接线及端号。上、下、前方各留 25 mm",
+        "link": "https://cache.industry.siemens.com/dl/files/940/109772940/att_1002391/v1/s71200_system_manual_en-US_en-US.pdf#page=75",
+        "clearance": [
+          0,
+          25,
+          25
+        ],
+        "terms": [
+          {
+            "range": [
+              0.3,
+              2
+            ],
+            "method": "铜线剥线 6.4 mm，螺钉最大 0.56 N·m。X11 使用镀金插头"
+          }
+        ],
+        "orders": [
+          "6ES7215-1AG40-0XB0"
+        ],
+        "count": 38,
+        "size": [
+          130,
+          100,
+          75
+        ]
+      },
+      "evidence": [
+        {
+          "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7215-1AG40-0XB0&lang=en",
+          "match": [
+            "6ES7215-1AG40-0XB0",
+            "CPU 1215C DC/DC/DC",
+            "14 DI 24 V DC",
+            "10 DO 24 V DC",
+            "2 AI 0-10 V DC",
+            "2 AO 0-20 mA DC",
+            "20.4-28.8 V DC",
+            "500 mA; CPU only",
+            "4; 100 kHz Pulse Train Output",
+            "with resistive load, max. 0.5 A",
+            "Width 130 mm Height 100 mm Depth 75 mm"
+          ]
+        },
+        {
+          "url": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+          "match": [
+            "6ES7215-1AG40-0XB0",
+            "CPU 1215C DC/DC/DC (6ES7215-1AG40-0XB0)",
+            "24 VDC 传感器电源"
+          ]
+        },
+        {
+          "url": "https://cache.industry.siemens.com/dl/files/940/109772940/att_1002391/v1/s71200_system_manual_en-US_en-US.pdf",
+          "pages": [
+            54,
+            75,
+            657,
+            1357,
+            1358,
+            1364,
+            1365
+          ],
+          "match": [
+            "6ES7215-1AG40-0XB0",
+            "Connector pin locations for CPU 1215C DC/DC/DC (6ES7215-1AG40-0XB0)",
+            "a clearance of at least 25 mm above and below the devices",
+            "at least 25 mm of depth between the front of the modules and the inside of the enclosure",
+            "2 mm2 to 0.3 mm2 (14 AWG to 22 AWG)",
+            "6.4 mm",
+            "0.56 N-m (5 inch-pounds)",
+            "X11 connectors must be gold",
+            "MOSFET (sourcing)",
+            "100 kHz (Qa.0 to Qa.3)",
+            "PTO1 Built-in I/O Q0.0 Q0.1",
+            "PTO2 Built-in I/O Q0.2 Q0.3",
+            "Pin X10 X11 (gold) X12",
+            "2 M 4L+",
+            "2 M / 24 V DC AQ 0 4M",
+            "3 Functional Earth AQ 1 DQ a.0",
+            "4 L+ / 24 V DC Sensor Out 3M DQ a.1",
+            "5 M / 24 V DC Sensor Out AI 0 DQ a.2",
+            "6 1M AI 1 DQ a.3",
+            "7 DI a.0 -- DQ a.4",
+            "12 DI a.5 -- DQ b.1",
+            "20 DI b.5",
+            "Unused analog inputs should be shorted"
+          ]
+        }
+      ],
+      "checked": "2026-12-22",
+      "sources": {
+        "dimensionUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/G_ST70_XX_98600i.jpg",
+        "imageUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/P_ST70_XX_06003i.jpg",
+        "faceUrl": null,
+        "electrical": "DC 24 V，CPU 本体 500 mA。14 DI、10 路源型晶体管输出（阻性负载每路最大 0.5 A）、2 AI（0–10 V）、2 AQ（0–20 mA）。PTO1 默认 Q0.0 脉冲、Q0.1 方向，PTO2 默认 Q0.2 脉冲、Q0.3 方向，脉冲最高 100 kHz。X11 使用镀金插头，未用 AI 与 3M 短接，AQ 不接入短接排。"
+      }
+    },
+    "image": "oem-6es7215-1ag40-0xb0.png",
+    "localKey": "oem-6es7215-1ag40-0xb0",
+    "pointCount": 38,
+    "imageUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/P_ST70_XX_06003i.jpg"
+  },
+  "oem-a9f74204": {
+    "profile": "breaker",
+    "kind": "custom",
+    "group": "断路器与隔离",
+    "tag": "QF",
+    "brand": "施耐德 Schneider Electric",
+    "model": "Acti9 iC60N 2P C4",
+    "order": "A9F74204",
+    "aliases": [
+      "iC60N 2P C4",
+      "iC60N C4 2P"
+    ],
+    "name": "两极微型断路器 C4",
+    "mount": "导轨",
+    "size": [
+      36,
+      85,
+      78.5
+    ],
+    "dimensionSource": "A9F74204 · 施耐德新加坡原厂产品规格，35 mm DIN 导轨",
+    "facts": {
+      "current_a": 4,
+      "poles": 2,
+      "curve": "C",
+      "icu_ka_230v": 50
+    },
+    "electrical": "2P，双极保护，C 曲线，4 A。220–240 V AC 时 Icu 50 kA（IEC 60947-2）。本柜上进下出，左极 1–2 接 L，右极 3–4 接 N。单孔单根铜线，硬线 1–25 mm²，软线 1–16 mm²，剥线 14 mm，紧固 2 N·m。",
+    "rows": [
+      [
+        0.0935,
+        [
+          "1/L 进线",
+          "3/N 进线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      [
+        0.8966,
+        [
+          "2/L 出线",
+          "4/N 出线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-4a-c-curve-6000a-iec-en-60898-1-50ka-iec-en-60947-2-a9f74204.html",
+    "doc": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-4a-c-curve-6000a-iec-en-60898-1-50ka-iec-en-60947-2-a9f74204.html",
+    "manual": "https://download.se.com/files?p_Doc_Ref=ACTI9_3_01_2021&p_File_Name=Acti+9+Catalog+2014-15.pdf&p_enDocType=Catalog#page=37",
+    "evidence": [
+      {
+        "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-4a-c-curve-6000a-iec-en-60898-1-50ka-iec-en-60947-2-a9f74204.html",
+        "match": [
+          "A9F74204",
+          "Acti9 iC60N, 2P, 4A, C curve",
+          "50 kA Icu at 220...240 V AC",
+          "(W) 36mm x (H) 85mm x (D) 78.5mm",
+          "Mounting support 35 mm DIN rail",
+          "1...25 mm2, rigid, copper",
+          "1...16 mm2, flexible with ferrule, copper",
+          "14 mm for top or bottom connection",
+          "2 N.m top or bottom"
+        ]
+      }
+    ],
+    "audit": {
+      "reference": "A9F74204 · Acti9 iC60N 2P 原厂规格、螺钉及导轨安装",
+      "terms": [
+        {
+          "range": [
+            1,
+            16
+          ],
+          "method": "单根软铜线，剥线 14 mm，紧固 2 N·m，两极分别接 L 和 N"
+        }
+      ]
+    },
+    "manualCheck": {
+      "model": {
+        "brand": "施耐德 Schneider Electric",
+        "model": "Acti9 iC60N 2P C4",
+        "kind": "custom",
+        "mount": "导轨",
+        "face": "panel",
+        "holes": [],
+        "source": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-4a-c-curve-6000a-iec-en-60898-1-50ka-iec-en-60947-2-a9f74204.html",
+        "pins": {
+          "1": [
+            9.0,
+            7.947,
+            "L 进线"
+          ],
+          "3": [
+            27.0,
+            7.947,
+            "N 进线"
+          ],
+          "2": [
+            9.0,
+            76.211,
+            "L 出线"
+          ],
+          "4": [
+            27.0,
+            76.211,
+            "N 出线"
+          ]
+        }
+      },
+      "rule": {
+        "reference": "A9F74204 · Acti9 iC60N 2P 原厂规格、螺钉及导轨安装",
+        "terms": [
+          {
+            "range": [
+              1,
+              16
+            ],
+            "method": "单根软铜线，剥线 14 mm，紧固 2 N·m，两极分别接 L 和 N"
+          }
+        ],
+        "orders": [
+          "A9F74204"
+        ],
+        "count": 4,
+        "size": [
+          36,
+          85,
+          78.5
+        ],
+        "link": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-4a-c-curve-6000a-iec-en-60898-1-50ka-iec-en-60947-2-a9f74204.html"
+      },
+      "evidence": [
+        {
+          "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-4a-c-curve-6000a-iec-en-60898-1-50ka-iec-en-60947-2-a9f74204.html",
+          "match": [
+            "A9F74204",
+            "Acti9 iC60N, 2P, 4A, C curve",
+            "50 kA Icu at 220...240 V AC",
+            "(W) 36mm x (H) 85mm x (D) 78.5mm",
+            "Mounting support 35 mm DIN rail",
+            "1...25 mm2, rigid, copper",
+            "1...16 mm2, flexible with ferrule, copper",
+            "14 mm for top or bottom connection",
+            "2 N.m top or bottom"
+          ]
+        }
+      ],
+      "checked": "2026-12-22",
+      "sources": {
+        "dimensionUrl": null,
+        "imageUrl": "https://download.se.com/files?p_Doc_Ref=A9F74204_Image&p_File_Type=rendition_1500_jpg",
+        "faceUrl": null,
+        "electrical": "2P，双极保护，C 曲线，4 A。220–240 V AC 时 Icu 50 kA（IEC 60947-2）。本柜上进下出，左极 1–2 接 L，右极 3–4 接 N。单孔单根铜线，硬线 1–25 mm²，软线 1–16 mm²，剥线 14 mm，紧固 2 N·m。"
+      }
+    },
+    "image": "oem-a9f74204.png",
+    "localKey": "oem-a9f74204",
+    "pointCount": 4,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=A9F74204_Image&p_File_Type=rendition_1500_jpg"
+  },
+  "oem-a9f74206": {
+    "profile": "breaker",
+    "kind": "custom",
+    "group": "断路器与隔离",
+    "tag": "QF",
+    "brand": "施耐德 Schneider Electric",
+    "model": "Acti9 iC60N 2P C6",
+    "order": "A9F74206",
+    "aliases": [
+      "iC60N 2P C6",
+      "iC60N C6 2P"
+    ],
+    "name": "两极微型断路器 C6",
+    "mount": "导轨",
+    "size": [
+      36,
+      85,
+      78.5
+    ],
+    "dimensionSource": "施耐德 A9F74206 产品数据表第 2 页，35 mm DIN 导轨安装",
+    "facts": {
+      "current_a": 6,
+      "poles": 2,
+      "curve": "C",
+      "icu_ka_230v": 20
+    },
+    "electrical": "2P，双极保护，C 曲线，6 A。220–240 V AC 时 Icu 20 kA（IEC 60947-2）。本柜上进下出，左极 1–2 接 L，右极 3–4 接 N。单孔单根铜线，硬线 1–25 mm²，软线 1–16 mm²，剥线 14 mm，紧固 2 N·m。",
+    "rows": [
+      [
+        0.0935,
+        [
+          "1/L 进线",
+          "3/N 进线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      [
+        0.8966,
+        [
+          "2/L 出线",
+          "4/N 出线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-6a-c-curve-6000a-iec-en-60898-1-10ka-iec-en-60947-2-a9f74206.html",
+    "doc": "https://www.se.com/sg/en/product/download-pdf/A9F74206?filename=Schneider+Electric_Acti-9-iC60_A9F74206.pdf",
+    "manual": "https://download.se.com/files?p_Doc_Ref=ACTI9_3_01_2021&p_File_Name=Acti+9+Catalog+2014-15.pdf&p_enDocType=Catalog#page=37",
+    "evidence": [
+      {
+        "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-6a-c-curve-6000a-iec-en-60898-1-10ka-iec-en-60947-2-a9f74206.html",
+        "match": [
+          "A9F74206",
+          "Acti9 iC60N, 2P, 6A, C curve",
+          "(W) 36mm x (H) 85mm x (D) 78.5mm",
+          "14 MM FOR TOP OR BOTTOM CONNECTION",
+          "2 N.M TOP OR BOTTOM"
+        ]
+      }
+    ],
+    "image": "oem-a9f74206.png",
+    "localKey": "oem-a9f74206",
+    "pointCount": 4,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=A9F74206_Image&p_File_Type=rendition_1500_jpg"
+  },
+  "oem-a9f74210": {
+    "profile": "breaker",
+    "kind": "custom",
+    "group": "断路器与隔离",
+    "tag": "QF",
+    "brand": "施耐德 Schneider Electric",
+    "model": "Acti9 iC60N 2P C10",
+    "order": "A9F74210",
+    "aliases": [
+      "iC60N 2P C10",
+      "iC60N C10 2P"
+    ],
+    "name": "两极微型断路器 C10",
+    "mount": "导轨",
+    "size": [
+      36,
+      85,
+      78.5
+    ],
+    "dimensionSource": "施耐德 A9F74210 产品数据表第 2 页，35 mm DIN 导轨安装",
+    "facts": {
+      "current_a": 10,
+      "poles": 2,
+      "curve": "C",
+      "icu_ka_230v": 20
+    },
+    "electrical": "2P，双极保护，C 曲线，10 A。220–240 V AC 时 Icu 20 kA（IEC 60947-2）。本柜上进下出，左极 1–2 接 L，右极 3–4 接 N。单孔单根铜线，硬线 1–25 mm²，软线 1–16 mm²，剥线 14 mm，紧固 2 N·m。",
+    "rows": [
+      [
+        0.0935,
+        [
+          "1/L 进线",
+          "3/N 进线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      [
+        0.8966,
+        [
+          "2/L 出线",
+          "4/N 出线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-10a-c-curve-6000a-iec-en-60898-1-10ka-iec-en-60947-2-a9f74210.html",
+    "doc": "https://www.se.com/sg/en/product/download-pdf/A9F74210?filename=Schneider+Electric_Acti-9-iC60_A9F74210.pdf",
+    "manual": "https://download.se.com/files?p_Doc_Ref=ACTI9_3_01_2021&p_File_Name=Acti+9+Catalog+2014-15.pdf&p_enDocType=Catalog#page=37",
+    "evidence": [
+      {
+        "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-10a-c-curve-6000a-iec-en-60898-1-10ka-iec-en-60947-2-a9f74210.html",
+        "match": [
+          "A9F74210",
+          "Acti9 iC60N, 2P, 10A, C curve",
+          "(W) 36mm x (H) 85mm x (D) 78.5mm",
+          "14 MM FOR TOP OR BOTTOM CONNECTION",
+          "2 N.M TOP OR BOTTOM"
+        ]
+      }
+    ],
+    "image": "oem-a9f74210.png",
+    "localKey": "oem-a9f74210",
+    "pointCount": 4,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=A9F74210_Image&p_File_Type=rendition_1500_jpg"
+  },
+  "oem-hdr-60-24": {
+    "brand": "明纬 MEAN WELL",
+    "model": "HDR-60-24",
+    "order": "HDR-60-24",
+    "name": "导轨电源",
+    "tag": "G",
+    "group": "电源与变压器",
+    "kind": "power",
+    "mount": "导轨",
+    "size": [
+      52.5,
+      90,
+      54.5
+    ],
+    "profile": "dc-supply",
+    "facts": {
+      "output_v": 24.0,
+      "current_a": 2.5,
+      "power_w": 60.0
+    },
+    "ports": {
+      "L": [
+        "5"
+      ],
+      "N": [
+        "6"
+      ],
+      "+": [
+        "3",
+        "4"
+      ],
+      "-": [
+        "1",
+        "2"
+      ],
+      "PE": []
+    },
+    "rows": [
+      [
+        0.081,
+        [
+          "1/-V 直流负极",
+          "2/-V 直流负极",
+          "3/+V 直流正极",
+          "4/+V 直流正极"
+        ],
+        [
+          0.323,
+          0.422,
+          0.521,
+          0.62
+        ]
+      ],
+      [
+        0.921,
+        [
+          "5/AC/L 交流输入火线",
+          "6/AC/N 交流输入中性线"
+        ],
+        [
+          0.204,
+          0.396
+        ]
+      ]
+    ],
+    "image": "oem-hdr-60-24.png",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "view": "端子位置示意图",
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "url": "https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF#page=1",
+    "doc": "https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF#page=4",
+    "manual": "https://www.meanwell.com/Upload/PDF/HDR%20DIN%20rail%20power%20supply.pdf",
+    "dimensionSource": "原厂规格书第 2 页外形尺寸，第 4 页机械图孔心标定及端子表",
+    "electrical": "直流 24 V，2.5 A，60 W。TS35/7.5 或 TS35/15 导轨，输入朝下、输出朝上。散热净距上 40、下 20、左右各 5 mm。同极输出端子分流接线。",
+    "localKey": "oem-hdr-60-24",
+    "pointCount": 6
+  },
+  "oem-lc1d09bd": {
+    "profile": "contactor",
+    "kind": "custom",
+    "group": "接触器与继电器",
+    "tag": "KM",
+    "brand": "施耐德 Schneider Electric",
+    "model": "LC1D09BD",
+    "order": "LC1D09BD",
+    "aliases": [
+      "TeSys Deca LC1D09BD"
+    ],
+    "name": "TeSys Deca 三极接触器，24 V DC 线圈",
+    "mount": "导轨",
+    "size": [
+      45,
+      77,
+      95
+    ],
+    "dimensionSource": "施耐德 LC1D09BD 产品数据表第 3 页，宽 45 × 高 77 × 深 95 mm，可导轨或底板安装。",
+    "facts": {
+      "coil_v": 24,
+      "coil_w": 5.4,
+      "current_ma": 225,
+      "poles": 3,
+      "current_a": 9,
+      "ac1_a": 25,
+      "aux_no": 1,
+      "aux_nc": 1,
+      "min_contact_v": 17,
+      "min_contact_ma": 5
+    },
+    "electrical": "主触点三常开，1L1–2T1、3L2–4T2、5L3–6T3。交流不超过 440 V、环境低于 60 °C 时，AC-3/3e 额定 9 A，AC-1 额定 25 A。线圈 A1 接 +24 V DC、A2 接 0 V，内置双向限峰二极管，20 °C 吸合与维持均为 5.4 W，按 24 V 折算 225 mA。辅助触点 13–14 常开、21–22 常闭，最小开关电压 17 V，最小开关电流 5 mA。主回路与控制回路螺钉端子单根带端头软线 1–4 mm²，紧固 1.7 N·m。",
+    "rows": [
+      [
+        0.081,
+        [
+          "1L1/主触点进线 L1",
+          "3L2/主触点进线 L2",
+          "5L3/主触点进线 L3"
+        ],
+        [
+          0.19,
+          0.5,
+          0.81
+        ]
+      ],
+      [
+        0.247,
+        [
+          "13/辅助常开",
+          "21/辅助常闭",
+          "A1/线圈 +24 V"
+        ],
+        [
+          0.392,
+          0.629,
+          0.866
+        ]
+      ],
+      [
+        0.752,
+        [
+          "14/辅助常开",
+          "22/辅助常闭",
+          "A2/线圈 0 V"
+        ],
+        [
+          0.392,
+          0.629,
+          0.866
+        ]
+      ],
+      [
+        0.897,
+        [
+          "2T1/主触点出线 T1",
+          "4T2/主触点出线 T2",
+          "6T3/主触点出线 T3"
+        ],
+        [
+          0.19,
+          0.5,
+          0.81
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://www.se.com/uk/en/product/LC1D09BD/tesys-d-contactor-3p3-no-ac3-440-v-9-a-24-v-dc-coil/",
+    "doc": "https://download.se.com/files?p_Doc_Ref=LC1D09BD_DATASHEET_WW_en-GB&p_File_Name=LC1D09BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+    "evidence": [
+      {
+        "url": "https://download.se.com/files?p_Doc_Ref=LC1D09BD_DATASHEET_WW_en-GB&p_File_Name=LC1D09BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "match": [
+          "LC1D09BD",
+          "3P(3NO)",
+          "9 A (at <60 °C) at <= 440 V AC AC-3",
+          "25 A (at <60 °C) at <= 440 V AC AC-1",
+          "control circuit voltage 24 V DC",
+          "Built-in bidirectional peak limiting diode suppressor",
+          "Inrush power in W 5.4 W (at 20 °C)",
+          "Hold-in power consumption in W 5.4 W at 20 °C",
+          "Power circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+          "Control circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+          "Power circuit: 1.7 N.m",
+          "Control circuit: 1.7 N.m",
+          "Auxiliary contact composition 1 NO + 1 NC",
+          "Minimum switching voltage 17 V",
+          "Minimum switching current 5 mA",
+          "Mounting support Plate Rail",
+          "Height 77 mm Width 45 mm Depth 95 mm"
+        ]
+      }
+    ],
+    "image": "oem-lc1d09bd.png",
+    "localKey": "oem-lc1d09bd",
+    "pointCount": 12,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=LC1D09BD_Image&p_File_Type=rendition_1500_jpg"
+  },
+  "oem-lc1d12bd": {
+    "profile": "contactor",
+    "kind": "custom",
+    "group": "接触器与继电器",
+    "tag": "KM",
+    "brand": "施耐德 Schneider Electric",
+    "model": "LC1D12BD",
+    "order": "LC1D12BD",
+    "aliases": [
+      "TeSys Deca LC1D12BD"
+    ],
+    "name": "TeSys Deca 三极接触器，24 V DC 线圈",
+    "mount": "导轨",
+    "size": [
+      45,
+      77,
+      95
+    ],
+    "dimensionSource": "施耐德 LC1D12BD 产品数据表第 3 页，宽 45 × 高 77 × 深 95 mm，可导轨或底板安装。",
+    "facts": {
+      "coil_v": 24,
+      "coil_w": 5.4,
+      "current_ma": 225,
+      "poles": 3,
+      "current_a": 12,
+      "ac1_a": 25,
+      "aux_no": 1,
+      "aux_nc": 1,
+      "min_contact_v": 17,
+      "min_contact_ma": 5
+    },
+    "electrical": "主触点三常开，1L1–2T1、3L2–4T2、5L3–6T3。交流不超过 440 V、环境低于 60 °C 时，AC-3/3e 额定 12 A，AC-1 额定 25 A。线圈 A1 接 +24 V DC、A2 接 0 V，线圈集成抑制器，20 °C 吸合与维持均为 5.4 W，按 24 V 折算 225 mA。辅助触点 13–14 常开、21–22 常闭，最小开关电压 17 V，最小开关电流 5 mA。主回路与控制回路螺钉端子单根带端头软线 1–4 mm²，紧固 1.7 N·m。",
+    "rows": [
+      [
+        0.081,
+        [
+          "1L1/主触点进线 L1",
+          "3L2/主触点进线 L2",
+          "5L3/主触点进线 L3"
+        ],
+        [
+          0.19,
+          0.5,
+          0.81
+        ]
+      ],
+      [
+        0.247,
+        [
+          "13/辅助常开",
+          "21/辅助常闭",
+          "A1/线圈 +24 V"
+        ],
+        [
+          0.392,
+          0.629,
+          0.866
+        ]
+      ],
+      [
+        0.752,
+        [
+          "14/辅助常开",
+          "22/辅助常闭",
+          "A2/线圈 0 V"
+        ],
+        [
+          0.392,
+          0.629,
+          0.866
+        ]
+      ],
+      [
+        0.897,
+        [
+          "2T1/主触点出线 T1",
+          "4T2/主触点出线 T2",
+          "6T3/主触点出线 T3"
+        ],
+        [
+          0.19,
+          0.5,
+          0.81
+        ]
+      ]
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "view": "端子位置示意图",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "url": "https://www.se.com/uk/en/product/LC1D12BD/tesys-d-contactor-3p3-no-ac3-440-v-12-a-24-v-dc-coil/",
+    "doc": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_DATASHEET_WW_en-GB&p_File_Name=LC1D12BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+    "evidence": [
+      {
+        "url": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_DATASHEET_WW_en-GB&p_File_Name=LC1D12BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "match": [
+          "LC1D12BD",
+          "3P(3NO)",
+          "12 A (at <60 °C) at <= 440 V AC AC-3",
+          "25 A (at <60 °C) at <= 440 V AC AC-1",
+          "control circuit voltage 24 V DC",
+          "Coil technology With integral suppression device",
+          "Inrush power in W 5.4 W (at 20 °C)",
+          "Hold-in power consumption in W 5.4 W at 20 °C",
+          "Power circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+          "Control circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+          "Power circuit: 1.7 N.m",
+          "Control circuit: 1.7 N.m",
+          "Auxiliary contact composition 1 NO + 1 NC",
+          "Minimum switching voltage 17 V",
+          "Minimum switching current 5 mA",
+          "Mounting support Plate Rail",
+          "Height 77 mm Width 45 mm Depth 95 mm"
+        ]
+      }
+    ],
+    "audit": {
+      "reference": "LC1D12BD 原厂数据表第 1–3 页 · 主极、辅助触点、24 V DC 线圈与外形尺寸",
+      "terms": [
+        {
+          "range": [
+            1,
+            4
+          ],
+          "method": "主回路和控制回路带端头单根软铜线，1.7 N·m。A1 正、A2 负"
+        }
+      ]
+    },
+    "manualCheck": {
+      "model": {
+        "brand": "施耐德 Schneider Electric",
+        "model": "LC1D12BD",
+        "kind": "custom",
+        "mount": "导轨",
+        "face": "panel",
+        "holes": [],
+        "source": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_DATASHEET_WW_en-GB&p_File_Name=LC1D12BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+        "pins": {
+          "1L1": [
+            8.55,
+            6.237,
+            "主触点进线 L1"
+          ],
+          "3L2": [
+            22.5,
+            6.237,
+            "主触点进线 L2"
+          ],
+          "5L3": [
+            36.45,
+            6.237,
+            "主触点进线 L3"
+          ],
+          "13": [
+            17.64,
+            19.019,
+            "辅助常开"
+          ],
+          "21": [
+            28.305,
+            19.019,
+            "辅助常闭"
+          ],
+          "A1": [
+            38.97,
+            19.019,
+            "线圈 +24 V"
+          ],
+          "14": [
+            17.64,
+            57.904,
+            "辅助常开"
+          ],
+          "22": [
+            28.305,
+            57.904,
+            "辅助常闭"
+          ],
+          "A2": [
+            38.97,
+            57.904,
+            "线圈 0 V"
+          ],
+          "2T1": [
+            8.55,
+            69.069,
+            "主触点出线 T1"
+          ],
+          "4T2": [
+            22.5,
+            69.069,
+            "主触点出线 T2"
+          ],
+          "6T3": [
+            36.45,
+            69.069,
+            "主触点出线 T3"
+          ]
+        }
+      },
+      "rule": {
+        "reference": "LC1D12BD 原厂数据表第 1–3 页 · 主极、辅助触点、24 V DC 线圈与外形尺寸",
+        "terms": [
+          {
+            "range": [
+              1,
+              4
+            ],
+            "method": "主回路和控制回路带端头单根软铜线，1.7 N·m。A1 正、A2 负"
+          }
+        ],
+        "orders": [
+          "LC1D12BD"
+        ],
+        "count": 12,
+        "size": [
+          45,
+          77,
+          95
+        ],
+        "link": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_DATASHEET_WW_en-GB&p_File_Name=LC1D12BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet"
+      },
+      "evidence": [
+        {
+          "url": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_DATASHEET_WW_en-GB&p_File_Name=LC1D12BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+          "pages": [
+            1,
+            2,
+            3
+          ],
+          "match": [
+            "LC1D12BD",
+            "3P(3NO)",
+            "12 A (at <60 °C) at <= 440 V AC AC-3",
+            "25 A (at <60 °C) at <= 440 V AC AC-1",
+            "control circuit voltage 24 V DC",
+            "Coil technology With integral suppression device",
+            "Inrush power in W 5.4 W (at 20 °C)",
+            "Hold-in power consumption in W 5.4 W at 20 °C",
+            "Power circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+            "Control circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+            "Power circuit: 1.7 N.m",
+            "Control circuit: 1.7 N.m",
+            "Auxiliary contact composition 1 NO + 1 NC",
+            "Minimum switching voltage 17 V",
+            "Minimum switching current 5 mA",
+            "Mounting support Plate Rail",
+            "Height 77 mm Width 45 mm Depth 95 mm"
+          ]
+        }
+      ],
+      "checked": "2026-12-22",
+      "sources": {
+        "dimensionUrl": null,
+        "imageUrl": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_Image&p_File_Type=rendition_1500_jpg",
+        "faceUrl": null,
+        "electrical": "主触点三常开，1L1–2T1、3L2–4T2、5L3–6T3。交流不超过 440 V、环境低于 60 °C 时，AC-3/3e 额定 12 A，AC-1 额定 25 A。线圈 A1 接 +24 V DC、A2 接 0 V，线圈集成抑制器，20 °C 吸合与维持均为 5.4 W，按 24 V 折算 225 mA。辅助触点 13–14 常开、21–22 常闭，最小开关电压 17 V，最小开关电流 5 mA。主回路与控制回路螺钉端子单根带端头软线 1–4 mm²，紧固 1.7 N·m。"
+      }
+    },
+    "image": "oem-lc1d12bd.png",
+    "localKey": "oem-lc1d12bd",
+    "pointCount": 12,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=LC1D12BD_Image&p_File_Type=rendition_1500_jpg"
+  },
+  "oem-ms1h1-20b30cb-a331z": {
+    "profile": "motor",
+    "brand": "汇川 Inovance",
+    "model": "MS1H1-20B30CB-A331Z",
+    "order": "MS1H1-20B30CB-A331Z",
+    "aliases": [
+      "01110846"
+    ],
+    "name": "200 W 端子型伺服电机",
+    "kind": "motor",
+    "group": "伺服驱动",
+    "tag": "M",
+    "face": "field",
+    "mount": "现场",
+    "size": [
+      60,
+      74,
+      102.5
+    ],
+    "holes": [
+      {
+        "x": 5.251,
+        "y": 19.251,
+        "d": 5.5
+      },
+      {
+        "x": 54.749,
+        "y": 19.251,
+        "d": 5.5
+      },
+      {
+        "x": 54.749,
+        "y": 68.749,
+        "d": 5.5
+      },
+      {
+        "x": 5.251,
+        "y": 68.749,
+        "d": 5.5
+      }
+    ],
+    "dimensionUrl": "https://portal-file.inovance.com/owfile/ProdDoc/WX/01110846-WX/B01/01110846-WX_B01%20%EF%BC%88%E6%95%B4%E6%9C%BA%E5%A4%96%E5%BD%A2%E5%9B%BE-MS1H1-20B30CB-A331Z%EF%BC%89.pdf",
+    "dimensionSource": "汇川整机外形图 01110846-WX B01 及 SV660 系列样本 19120119-CY A01 第 39 页。面向轴端，60 mm 方法兰，轴心距接头顶面 44 mm，轴心距底面 30 mm。机身长 72.5 mm，轴伸 30 mm。4 × Φ5.5 安装孔按 Φ70 分度圆及 45° 方位换算。",
+    "electrical": "220 V 级，1.5 A，3000 r/min，0.64 N·m，无抱闸。前出线动力插头 4 接 U、3 接 V、2 接 W、1 接 PE，5、6 不用。7 芯编码器插头通过预制线接驱动器 CN2。见原厂样本第 33、37、43 页。",
+    "view": "端子位置示意图",
+    "url": "https://www.inovance.com/portal/allResult?key=MS1H1-20B30CB-A331Z",
+    "doc": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "facts": {
+      "part_number": "01110846",
+      "power_w": 200,
+      "current_a": 1.5,
+      "rpm": 3000,
+      "torque_nm": 0.64,
+      "brake": false,
+      "encoder": "A3，23 位多圈绝对值编码器",
+      "power_cable": "S6-L-M107-3.0",
+      "encoder_cable": "S6-L-P124-3.0",
+      "battery": "断电保留多圈位置时，编码器线电池分支接 S6-C4A 电池盒。见 SV660P 硬件手册 C00 第 90、92 页。",
+      "encoder_pins": "电机侧 1、2 为 PS+、PS-，3、4 为电池 DC+、DC-，5、6 为 +5 V、0 V，7 为 PE。"
+    },
+    "rows": [
+      [
+        0.112,
+        [
+          "ENC/尾部 7 芯编码器插头"
+        ],
+        [
+          0.518
+        ]
+      ],
+      [
+        0.315,
+        [
+          "U/动力插头 4，U 相",
+          "V/动力插头 3，V 相",
+          "W/动力插头 2，W 相",
+          "PE/动力插头 1，保护接地"
+        ],
+        [
+          0.267,
+          0.293,
+          0.319,
+          0.345
+        ]
+      ]
+    ],
+    "audit": {
+      "reference": "汇川样本 19120119-CY A01 第 33、37、39、43 页，SV660P 硬件手册 C00 表 4–7、4–15、4–30",
+      "dimensions": [
+        "60 72.5(100) 30±0.5 70 4-φ5.5 44",
+        "MS1H1-20B30CB-x3xx 72.5(100) 60 30 0.5 70 4-5.5 44"
+      ],
+      "terms": [
+        {
+          "match": "U V W PE",
+          "factory": "motor",
+          "method": "前出线动力插头，4 白 U、3 黑 V、2 红 W、1 黄绿 PE"
+        },
+        {
+          "match": "ENC",
+          "factory": "encoder",
+          "method": "7 芯编码器插头接 CN2，需断电保持多圈位置时接 S6-C4A 电池盒"
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/WX/01110846-WX/B01/01110846-WX_B01%20%EF%BC%88%E6%95%B4%E6%9C%BA%E5%A4%96%E5%BD%A2%E5%9B%BE-MS1H1-20B30CB-A331Z%EF%BC%89.pdf",
+        "pages": [
+          1
+        ],
+        "match": [
+          "MS1H1-20B30CB-A331Z",
+          "整机外形图 01110846-WX",
+          "B01",
+          "MS1H1-20B30CB-x3xx 72.5(100) 60 30 0.5 70 4-5.5 44",
+          "动力出线离前法兰较近"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "pages": [
+          8,
+          18,
+          20,
+          21,
+          23
+        ],
+        "match": [
+          "MS1H1-20B30CB-A331Z",
+          "MS1H1-20B30CB-A331Z(-S) 0.2 0.64 2.24 1.5 5.8",
+          "MS1H1-20B30CB-A331Z(-S) 60 72.5(100) 30±0.5 70 4-φ5.5 44",
+          "60 72.5(100) 30±0.5 70 4-φ5.5 44",
+          "A3：23bit multi-turn absolute encoder",
+          "1：Oil sealing",
+          "Z: Z series (terminal type, natural cooling)",
+          "for flanges 40, 60 and 80 (terminal type)",
+          "1 PE 1 PS+",
+          "2 W 2 PS-",
+          "3 V 3 DC+",
+          "4 U 4 DC-",
+          "Front outlet Power cable for motor without brake S6-L-M107-3.0 3000",
+          "Cable for multi-turn absolute A3**Z motor encoder S6-L-P124-3.0 3000"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+        "pages": [
+          48,
+          56,
+          91,
+          93
+        ],
+        "match": [
+          "MS1H1/H4 05B–10C",
+          "Power cable: 20AWG (0.52 mm2)",
+          "Black 6-pin connector",
+          "1 PE Yellow/Green 2 W Red 3 V Black 4 U White",
+          "7-pin connector",
+          "1 PS+ Blue",
+          "2 PS- Purple",
+          "3 DC+ Brown",
+          "4 DC- Black",
+          "5 +5V Red",
+          "6 GND Orange",
+          "7 PE",
+          "S6-C4A",
+          "3.6 V, 2,600 mAh"
+        ]
+      }
+    ],
+    "manualCheck": {
+      "model": {
+        "brand": "汇川 Inovance",
+        "model": "MS1H1-20B30CB-A331Z",
+        "kind": "motor",
+        "mount": "现场",
+        "face": "field",
+        "holes": [
+          {
+            "x": 5.251,
+            "y": 19.251,
+            "d": 5.5
+          },
+          {
+            "x": 54.749,
+            "y": 19.251,
+            "d": 5.5
+          },
+          {
+            "x": 54.749,
+            "y": 68.749,
+            "d": 5.5
+          },
+          {
+            "x": 5.251,
+            "y": 68.749,
+            "d": 5.5
+          }
+        ],
+        "source": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "pins": {
+          "ENC": [
+            31.08,
+            8.288,
+            "尾部 7 芯编码器插头"
+          ],
+          "U": [
+            16.02,
+            23.31,
+            "动力插头 4，U 相"
+          ],
+          "V": [
+            17.58,
+            23.31,
+            "动力插头 3，V 相"
+          ],
+          "W": [
+            19.14,
+            23.31,
+            "动力插头 2，W 相"
+          ],
+          "PE": [
+            20.7,
+            23.31,
+            "动力插头 1，保护接地"
+          ]
+        }
+      },
+      "rule": {
+        "reference": "汇川样本 19120119-CY A01 第 33、37、39、43 页，SV660P 硬件手册 C00 表 4–7、4–15、4–30",
+        "dimensions": [
+          "60 72.5(100) 30±0.5 70 4-φ5.5 44",
+          "MS1H1-20B30CB-x3xx 72.5(100) 60 30 0.5 70 4-5.5 44"
+        ],
+        "terms": [
+          {
+            "match": "U V W PE",
+            "factory": "motor",
+            "method": "前出线动力插头，4 白 U、3 黑 V、2 红 W、1 黄绿 PE"
+          },
+          {
+            "match": "ENC",
+            "factory": "encoder",
+            "method": "7 芯编码器插头接 CN2，需断电保持多圈位置时接 S6-C4A 电池盒"
+          }
+        ],
+        "orders": [
+          "MS1H1-20B30CB-A331Z"
+        ],
+        "count": 5,
+        "size": [
+          60,
+          74,
+          102.5
+        ],
+        "link": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment"
+      },
+      "evidence": [
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/WX/01110846-WX/B01/01110846-WX_B01%20%EF%BC%88%E6%95%B4%E6%9C%BA%E5%A4%96%E5%BD%A2%E5%9B%BE-MS1H1-20B30CB-A331Z%EF%BC%89.pdf",
+          "pages": [
+            1
+          ],
+          "match": [
+            "MS1H1-20B30CB-A331Z",
+            "整机外形图 01110846-WX",
+            "B01",
+            "MS1H1-20B30CB-x3xx 72.5(100) 60 30 0.5 70 4-5.5 44",
+            "动力出线离前法兰较近"
+          ]
+        },
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+          "pages": [
+            8,
+            18,
+            20,
+            21,
+            23
+          ],
+          "match": [
+            "MS1H1-20B30CB-A331Z",
+            "MS1H1-20B30CB-A331Z(-S) 0.2 0.64 2.24 1.5 5.8",
+            "MS1H1-20B30CB-A331Z(-S) 60 72.5(100) 30±0.5 70 4-φ5.5 44",
+            "60 72.5(100) 30±0.5 70 4-φ5.5 44",
+            "A3：23bit multi-turn absolute encoder",
+            "1：Oil sealing",
+            "Z: Z series (terminal type, natural cooling)",
+            "for flanges 40, 60 and 80 (terminal type)",
+            "1 PE 1 PS+",
+            "2 W 2 PS-",
+            "3 V 3 DC+",
+            "4 U 4 DC-",
+            "Front outlet Power cable for motor without brake S6-L-M107-3.0 3000",
+            "Cable for multi-turn absolute A3**Z motor encoder S6-L-P124-3.0 3000"
+          ]
+        },
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+          "pages": [
+            48,
+            56,
+            91,
+            93
+          ],
+          "match": [
+            "MS1H1/H4 05B–10C",
+            "Power cable: 20AWG (0.52 mm2)",
+            "Black 6-pin connector",
+            "1 PE Yellow/Green 2 W Red 3 V Black 4 U White",
+            "7-pin connector",
+            "1 PS+ Blue",
+            "2 PS- Purple",
+            "3 DC+ Brown",
+            "4 DC- Black",
+            "5 +5V Red",
+            "6 GND Orange",
+            "7 PE",
+            "S6-C4A",
+            "3.6 V, 2,600 mAh"
+          ]
+        }
+      ],
+      "checked": "2026-12-22",
+      "sources": {
+        "dimensionUrl": "https://portal-file.inovance.com/owfile/ProdDoc/WX/01110846-WX/B01/01110846-WX_B01%20%EF%BC%88%E6%95%B4%E6%9C%BA%E5%A4%96%E5%BD%A2%E5%9B%BE-MS1H1-20B30CB-A331Z%EF%BC%89.pdf",
+        "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "faceUrl": null,
+        "electrical": "220 V 级，1.5 A，3000 r/min，0.64 N·m，无抱闸。前出线动力插头 4 接 U、3 接 V、2 接 W、1 接 PE，5、6 不用。7 芯编码器插头通过预制线接驱动器 CN2。见原厂样本第 33、37、43 页。"
+      }
+    },
+    "image": "oem-ms1h1-20b30cb-a331z.png",
+    "localKey": "oem-ms1h1-20b30cb-a331z",
+    "pointCount": 5,
+    "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment"
+  },
+  "oem-ms1h1-40b30cb-a331z": {
+    "profile": "motor",
+    "brand": "汇川 Inovance",
+    "model": "MS1H1-40B30CB-A331Z",
+    "order": "MS1H1-40B30CB-A331Z",
+    "name": "400 W 端子型伺服电机",
+    "kind": "motor",
+    "group": "伺服驱动",
+    "tag": "M",
+    "face": "field",
+    "mount": "现场",
+    "size": [
+      60,
+      74,
+      121
+    ],
+    "holes": [
+      {
+        "x": 5.251,
+        "y": 19.251,
+        "d": 5.5
+      },
+      {
+        "x": 54.749,
+        "y": 19.251,
+        "d": 5.5
+      },
+      {
+        "x": 54.749,
+        "y": 68.749,
+        "d": 5.5
+      },
+      {
+        "x": 5.251,
+        "y": 68.749,
+        "d": 5.5
+      }
+    ],
+    "dimensionSource": "汇川 SV660 系列样本 19120119-CY A01 第 39 页。面向轴端，60 mm 方法兰，轴心距接头顶面 44 mm，轴心距底面 30 mm。机身长 91 mm，轴伸 30 mm。4 × Φ5.5 安装孔按 Φ70 分度圆及 45° 方位换算。",
+    "electrical": "220 V 级，2.8 A，3000 r/min，1.27 N·m，无抱闸。前出线动力插头 4 接 U、3 接 V、2 接 W、1 接 PE，5、6 不用。7 芯编码器插头通过预制线接驱动器 CN2。见原厂样本第 33、37、43 页。",
+    "view": "端子位置示意图",
+    "url": "https://www.inovance.com/portal/allResult?key=MS1H1-40B30CB-A331Z",
+    "doc": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "facts": {
+      "power_w": 400,
+      "current_a": 2.8,
+      "rpm": 3000,
+      "torque_nm": 1.27,
+      "brake": false,
+      "encoder": "A3，23 位多圈绝对值编码器",
+      "power_cable": "S6-L-M107-3.0",
+      "encoder_cable": "S6-L-P124-3.0",
+      "battery": "断电保留多圈位置时，编码器线电池分支接 S6-C4A 电池盒。见 SV660P 硬件手册 C00 第 90、92 页。",
+      "encoder_pins": "电机侧 1、2 为 PS+、PS-，3、4 为电池 DC+、DC-，5、6 为 +5 V、0 V，7 为 PE。"
+    },
+    "rows": [
+      [
+        0.112,
+        [
+          "ENC/尾部 7 芯编码器插头"
+        ],
+        [
+          0.518
+        ]
+      ],
+      [
+        0.315,
+        [
+          "U/动力插头 4，U 相",
+          "V/动力插头 3，V 相",
+          "W/动力插头 2，W 相",
+          "PE/动力插头 1，保护接地"
+        ],
+        [
+          0.267,
+          0.293,
+          0.319,
+          0.345
+        ]
+      ]
+    ],
+    "evidence": [
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "pages": [
+          18,
+          20,
+          21,
+          23
+        ],
+        "match": [
+          "MS1H1-40B30CB-A331Z",
+          "0.4 1.27 4.46 2.8 10.1",
+          "60 91(119) 30±0.5 70 4-φ5.5 44",
+          "1 PE 1 PS+",
+          "2 W 2 PS-",
+          "3 V 3 DC+",
+          "4 U 4 DC-",
+          "S6-L-M107-3.0 3000",
+          "S6-L-P124-3.0 3000"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+        "pages": [
+          91,
+          93
+        ],
+        "match": [
+          "S6-C4A",
+          "3.6 V, 2,600 mAh"
+        ]
+      }
+    ],
+    "image": "oem-ms1h1-40b30cb-a331z.png",
+    "localKey": "oem-ms1h1-40b30cb-a331z",
+    "pointCount": 5,
+    "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment"
+  },
+  "oem-sv660ps1r6i": {
+    "profile": "servo",
+    "brand": "汇川 Inovance",
+    "model": "SV660PS1R6I",
+    "order": "SV660PS1R6I",
+    "aliases": [
+      "01050266"
+    ],
+    "name": "200 W 脉冲型伺服驱动器",
+    "kind": "drive",
+    "group": "伺服驱动",
+    "tag": "U",
+    "mount": "螺钉",
+    "size": [
+      40,
+      170,
+      150
+    ],
+    "holes": [
+      {
+        "x": 35,
+        "y": 5,
+        "d": 4.8
+      },
+      {
+        "x": 7,
+        "y": 166,
+        "d": 4.8
+      }
+    ],
+    "dimensionSource": "汇川 SV660P 硬件手册 C00 图 1-3、1-6。Size A 竖装，后视孔位已换算至正面左上角。上圆孔、下开口槽，孔距横向 28、纵向 161 mm，2 × M4，1.2 N·m。柜壁侧各留 20 mm，驱动器间留 10 mm，上下各留 50 mm。上接通信线留 60 mm，前方留 75 mm。",
+    "electrical": "单相 AC 200–240 V，50/60 Hz，2.3 A。CN8 接 L1、L2，机身 PE 接地。U、V、W、PEM 接电机，CN2 接编码器。CN1 外部 24 V 源型脉冲和方向接 41、37，35 和 11 接外部 0 V，43、39 悬空。使能 33，复位 8，就绪 7/6，故障 1/26。见 C00 图 4-1、4-8、4-22 及第 68–70、73–74、82–84 页。",
+    "view": "端子位置示意图",
+    "url": "https://www.inovance.com/portal/allResult?key=SV660PS1R6I",
+    "doc": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "facts": {
+      "power_w": 200,
+      "part_number": "01050266",
+      "part_source": "汇川官网料号 01050266 对应 01050266-EPL_B00（SV660PS1R6I）。包内 INO.SV660PS1R6I.edz 的 INO.SV660PS1R6I.part.xml 中 P_ARTICLE_ORDERNR 为 SV660PS1R6I。",
+      "eplan_url": "https://portal-file.inovance.com/owfile/ProdDoc/EPL/01050266-EPL/B00/01050266-EPL_B00%EF%BC%88SV660PS1R6I%29.zip",
+      "input_v": 220,
+      "input_a": 2.3,
+      "max_input_surge_a": 18.65,
+      "surge_3tau_ms": 19.8,
+      "branch_breaker_a": 4,
+      "branch_selection": "汇川 SV660P 选型手册 D01 表 6–5，CE 单驱动支路。按实际温度、安装条件及最大输入浪涌核对断路器脱扣曲线。",
+      "signal_max_m": 3,
+      "encoder_max_m": 10,
+      "power_signal_separation_mm": 300,
+      "output_a": 1.6,
+      "peak_output_a": 5.8,
+      "motor": "MS1H1-20B30CB-A331Z",
+      "motor_rpm": 3000,
+      "motor_nm": 0.64,
+      "motor_brake": false,
+      "pulse_hz": 200000,
+      "min_pulse_us": 2.5,
+      "control": "24 V PNP，外部供电，使用内部限流电阻。CN1 的 17、14 不接外部电源，信号电缆屏蔽层双端接地。",
+      "feedback": "DO 光耦输出，正端为集电极，负端为发射极。每路最高 DC 30 V、50 mA。",
+      "braking": "无内置制动电阻和短接片。外接制动电阻接 P+ 与 C，P+、C、N- 不接交流电源。",
+      "CN2": "1 为 +5 V，2 为 0 V，3、4 保留，5 为 PS+，6 为 PS-，外壳接屏蔽。",
+      "CN3_CN4": "顶部两只通信口内部并联，见硬件手册图 4-39、表 4-34。"
+    },
+    "rows": [
+      [
+        0.23593,
+        [
+          "CN1:15/本配置不接"
+        ],
+        [
+          0.42
+        ]
+      ],
+      [
+        0.24266,
+        [
+          "CN1:30/DI8 HomeSwitch 原点开关"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.24938,
+        [
+          "CN1:44/PZ-OUT Z 相开集电极输出",
+          "CN1:14/COM- 内部 24 V 公共端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.2561,
+        [
+          "CN1:29/GND Z 相开集电极信号地"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.26282,
+        [
+          "CN1:43/PULSE- 脉冲负端",
+          "CN1:13/PZO+ Z 相分频正端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.26955,
+        [
+          "CN1:28/DO5+ HomeAttain+ 回零完成正端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.27627,
+        [
+          "CN1:42/HSIGN+ 高速方向正端",
+          "CN1:12/DI9 保留"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.28299,
+        [
+          "CN1:27/DO5- HomeAttain- 回零完成负端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.28971,
+        [
+          "CN1:41/PULSE+ 脉冲正端",
+          "CN1:11/COM+ 数字输入公共端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.29644,
+        [
+          "CN1:26/DO4- ALM- 故障负端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.30316,
+        [
+          "CN1:40/HSIGN- 高速方向负端",
+          "CN1:10/DI2 N-OT 反向超程"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.30988,
+        [
+          "CN1:25/PBO+ B 相分频正端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.3166,
+        [
+          "CN1:39/SIGN- 方向负端",
+          "CN1:9/DI1 P-OT 正向超程"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.32332,
+        [
+          "CN1:24/PZO- Z 相分频负端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.33005,
+        [
+          "CN1:38/HPULSE+ 高速脉冲正端",
+          "CN1:8/DI4 ALM-RST 报警复位"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.33677,
+        [
+          "CN1:23/PBO- B 相分频负端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.34349,
+        [
+          "CN1:37/SIGN+ 方向正端",
+          "CN1:7/DO1+ S-RDY+ 就绪正端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.35021,
+        [
+          "CN1:22/PAO- A 相分频负端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.35694,
+        [
+          "CN1:36/HPULSE- 高速脉冲负端",
+          "CN1:6/DO1- S-RDY- 就绪负端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.36366,
+        [
+          "CN1:21/PAO+ A 相分频正端"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.37038,
+        [
+          "CN1:35/PULLHI 内部限流电阻公共端",
+          "CN1:5/DO2+ COIN+ 定位完成正端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.3771,
+        [
+          "CN1:20/本配置不接"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.38383,
+        [
+          "CN1:34/DI3 INHIBIT 脉冲禁止",
+          "CN1:4/DO2- COIN- 定位完成负端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.39055,
+        [
+          "CN1:19/本配置不接"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.39727,
+        [
+          "CN1:33/DI5 S-ON 伺服使能",
+          "CN1:3/DO3+ BK+ 抱闸正端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.40399,
+        [
+          "CN1:18/本配置不接"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.41072,
+        [
+          "CN1:32/本配置不接",
+          "CN1:2/DO3- BK- 抱闸负端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.41744,
+        [
+          "CN1:17/+24 V 内部电源输出"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.42416,
+        [
+          "CN1:31/本配置不接",
+          "CN1:1/DO4+ ALM+ 故障正端"
+        ],
+        [
+          0.32038,
+          0.42
+        ]
+      ],
+      [
+        0.43088,
+        [
+          "CN1:16/GND 信号地"
+        ],
+        [
+          0.37231
+        ]
+      ],
+      [
+        0.54356,
+        [
+          "CN2/绝对值编码器插头"
+        ],
+        [
+          0.38077
+        ]
+      ],
+      [
+        0.65036,
+        [
+          "L1/CN8 单相电源火线"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.67904,
+        [
+          "L2/CN8 单相电源中性线"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.70771,
+        [
+          "P+/CN8 直流母线正端及制动电阻公共端"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.73639,
+        [
+          "C/CN8 外接制动电阻"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.76506,
+        [
+          "N-/CN8 直流母线负端"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.79374,
+        [
+          "U/CN8 电机 U 相"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.82241,
+        [
+          "V/CN8 电机 V 相"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.85109,
+        [
+          "W/CN8 电机 W 相"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.87976,
+        [
+          "PEM/CN8 标记 PE，电机保护接地"
+        ],
+        [
+          0.34769
+        ]
+      ],
+      [
+        0.96688,
+        [
+          "PE2/机身左侧保护接地",
+          "PE/机身右侧保护接地"
+        ],
+        [
+          0.63385,
+          0.88077
+        ]
+      ]
+    ],
+    "evidence": [
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/EPL/01050266-EPL/B00/01050266-EPL_B00%EF%BC%88SV660PS1R6I%29.zip",
+        "archive": [
+          "01050266-EPL_B00（SV660PS1R6I)/INO.SV660PS1R6I.edz",
+          "items/partxml/INO.SV660PS1R6I.part.xml"
+        ],
+        "match": [
+          "P_ARTICLE_PARTNR=\"INO.SV660PS1R6I\"",
+          "P_ARTICLE_TYPENR=\"SV660PS1R6I\"",
+          "P_ARTICLE_ORDERNR=\"SV660PS1R6I\"",
+          "Power:200W",
+          "Input:1PH AC 200-240V 2.3A 50 / 60Hz",
+          "P_ARTICLE_HEIGHT=\"170\"",
+          "P_ARTICLE_WIDTH=\"40\"",
+          "P_ARTICLE_DEPTH=\"150\""
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+        "pages": [
+          17,
+          18,
+          19,
+          33,
+          37,
+          38,
+          44,
+          45,
+          46,
+          47,
+          50,
+          51,
+          63,
+          67,
+          68,
+          69,
+          70,
+          71,
+          74,
+          75,
+          83,
+          84,
+          85,
+          90,
+          97,
+          104,
+          112
+        ],
+        "match": [
+          "SV660PS1R6I",
+          "SV660PS1R6I, SV660PS2R8I",
+          "Dimension drawing of servo drives in size A",
+          "10 mm (0.39 in.) between every two servo drives",
+          "50 mm (1.97 in.) above and below each servo drive",
+          "Use the shielded twisted pairs for pulse terminals, with both ends of the shield connected to PE",
+          "The maximum wiring lengths of the I/O signal cable and the encoder cable are 3 m and 10 m respectively",
+          "at least 30 cm between main circuit cables and I/O signal cables/encoder cables",
+          "S1R6 2.3 1.6 5.8",
+          "S1R6 2.3 2 x 0.82 18 3 x 1.31 16 2 x 1.31 16 3 x 1.31 16 2.08 14",
+          "S1R6 9EDGK-5.0-09P-13-01AH",
+          "TVR2-4",
+          "two protective grounding conductors with the same specification",
+          "Main circuit terminal pins of size A drive",
+          "L1, L2 (power input terminals)",
+          "U, V, W (terminals for connecting the servo motor)",
+          "Motor grounding terminal",
+          "the built-in regenerative resistor or jumper bar is not available in models S1R6 and S2R8",
+          "install a fuse/circuit breaker on the input side of the drive",
+          "AWG CN1 DB44 24 to 30",
+          "HDB44P male solder",
+          "Control terminal pin layout of servo drives in sizes A and B",
+          "PULSE+ 41",
+          "PULSE– 43",
+          "SIGN+ 37",
+          "SIGN– 39",
+          "PULLHI 35",
+          "COM+ 11",
+          "Using the built-in resistor (recommended)",
+          "Open-collector 200k 2.5 24",
+          "DI1 P-OT 9",
+          "DI2 N-OT 10",
+          "DI4 ALM-RST 8",
+          "DI5 S-ON 33",
+          "DI8 HomeSwitch 30",
+          "DO1+ S-RDY+ 7",
+          "DO1- S-RDY- 6",
+          "DO4+ ALM+ 1",
+          "DO4- ALM- 26",
+          "Maximum voltage: 30 VDC",
+          "Maximum current: DC 50 mA",
+          "5 PS+ Encoder signal",
+          "6 PS-",
+          "Enclosure PE Shield",
+          "CN3 and CN4 are identical communication terminals connected in parallel internally"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "pages": [
+          8,
+          10,
+          17,
+          18
+        ],
+        "match": [
+          "P: Pulse type",
+          "SV660 □ S1R6I SV660 □ S2R8I",
+          "MS1H1-05B30CB MS1H1-10B30CB MS1H1-20B30CB",
+          "Drive model SV660P/A/C S1R6 S2R8",
+          "Single-phase AC200V - 240V",
+          "SV660P/A/C Series Drive Installation Dimensions",
+          "SIZE A 40 170 150 28 161 75 2-M4",
+          "MS1H1-20B30CB-A331Z(-S) 0.2 0.64 2.24 1.5 5.8"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00003068_PDF_EN/D01/SV660P%20Series%20Servo%20Drive%20Selection%20Guide-EN-D01.PDF",
+        "pages": [
+          33,
+          147,
+          148
+        ],
+        "match": [
+          "Drive model S1R6 S2R8 S5R5 S7R6 S012",
+          "Drive power (kW) 0.2 0.4 0.75 1 1.5",
+          "Maximum input surge current (A) 18.65 18.65 18.65 12.44 12.44",
+          "3τ(ms) (3×RC time constant) 19.8 39.6 56.4 122.4 180",
+          "Circuit Breaker (CE)",
+          "Table 6–5 Recommended circuit breaker models",
+          "Single-phase 220 V A SV660PS1R6I 2.3 4 SV660PS2R8I 4 6",
+          "Only a single drive is installed",
+          "trip characteristics curve of the circuit breaker",
+          "SV660PS1R6I 2.3 Schneider 9 LC1D09"
+        ]
+      }
+    ],
+    "audit": {
+      "reference": "汇川 SV660P 硬件手册 C00 图 1-3、1-6、4-1、4-8、4-22，表 4–1、4–2、4–4、4–6、4–22 至 4–26、4–29。上圆孔、下开口槽，2 × M4，1.2 N·m。选型手册 D01 表 6–5，单机 4 A 支路保护",
+      "clearance": [
+        20,
+        50,
+        75
+      ],
+      "terms": [
+        {
+          "match": "CN1:*",
+          "range": [
+            0.0509,
+            0.205
+          ],
+          "method": "CN1 用 AWG24–30 屏蔽双绞线，最长 3 m，HDB44P 公头焊接，屏蔽层双端接 PE"
+        },
+        {
+          "match": "L1 L2",
+          "recommend": 1.31,
+          "method": "CN8 单相主电源输入，推荐 AWG16，按 9EDGK-5.0-09P-13-01AH 插头端接"
+        },
+        {
+          "match": "P+ C N-",
+          "recommend": 1.31,
+          "method": "CN8 直流母线和外接制动电阻端，推荐 AWG16，禁止接入交流电源"
+        },
+        {
+          "match": "PE PE2",
+          "recommend": 2.08,
+          "method": "机身双 PE，分别接同规格黄绿铜线，推荐 AWG14，TVR2-4 环形端头"
+        },
+        {
+          "match": "U V W PEM",
+          "factory": "motor",
+          "method": "CN8 动力输出和电机保护地，使用配套电机动力电缆"
+        },
+        {
+          "match": "CN2",
+          "factory": "encoder",
+          "method": "CN2 接原厂编码器线，最长 10 m，屏蔽层接插头外壳"
+        }
+      ]
+    },
+    "manualCheck": {
+      "model": {
+        "brand": "汇川 Inovance",
+        "model": "SV660PS1R6I",
+        "kind": "drive",
+        "mount": "螺钉",
+        "face": "panel",
+        "holes": [
+          {
+            "x": 35,
+            "y": 5,
+            "d": 4.8
+          },
+          {
+            "x": 7,
+            "y": 166,
+            "d": 4.8
+          }
+        ],
+        "source": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+        "pins": {
+          "CN1:15": [
+            16.8,
+            40.108,
+            "本配置不接"
+          ],
+          "CN1:30": [
+            14.892,
+            41.252,
+            "DI8 HomeSwitch 原点开关"
+          ],
+          "CN1:44": [
+            12.815,
+            42.395,
+            "PZ-OUT Z 相开集电极输出"
+          ],
+          "CN1:14": [
+            16.8,
+            42.395,
+            "COM- 内部 24 V 公共端"
+          ],
+          "CN1:29": [
+            14.892,
+            43.537,
+            "GND Z 相开集电极信号地"
+          ],
+          "CN1:43": [
+            12.815,
+            44.679,
+            "PULSE- 脉冲负端"
+          ],
+          "CN1:13": [
+            16.8,
+            44.679,
+            "PZO+ Z 相分频正端"
+          ],
+          "CN1:28": [
+            14.892,
+            45.824,
+            "DO5+ HomeAttain+ 回零完成正端"
+          ],
+          "CN1:42": [
+            12.815,
+            46.966,
+            "HSIGN+ 高速方向正端"
+          ],
+          "CN1:12": [
+            16.8,
+            46.966,
+            "DI9 保留"
+          ],
+          "CN1:27": [
+            14.892,
+            48.108,
+            "DO5- HomeAttain- 回零完成负端"
+          ],
+          "CN1:41": [
+            12.815,
+            49.251,
+            "PULSE+ 脉冲正端"
+          ],
+          "CN1:11": [
+            16.8,
+            49.251,
+            "COM+ 数字输入公共端"
+          ],
+          "CN1:26": [
+            14.892,
+            50.395,
+            "DO4- ALM- 故障负端"
+          ],
+          "CN1:40": [
+            12.815,
+            51.537,
+            "HSIGN- 高速方向负端"
+          ],
+          "CN1:10": [
+            16.8,
+            51.537,
+            "DI2 N-OT 反向超程"
+          ],
+          "CN1:25": [
+            14.892,
+            52.68,
+            "PBO+ B 相分频正端"
+          ],
+          "CN1:39": [
+            12.815,
+            53.822,
+            "SIGN- 方向负端"
+          ],
+          "CN1:9": [
+            16.8,
+            53.822,
+            "DI1 P-OT 正向超程"
+          ],
+          "CN1:24": [
+            14.892,
+            54.964,
+            "PZO- Z 相分频负端"
+          ],
+          "CN1:38": [
+            12.815,
+            56.108,
+            "HPULSE+ 高速脉冲正端"
+          ],
+          "CN1:8": [
+            16.8,
+            56.108,
+            "DI4 ALM-RST 报警复位"
+          ],
+          "CN1:23": [
+            14.892,
+            57.251,
+            "PBO- B 相分频负端"
+          ],
+          "CN1:37": [
+            12.815,
+            58.393,
+            "SIGN+ 方向正端"
+          ],
+          "CN1:7": [
+            16.8,
+            58.393,
+            "DO1+ S-RDY+ 就绪正端"
+          ],
+          "CN1:22": [
+            14.892,
+            59.536,
+            "PAO- A 相分频负端"
+          ],
+          "CN1:36": [
+            12.815,
+            60.68,
+            "HPULSE- 高速脉冲负端"
+          ],
+          "CN1:6": [
+            16.8,
+            60.68,
+            "DO1- S-RDY- 就绪负端"
+          ],
+          "CN1:21": [
+            14.892,
+            61.822,
+            "PAO+ A 相分频正端"
+          ],
+          "CN1:35": [
+            12.815,
+            62.965,
+            "PULLHI 内部限流电阻公共端"
+          ],
+          "CN1:5": [
+            16.8,
+            62.965,
+            "DO2+ COIN+ 定位完成正端"
+          ],
+          "CN1:20": [
+            14.892,
+            64.107,
+            "本配置不接"
+          ],
+          "CN1:34": [
+            12.815,
+            65.251,
+            "DI3 INHIBIT 脉冲禁止"
+          ],
+          "CN1:4": [
+            16.8,
+            65.251,
+            "DO2- COIN- 定位完成负端"
+          ],
+          "CN1:19": [
+            14.892,
+            66.394,
+            "本配置不接"
+          ],
+          "CN1:33": [
+            12.815,
+            67.536,
+            "DI5 S-ON 伺服使能"
+          ],
+          "CN1:3": [
+            16.8,
+            67.536,
+            "DO3+ BK+ 抱闸正端"
+          ],
+          "CN1:18": [
+            14.892,
+            68.678,
+            "本配置不接"
+          ],
+          "CN1:32": [
+            12.815,
+            69.822,
+            "本配置不接"
+          ],
+          "CN1:2": [
+            16.8,
+            69.822,
+            "DO3- BK- 抱闸负端"
+          ],
+          "CN1:17": [
+            14.892,
+            70.965,
+            "+24 V 内部电源输出"
+          ],
+          "CN1:31": [
+            12.815,
+            72.107,
+            "本配置不接"
+          ],
+          "CN1:1": [
+            16.8,
+            72.107,
+            "DO4+ ALM+ 故障正端"
+          ],
+          "CN1:16": [
+            14.892,
+            73.25,
+            "GND 信号地"
+          ],
+          "CN2": [
+            15.231,
+            92.405,
+            "绝对值编码器插头"
+          ],
+          "L1": [
+            13.908,
+            110.561,
+            "CN8 单相电源火线"
+          ],
+          "L2": [
+            13.908,
+            115.437,
+            "CN8 单相电源中性线"
+          ],
+          "P+": [
+            13.908,
+            120.311,
+            "CN8 直流母线正端及制动电阻公共端"
+          ],
+          "C": [
+            13.908,
+            125.186,
+            "CN8 外接制动电阻"
+          ],
+          "N-": [
+            13.908,
+            130.06,
+            "CN8 直流母线负端"
+          ],
+          "U": [
+            13.908,
+            134.936,
+            "CN8 电机 U 相"
+          ],
+          "V": [
+            13.908,
+            139.81,
+            "CN8 电机 V 相"
+          ],
+          "W": [
+            13.908,
+            144.685,
+            "CN8 电机 W 相"
+          ],
+          "PEM": [
+            13.908,
+            149.559,
+            "CN8 标记 PE，电机保护接地"
+          ],
+          "PE2": [
+            25.354,
+            164.37,
+            "机身左侧保护接地"
+          ],
+          "PE": [
+            35.231,
+            164.37,
+            "机身右侧保护接地"
+          ]
+        }
+      },
+      "rule": {
+        "reference": "汇川 SV660P 硬件手册 C00 图 1-3、1-6、4-1、4-8、4-22，表 4–1、4–2、4–4、4–6、4–22 至 4–26、4–29。上圆孔、下开口槽，2 × M4，1.2 N·m。选型手册 D01 表 6–5，单机 4 A 支路保护",
+        "clearance": [
+          20,
+          50,
+          75
+        ],
+        "terms": [
+          {
+            "match": "CN1:*",
+            "range": [
+              0.0509,
+              0.205
+            ],
+            "method": "CN1 用 AWG24–30 屏蔽双绞线，最长 3 m，HDB44P 公头焊接，屏蔽层双端接 PE"
+          },
+          {
+            "match": "L1 L2",
+            "recommend": 1.31,
+            "method": "CN8 单相主电源输入，推荐 AWG16，按 9EDGK-5.0-09P-13-01AH 插头端接"
+          },
+          {
+            "match": "P+ C N-",
+            "recommend": 1.31,
+            "method": "CN8 直流母线和外接制动电阻端，推荐 AWG16，禁止接入交流电源"
+          },
+          {
+            "match": "PE PE2",
+            "recommend": 2.08,
+            "method": "机身双 PE，分别接同规格黄绿铜线，推荐 AWG14，TVR2-4 环形端头"
+          },
+          {
+            "match": "U V W PEM",
+            "factory": "motor",
+            "method": "CN8 动力输出和电机保护地，使用配套电机动力电缆"
+          },
+          {
+            "match": "CN2",
+            "factory": "encoder",
+            "method": "CN2 接原厂编码器线，最长 10 m，屏蔽层接插头外壳"
+          }
+        ],
+        "orders": [
+          "SV660PS1R6I"
+        ],
+        "count": 56,
+        "size": [
+          40,
+          170,
+          150
+        ],
+        "link": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF"
+      },
+      "evidence": [
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/EPL/01050266-EPL/B00/01050266-EPL_B00%EF%BC%88SV660PS1R6I%29.zip",
+          "archive": [
+            "01050266-EPL_B00（SV660PS1R6I)/INO.SV660PS1R6I.edz",
+            "items/partxml/INO.SV660PS1R6I.part.xml"
+          ],
+          "match": [
+            "P_ARTICLE_PARTNR=\"INO.SV660PS1R6I\"",
+            "P_ARTICLE_TYPENR=\"SV660PS1R6I\"",
+            "P_ARTICLE_ORDERNR=\"SV660PS1R6I\"",
+            "Power:200W",
+            "Input:1PH AC 200-240V 2.3A 50 / 60Hz",
+            "P_ARTICLE_HEIGHT=\"170\"",
+            "P_ARTICLE_WIDTH=\"40\"",
+            "P_ARTICLE_DEPTH=\"150\""
+          ]
+        },
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+          "pages": [
+            17,
+            18,
+            19,
+            33,
+            37,
+            38,
+            44,
+            45,
+            46,
+            47,
+            50,
+            51,
+            63,
+            67,
+            68,
+            69,
+            70,
+            71,
+            74,
+            75,
+            83,
+            84,
+            85,
+            90,
+            97,
+            104,
+            112
+          ],
+          "match": [
+            "SV660PS1R6I",
+            "SV660PS1R6I, SV660PS2R8I",
+            "Dimension drawing of servo drives in size A",
+            "10 mm (0.39 in.) between every two servo drives",
+            "50 mm (1.97 in.) above and below each servo drive",
+            "Use the shielded twisted pairs for pulse terminals, with both ends of the shield connected to PE",
+            "The maximum wiring lengths of the I/O signal cable and the encoder cable are 3 m and 10 m respectively",
+            "at least 30 cm between main circuit cables and I/O signal cables/encoder cables",
+            "S1R6 2.3 1.6 5.8",
+            "S1R6 2.3 2 x 0.82 18 3 x 1.31 16 2 x 1.31 16 3 x 1.31 16 2.08 14",
+            "S1R6 9EDGK-5.0-09P-13-01AH",
+            "TVR2-4",
+            "two protective grounding conductors with the same specification",
+            "Main circuit terminal pins of size A drive",
+            "L1, L2 (power input terminals)",
+            "U, V, W (terminals for connecting the servo motor)",
+            "Motor grounding terminal",
+            "the built-in regenerative resistor or jumper bar is not available in models S1R6 and S2R8",
+            "install a fuse/circuit breaker on the input side of the drive",
+            "AWG CN1 DB44 24 to 30",
+            "HDB44P male solder",
+            "Control terminal pin layout of servo drives in sizes A and B",
+            "PULSE+ 41",
+            "PULSE– 43",
+            "SIGN+ 37",
+            "SIGN– 39",
+            "PULLHI 35",
+            "COM+ 11",
+            "Using the built-in resistor (recommended)",
+            "Open-collector 200k 2.5 24",
+            "DI1 P-OT 9",
+            "DI2 N-OT 10",
+            "DI4 ALM-RST 8",
+            "DI5 S-ON 33",
+            "DI8 HomeSwitch 30",
+            "DO1+ S-RDY+ 7",
+            "DO1- S-RDY- 6",
+            "DO4+ ALM+ 1",
+            "DO4- ALM- 26",
+            "Maximum voltage: 30 VDC",
+            "Maximum current: DC 50 mA",
+            "5 PS+ Encoder signal",
+            "6 PS-",
+            "Enclosure PE Shield",
+            "CN3 and CN4 are identical communication terminals connected in parallel internally"
+          ]
+        },
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+          "pages": [
+            8,
+            10,
+            17,
+            18
+          ],
+          "match": [
+            "P: Pulse type",
+            "SV660 □ S1R6I SV660 □ S2R8I",
+            "MS1H1-05B30CB MS1H1-10B30CB MS1H1-20B30CB",
+            "Drive model SV660P/A/C S1R6 S2R8",
+            "Single-phase AC200V - 240V",
+            "SV660P/A/C Series Drive Installation Dimensions",
+            "SIZE A 40 170 150 28 161 75 2-M4",
+            "MS1H1-20B30CB-A331Z(-S) 0.2 0.64 2.24 1.5 5.8"
+          ]
+        },
+        {
+          "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00003068_PDF_EN/D01/SV660P%20Series%20Servo%20Drive%20Selection%20Guide-EN-D01.PDF",
+          "pages": [
+            33,
+            147,
+            148
+          ],
+          "match": [
+            "Drive model S1R6 S2R8 S5R5 S7R6 S012",
+            "Drive power (kW) 0.2 0.4 0.75 1 1.5",
+            "Maximum input surge current (A) 18.65 18.65 18.65 12.44 12.44",
+            "3τ(ms) (3×RC time constant) 19.8 39.6 56.4 122.4 180",
+            "Circuit Breaker (CE)",
+            "Table 6–5 Recommended circuit breaker models",
+            "Single-phase 220 V A SV660PS1R6I 2.3 4 SV660PS2R8I 4 6",
+            "Only a single drive is installed",
+            "trip characteristics curve of the circuit breaker",
+            "SV660PS1R6I 2.3 Schneider 9 LC1D09"
+          ]
+        }
+      ],
+      "checked": "2026-12-22",
+      "sources": {
+        "dimensionUrl": null,
+        "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/EPL/01050266-EPL/B00/01050266-EPL_B00%EF%BC%88SV660PS1R6I%29.zip",
+        "faceUrl": null,
+        "electrical": "单相 AC 200–240 V，50/60 Hz，2.3 A。CN8 接 L1、L2，机身 PE 接地。U、V、W、PEM 接电机，CN2 接编码器。CN1 外部 24 V 源型脉冲和方向接 41、37，35 和 11 接外部 0 V，43、39 悬空。使能 33，复位 8，就绪 7/6，故障 1/26。见 C00 图 4-1、4-8、4-22 及第 68–70、73–74、82–84 页。"
+      }
+    },
+    "image": "oem-sv660ps1r6i.png",
+    "localKey": "oem-sv660ps1r6i",
+    "pointCount": 56,
+    "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/EPL/01050266-EPL/B00/01050266-EPL_B00%EF%BC%88SV660PS1R6I%29.zip"
+  },
+  "oem-xb5aa21": {
+    "group": "柜门操作与指示",
+    "tag": "SB",
+    "brand": "施耐德 Schneider Electric",
+    "model": "Harmony XB5AA21",
+    "name": "黑色瞬动按钮（常开）",
+    "order": "XB5AA21",
+    "kind": "custom",
+    "face": "door",
+    "mount": "面板开孔",
+    "size": [
+      30,
+      42,
+      52
+    ],
+    "holes": [
+      {
+        "x": 15,
+        "y": 23,
+        "d": 22.5
+      }
+    ],
+    "faceSize": [
+      30,
+      30
+    ],
+    "dimensionSource": "原厂规格表及尺寸图 · 孔 Ø22.5 mm，门厚 1–6 mm，门外基准面至尾端 43 mm，孔轴纵向位置按图估读",
+    "dimensionUrl": "https://download.se.com/files?p_Doc_Ref=633_Dimension_10_TI&p_File_Type=rendition_1500_jpg",
+    "electrical": "弹簧复位，1 NO，无源触点，无极性。本柜接 24 V DC 控制回路。",
+    "rows": [
+      [
+        0.423,
+        [
+          "3/常开 NO · ISO 13"
+        ],
+        [
+          0.181
+        ]
+      ],
+      [
+        0.852,
+        [
+          "4/常开 NO · ISO 14"
+        ],
+        [
+          0.181
+        ]
+      ]
+    ],
+    "view": "端子位置示意图",
+    "image": "oem-xb5aa21.png",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "faceImage": "oem-xb5aa21-face.png",
+    "faceCrop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "url": "https://www.se.com/us/en/product/XB5AA21/",
+    "doc": "https://www.proface.com/en/product/spec/XB5AA21",
+    "profile": "button-no",
+    "facts": {
+      "color": "黑"
+    },
+    "localKey": "oem-xb5aa21",
+    "pointCount": 2,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=XB5AA21_rear&p_File_Type=rendition_1500_jpg",
+    "faceUrl": "https://download.se.com/files?p_Doc_Ref=XB5AA21_front&p_File_Type=rendition_1500_jpg"
+  },
+  "oem-xb5aa61": {
+    "group": "柜门操作与指示",
+    "tag": "SB",
+    "brand": "施耐德 Schneider Electric",
+    "model": "Harmony XB5AA61",
+    "name": "蓝色瞬动按钮（常开）",
+    "order": "XB5AA61",
+    "kind": "custom",
+    "face": "door",
+    "mount": "面板开孔",
+    "size": [
+      30,
+      42,
+      52
+    ],
+    "holes": [
+      {
+        "x": 15,
+        "y": 23,
+        "d": 22.5
+      }
+    ],
+    "faceSize": [
+      30,
+      30
+    ],
+    "dimensionSource": "原厂规格表及尺寸图 · 孔 Ø22.5 mm，门厚 1–6 mm，门外基准面至尾端 43 mm，孔轴纵向位置按图估读",
+    "dimensionUrl": "https://download.se.com/files?p_Doc_Ref=633_Dimension_10_TI&p_File_Type=rendition_1500_jpg",
+    "electrical": "弹簧复位，1 NO，无源触点，无极性。本柜接 24 V DC 控制回路。",
+    "rows": [
+      [
+        0.423,
+        [
+          "3/常开 NO · ISO 13"
+        ],
+        [
+          0.181
+        ]
+      ],
+      [
+        0.852,
+        [
+          "4/常开 NO · ISO 14"
+        ],
+        [
+          0.181
+        ]
+      ]
+    ],
+    "view": "端子位置示意图",
+    "image": "oem-xb5aa61.png",
+    "crop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "faceImage": "oem-xb5aa61-face.png",
+    "faceCrop": [
+      0,
+      0,
+      600,
+      600
+    ],
+    "author": "wm-cabinet",
+    "license": "MIT",
+    "url": "https://www.se.com/us/en/product/XB5AA61/",
+    "doc": "https://www.proface.com/en/product/spec/XB5AA61",
+    "profile": "button-no",
+    "facts": {
+      "color": "蓝"
+    },
+    "localKey": "oem-xb5aa61",
+    "pointCount": 2,
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=XB5AA61_Rear&p_File_Type=rendition_1500_jpg",
+    "faceUrl": "https://download.se.com/files?p_Doc_Ref=XB5AA61_Front&p_File_Type=rendition_1500_jpg"
+  }
+}

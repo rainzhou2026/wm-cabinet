@@ -1,0 +1,4 @@
+{
+  "motor":{"cable":"CB1","group":"field","order":"S6-L-M107-3.0","length":3000,"area":0.52,"insulation":1.7,"jacket":6.5,"pins":[["U","U","4","白色"],["V","V","3","黑色"],["W","W","2","红色"],["PEM","PE","1","黄绿双色"]]},
+  "encoder":{"cable":"CB2","group":"enc","order":"S6-L-P124-3.0","length":3000,"pins":[["CN2","ENC","整插头","灰色"]]}
+}

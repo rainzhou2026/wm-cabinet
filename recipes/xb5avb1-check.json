@@ -1,0 +1,115 @@
+{
+  "model": {
+    "brand": "施耐德 Schneider Electric",
+    "model": "Harmony XB5AVB1",
+    "kind": "lamp",
+    "mount": "面板开孔",
+    "face": "door",
+    "holes": [
+      {
+        "x": 15,
+        "y": 23,
+        "d": 22.5
+      }
+    ],
+    "source": "https://www.proface.com/en/product/spec/XB5AVB1",
+    "pins": {
+      "X1": [
+        15.24,
+        17.85,
+        "指示输入 +24 V"
+      ],
+      "X2": [
+        15.24,
+        35.364,
+        "指示返回 0 V"
+      ]
+    }
+  },
+  "rule": {
+    "reference": "Harmony XB5 · BRU46063_01 第 2、3、5 页 · 固定螺母 2.2 ± 0.2 N·m",
+    "link": "https://download.se.com/files?p_Doc_Ref=BRU46063#page=5",
+    "terms": [
+      {
+        "range": [
+          0.34,
+          1.5
+        ],
+        "method": "ZBV 铜线剥长或端头接触长度 6.8 mm，紧固 0.8–1.2 N·m，本柜 X1 接正极"
+      }
+    ],
+    "orders": [
+      "XB5AVB1"
+    ],
+    "count": 2,
+    "size": [
+      30,
+      42,
+      54
+    ]
+  },
+  "evidence": [
+    {
+      "url": "https://www.proface.com/en/product/spec/XB5AVB1",
+      "match": [
+        "XB5AVB1",
+        "Harmony XB5",
+        "22.5 mm",
+        "30 mm",
+        "42 mm",
+        "54 mm",
+        "(X1-X2)PL",
+        "Screw clamp terminals, 1 x 0.22...2 x 2.5 mm² without cable end conforming to IEC 60947-1"
+      ]
+    },
+    {
+      "url": "https://download.se.com/files?p_Doc_Ref=BRU46063",
+      "pages": [
+        2
+      ],
+      "match": [
+        "BRU46063_01",
+        "XB5App",
+        "Ø22.3mm",
+        "+0.4",
+        "1...6mm",
+        "X=40",
+        "301.18"
+      ]
+    },
+    {
+      "url": "https://download.se.com/files?p_Doc_Ref=BRU46063",
+      "pages": [
+        3
+      ],
+      "match": [
+        "BRU46063_01",
+        "XB5App",
+        "ZB5AZ905",
+        "2.2Nm±0.2"
+      ]
+    },
+    {
+      "url": "https://download.se.com/files?p_Doc_Ref=BRU46063",
+      "pages": [
+        5
+      ],
+      "match": [
+        "BRU46063_01",
+        "NO34NC12X1X2",
+        "ZBV•••ZBE•••",
+        "mm²",
+        "0.34...1.5",
+        "N.m0.8...1.2",
+        "L=6.8mm"
+      ]
+    }
+  ],
+  "checked": "2026-12-22",
+  "sources": {
+    "dimensionUrl": "https://download.se.com/files?p_Doc_Ref=633_Dimension_40_TI&p_File_Type=rendition_1500_jpg",
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=XB5AVB1_360_rear&p_File_Type=rendition_1500_jpg",
+    "faceUrl": "https://download.se.com/files?p_Doc_Ref=XB5AVB1_360_front&p_File_Type=rendition_1500_jpg",
+    "electrical": "LED 24 V AC/DC，18 mA，直流范围 19.2–30 V。本柜 X1 接 +24 V，X2 接 0 V。"
+  }
+}

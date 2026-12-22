@@ -1,0 +1,30 @@
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- VS 2022 Developer PowerShell: msbuild .\Adapter.csproj "/p:EplanBin=C:\...\Platform\...\Bin" -->
+  <PropertyGroup>
+    <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>CabinetAdapter</AssemblyName>
+    <OutputPath>bin\</OutputPath>
+    <LangVersion>7.3</LangVersion>
+    <CodePage>65001</CodePage>
+  </PropertyGroup>
+  <Target Name="CheckEplan" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(EplanBin)\Eplan.EplApi.DataModelu.dll')" Text="Set EplanBin to the 2026 Platform Bin directory." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <!-- EPLAN loads native dependencies in place. Only its managed resolver belongs next to the EXE. -->
+    <Reference Include="$(EplanBin)\Eplan.EplApi.Starteru.dll" Condition="Exists('$(EplanBin)\Eplan.EplApi.Starteru.dll')"><Private>true</Private></Reference>
+    <Reference Include="$(EplanBin)\Eplan.EplApi.Starter.dll" Condition="!Exists('$(EplanBin)\Eplan.EplApi.Starteru.dll')"><Private>true</Private></Reference>
+    <Reference Include="$(EplanBin)\Eplan.EplApi.AFu.dll;$(EplanBin)\Eplan.EplApi.Baseu.dll;$(EplanBin)\Eplan.EplApi.Systemu.dll;$(EplanBin)\Eplan.EplApi.DataModelu.dll;$(EplanBin)\Eplan.EplApi.HEServicesu.dll">
+      <Private>false</Private>
+    </Reference>
+    <Compile Include="Adapter.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

@@ -1,0 +1,47 @@
+[
+  {
+    "profile": "relay",
+    "kind": "relay",
+    "group": "接触器与继电器",
+    "tag": "KA",
+    "brand": "菲尼克斯 Phoenix Contact",
+    "model": "PLC-RSC-24DC/21",
+    "order": "2966171",
+    "aliases": ["PLC-RSC- 24DC/21"],
+    "name": "24 V DC 银合金触点中间继电器及底座",
+    "mount": "导轨",
+    "size": [6.2, 80, 94],
+    "dimensionSource": "菲尼克斯 2966171 数据表第 1、3 页，含螺钉底座，NS 35/7.5 导轨安装",
+    "facts": {"coil_v": 24, "current_ma": 9, "contacts": "1CO", "contact_material": "AgSnO", "min_contact_ma": 10, "min_contact_test_v": 12, "max_contact_ma": 1500, "dc13_24v_a": 2, "dc13_24v_no_photo_a": 1.5, "continuous_a": 6, "freewheeling_diode": true},
+    "electrical": "A1 接 +24 V DC，A2 接 0 V。线圈典型输入 9 mA，自带防反接和续流二极管。11 公共端，14 常开，12 常闭。AgSnO 银合金触点，持续电流上限 6 A。24 V DC 感性负载按 DC-13 核算，数据表列 2 A，原厂照片的常开触点标注 1.5 A，11–14 按 1.5 A 校核。最小切换电流为 10 mA（12 V）。单根带端头软线 0.2–2.5 mm²，剥线 8 mm，M3 螺钉紧固 0.6–0.8 N·m。",
+    "rows": [
+      [0.0521, ["A1/线圈正极 +24 V"], [0.5]],
+      [0.1814, ["A2/线圈负极 0 V"], [0.5]],
+      [0.7053, ["11/公共端 COM"], [0.5]],
+      [0.8096, ["14/常开 NO"], [0.5]],
+      [0.9266, ["12/常闭 NC"], [0.5]]
+    ],
+    "author": "Phoenix Contact",
+    "license": "厂商资料",
+    "view": "原厂斜视图按线圈在上、触点在下投影。11 号孔部分遮挡，按可见孔缘估计中心。端号见数据表第 9 页。",
+    "crop": [325, 185, 835, 762],
+    "panes": [
+      {"quad": [[1160, 828], [1138, 858], [1043, 821], [1066, 794]], "span": [0, 0.112]},
+      {"quad": [[1088, 587], [1064, 613], [991, 584], [1015, 557]], "span": [0.112, 0.224]},
+      {"quad": [[1034, 354], [1011, 377], [889, 334], [914, 307]], "span": [0.224, 0.365]},
+      {"quad": [[914, 312], [892, 334], [620, 288], [648, 266]], "span": [0.365, 0.568]},
+      {"quad": [[656, 193], [632, 285], [510, 299], [539, 205]], "span": [0.568, 0.672]},
+      {"quad": [[541, 480], [517, 511], [463, 511], [490, 482]], "span": [0.672, 0.776]},
+      {"quad": [[488, 696], [461, 729], [394, 728], [419, 700]], "span": [0.776, 0.888]},
+      {"quad": [[418, 912], [392, 947], [325, 947], [352, 915]], "span": [0.888, 1]}
+    ],
+    "url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21-2966171",
+    "doc": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21-2966171?type=pdf",
+    "imageUrl": "https://caas.phoenixcontact.com/caas/v1/stable/media/27952/full/b1500?format=jpg",
+    "evidence": [
+      {"url": "https://www.phoenixcontact.com/en-us/products/relay-module-plc-rsc-24dc21-2966171?type=pdf", "pages": [1, 2, 3, 9], "match": ["PLC-RSC- 24DC/21", "2966171", "1 changeover contact", "24 V DC", "9 mA", "Polarity protection diode", "Freewheeling diode", "Contact material AgSnO", "Limiting continuous current 6 A", "10 mA (12 V)", "2 A (at 24 V, DC13)", "Width 6.2 mm", "Height 80 mm", "Depth 94 mm", "Circuit diagram A1 A2 11 14 12"]}
+    ],
+    "imageSize": [1500, 1500],
+    "checkScrews": 140
+  }
+]

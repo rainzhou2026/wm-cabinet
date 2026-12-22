@@ -1,0 +1,67 @@
+[
+  {
+    "profile": "contactor",
+    "kind": "custom",
+    "group": "接触器与继电器",
+    "tag": "KM",
+    "brand": "施耐德 Schneider Electric",
+    "model": "LC1D09BD",
+    "order": "LC1D09BD",
+    "aliases": ["TeSys Deca LC1D09BD"],
+    "name": "TeSys Deca 三极接触器，24 V DC 线圈",
+    "mount": "导轨",
+    "size": [45, 77, 95],
+    "dimensionSource": "施耐德 LC1D09BD 产品数据表第 3 页，宽 45 × 高 77 × 深 95 mm，可导轨或底板安装。",
+    "facts": {
+      "coil_v": 24,
+      "coil_w": 5.4,
+      "current_ma": 225,
+      "poles": 3,
+      "current_a": 9,
+      "ac1_a": 25,
+      "aux_no": 1,
+      "aux_nc": 1,
+      "min_contact_v": 17,
+      "min_contact_ma": 5
+    },
+    "electrical": "主触点三常开，1L1–2T1、3L2–4T2、5L3–6T3。交流不超过 440 V、环境低于 60 °C 时，AC-3/3e 额定 9 A，AC-1 额定 25 A。线圈 A1 接 +24 V DC、A2 接 0 V，内置双向限峰二极管，20 °C 吸合与维持均为 5.4 W，按 24 V 折算 225 mA。辅助触点 13–14 常开、21–22 常闭，最小开关电压 17 V，最小开关电流 5 mA。主回路与控制回路螺钉端子单根带端头软线 1–4 mm²，紧固 1.7 N·m。",
+    "rows": [
+      [0.081, ["1L1/主触点进线 L1", "3L2/主触点进线 L2", "5L3/主触点进线 L3"], [0.19, 0.5, 0.81]],
+      [0.247, ["13/辅助常开", "21/辅助常闭", "A1/线圈 +24 V"], [0.392, 0.629, 0.866]],
+      [0.752, ["14/辅助常开", "22/辅助常闭", "A2/线圈 0 V"], [0.392, 0.629, 0.866]],
+      [0.897, ["2T1/主触点出线 T1", "4T2/主触点出线 T2", "6T3/主触点出线 T3"], [0.19, 0.5, 0.81]]
+    ],
+    "author": "Schneider Electric",
+    "license": "厂商资料",
+    "view": "施耐德 LC1D09BD 原厂斜视图，按主端子、辅助端子和正面盖板分段投影。端号及线圈极性按面板标识，主出线端螺孔上缘部分遮挡，中心按可见孔缘估计。",
+    "crop": [470, 246, 818, 1180],
+    "imageSize": [1500, 1500],
+    "checkScrews": 195,
+    "panes": [
+      {"quad": [[471, 270], [1174, 246], [1173, 393], [471, 422]], "span": [0, 0.143]},
+      {"quad": [[531, 473], [1246, 441], [1245, 626], [531, 659]], "span": [0.143, 0.315]},
+      {"quad": [[585, 684], [1287, 650], [1286, 1124], [586, 1164]], "span": [0.315, 0.71]},
+      {"quad": [[532, 1167], [1240, 1126], [1239, 1270], [532, 1315]], "span": [0.71, 0.849]},
+      {"quad": [[474, 1319], [1165, 1276], [1165, 1380], [474, 1425]], "span": [0.849, 1]}
+    ],
+    "url": "https://www.se.com/uk/en/product/LC1D09BD/tesys-d-contactor-3p3-no-ac3-440-v-9-a-24-v-dc-coil/",
+    "doc": "https://download.se.com/files?p_Doc_Ref=LC1D09BD_DATASHEET_WW_en-GB&p_File_Name=LC1D09BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=LC1D09BD_Image&p_File_Type=rendition_1500_jpg",
+    "evidence": [
+      {
+        "url": "https://download.se.com/files?p_Doc_Ref=LC1D09BD_DATASHEET_WW_en-GB&p_File_Name=LC1D09BD_DATASHEET_WW_en-GB.pdf&p_enDocType=Product+data+sheet",
+        "pages": [1, 2, 3],
+        "match": [
+          "LC1D09BD", "3P(3NO)", "9 A (at <60 °C) at <= 440 V AC AC-3", "25 A (at <60 °C) at <= 440 V AC AC-1",
+          "control circuit voltage 24 V DC", "Built-in bidirectional peak limiting diode suppressor",
+          "Inrush power in W 5.4 W (at 20 °C)", "Hold-in power consumption in W 5.4 W at 20 °C",
+          "Power circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+          "Control circuit: screw clamp terminals 1 1…4 mm² - cable stiffness: flexible with cable end",
+          "Power circuit: 1.7 N.m", "Control circuit: 1.7 N.m", "Auxiliary contact composition 1 NO + 1 NC",
+          "Minimum switching voltage 17 V", "Minimum switching current 5 mA",
+          "Mounting support Plate Rail", "Height 77 mm Width 45 mm Depth 95 mm"
+        ]
+      }
+    ]
+  }
+]

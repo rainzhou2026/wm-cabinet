@@ -1,0 +1,106 @@
+[
+  {
+    "variants": [
+      {
+        "model": "MS1H1-40B30CB-A331Z", "power": 400, "current": 2.8, "torque": 1.27,
+        "part": "01110848", "revision": "B02",
+        "drawing": "https://portal-file.inovance.com/owfile/ProdDoc/WX/01110848-WX/B02/01110848-WX_B02%20%28%E6%95%B4%E6%9C%BA%E5%A4%96%E5%BD%A2%E5%9B%BE%20MS1H1-40B30CB-A331Z%29.pdf",
+        "drawingRow": "MS1H1-40B30CB-x3xx 91(119) 60 30 0.5 70 4-φ5.5 44",
+        "length": 91, "depth": 121, "sizeRow": "60 91(119) 30±0.5 70 4-φ5.5 44",
+        "ratings": "0.4 1.27 4.46 2.8 10.1"
+      },
+      {
+        "model": "MS1H1-20B30CB-A331Z", "power": 200, "current": 1.5, "torque": 0.64,
+        "part": "01110846", "revision": "B01",
+        "drawing": "https://portal-file.inovance.com/owfile/ProdDoc/WX/01110846-WX/B01/01110846-WX_B01%20%EF%BC%88%E6%95%B4%E6%9C%BA%E5%A4%96%E5%BD%A2%E5%9B%BE-MS1H1-20B30CB-A331Z%EF%BC%89.pdf",
+        "drawingRow": "MS1H1-20B30CB-x3xx 72.5(100) 60 30 0.5 70 4-5.5 44",
+        "length": 72.5, "depth": 102.5, "sizeRow": "60 72.5(100) 30±0.5 70 4-φ5.5 44",
+        "ratings": "0.2 0.64 2.24 1.5 5.8"
+      }
+    ],
+    "profile": "motor",
+    "brand": "汇川 Inovance",
+    "model": "{model}",
+    "order": "{model}",
+    "aliases": ["{part}"],
+    "name": "{power} W 端子型伺服电机",
+    "kind": "motor",
+    "group": "伺服驱动",
+    "tag": "M",
+    "face": "field",
+    "mount": "现场",
+    "size": [60, 74, "{depth}"],
+    "holes": [
+      {"x": 5.251, "y": 19.251, "d": 5.5},
+      {"x": 54.749, "y": 19.251, "d": 5.5},
+      {"x": 54.749, "y": 68.749, "d": 5.5},
+      {"x": 5.251, "y": 68.749, "d": 5.5}
+    ],
+    "dimensionUrl": "{drawing}",
+    "dimensionSource": "汇川整机外形图 {part}-WX {revision} 及 SV660 系列样本 19120119-CY A01 第 39 页。面向轴端，60 mm 方法兰，轴心距接头顶面 44 mm，轴心距底面 30 mm。机身长 {length} mm，轴伸 30 mm。4 × Φ5.5 安装孔按 Φ70 分度圆及 45° 方位换算。",
+    "electrical": "220 V 级，{current} A，3000 r/min，{torque} N·m，无抱闸。前出线动力插头 4 接 U、3 接 V、2 接 W、1 接 PE，5、6 不用。7 芯编码器插头通过预制线接驱动器 CN2。见原厂样本第 33、37、43 页。",
+    "view": "汇川样本第 37 页的 MS1 端子型电机系列接线图，40、60、80 mm 法兰共用。靠轴端为动力接头，靠尾部为编码器接头。点位表示插头分区，内部针孔不可见。图中示例法兰与本型号孔数不同，安装按第 39 页的 60 mm 四孔法兰尺寸。",
+    "url": "https://www.inovance.com/portal/allResult?key={model}",
+    "doc": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+    "imageUrl": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+    "imagePage": 20,
+    "imageIndex": 0,
+    "imageSize": [594, 743],
+    "crop": [22, 87, 520, 612],
+    "author": "汇川技术 Inovance",
+    "license": "汇川技术原厂产品样本，版权归原权利人所有",
+    "facts": {
+      "part_number": "{part}",
+      "power_w": "{power}",
+      "current_a": "{current}",
+      "rpm": 3000,
+      "torque_nm": "{torque}",
+      "brake": false,
+      "encoder": "A3，23 位多圈绝对值编码器",
+      "power_cable": "S6-L-M107-3.0",
+      "encoder_cable": "S6-L-P124-3.0",
+      "battery": "断电保留多圈位置时，编码器线电池分支接 S6-C4A 电池盒。见 SV660P 硬件手册 C00 第 90、92 页。",
+      "encoder_pins": "电机侧 1、2 为 PS+、PS-，3、4 为电池 DC+、DC-，5、6 为 +5 V、0 V，7 为 PE。"
+    },
+    "rows": [
+      [0.112, ["ENC/尾部 7 芯编码器插头"], [0.518]],
+      [0.315, ["U/动力插头 4，U 相", "V/动力插头 3，V 相", "W/动力插头 2，W 相", "PE/动力插头 1，保护接地"], [0.267, 0.293, 0.319, 0.345]]
+    ],
+    "audit": {
+      "reference": "汇川样本 19120119-CY A01 第 33、37、39、43 页，SV660P 硬件手册 C00 表 4–7、4–15、4–30",
+      "dimensions": ["{sizeRow}", "{drawingRow}"],
+      "terms": [
+        {"match": "U V W PE", "factory": "motor", "method": "前出线动力插头，4 白 U、3 黑 V、2 红 W、1 黄绿 PE"},
+        {"match": "ENC", "factory": "encoder", "method": "7 芯编码器插头接 CN2，需断电保持多圈位置时接 S6-C4A 电池盒"}
+      ]
+    },
+    "evidence": [
+      {
+        "url": "{drawing}",
+        "pages": [1],
+        "match": ["{model}", "整机外形图 {part}-WX", "{revision}", "{drawingRow}", "动力出线离前法兰较近"]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/CY/19120119-CY/A01/19120119-CY_A01%E3%80%8ASV660%20Series%20Servo%20Drives_EN%E3%80%8B20220602_Web.pdf?response-content-disposition=attachment",
+        "pages": [8, 18, 20, 21, 23],
+        "match": [
+          "{model}", "{model}(-S) {ratings}", "{model}(-S) {sizeRow}", "{sizeRow}",
+          "A3：23bit multi-turn absolute encoder", "1：Oil sealing", "Z: Z series (terminal type, natural cooling)",
+          "for flanges 40, 60 and 80 (terminal type)", "1 PE 1 PS+", "2 W 2 PS-", "3 V 3 DC+", "4 U 4 DC-",
+          "Front outlet Power cable for motor without brake S6-L-M107-3.0 3000",
+          "Cable for multi-turn absolute A3**Z motor encoder S6-L-P124-3.0 3000"
+        ]
+      },
+      {
+        "url": "https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00001482_PDF_EN/C00/SV660P%20Series%20Servo%20Drive%20Hardware%20Guide-EN-C00.PDF",
+        "pages": [48, 56, 91, 93],
+        "match": [
+          "MS1H1/H4 05B–10C", "Power cable: 20AWG (0.52 mm2)", "Black 6-pin connector",
+          "1 PE Yellow/Green 2 W Red 3 V Black 4 U White", "7-pin connector",
+          "1 PS+ Blue", "2 PS- Purple", "3 DC+ Brown", "4 DC- Black", "5 +5V Red", "6 GND Orange", "7 PE",
+          "S6-C4A", "3.6 V, 2,600 mAh"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="application-name" content="wm-cabinet">
+<title>电控柜工作台 · 无觅科技</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="connections.css">
+<link rel="stylesheet" href="front.css">
+<link rel="stylesheet" href="procurement.css">
+</head>
+<body>
+<header id="head"></header>
+<nav id="toolbar"></nav>
+<main>
+<aside id="left"><div id="libtabs" class="tabs"></div><div id="searchbar"></div><div id="lib" class="scroll"></div><div id="libfoot"></div></aside>
+<section id="center">
+ <div id="views">
+  <div id="two"><div id="surfaces" class="floating"></div><div id="draft"></div><div id="zoom" class="floating"></div><div id="hint"></div></div>
+  <div id="three"><div id="scene"></div><div class="viewlabel">三维预览</div></div>
+ </div>
+ <div id="drawer"><div id="bottomtabs" class="tabs"></div><div id="sheet" class="scroll"></div></div>
+</section>
+<aside id="right"><div id="rtabs" class="tabs"></div><div id="inspector" class="scroll"></div></aside>
+</main>
+<footer id="footer"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+<datalist id="colors"></datalist>
+<input type="file" id="file" hidden accept=".json">
+<script type="module" src="app.js"></script>
+</body></html>

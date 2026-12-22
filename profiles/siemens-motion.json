@@ -1,0 +1,75 @@
+[
+  {
+    "profile": "plc",
+    "interface": "s7-1200-dc-dc-dc",
+    "brand": "西门子 Siemens",
+    "model": "S7-1200 CPU 1215C DC/DC/DC",
+    "order": "6ES7215-1AG40-0XB0",
+    "aliases": ["CPU 1215C DC/DC/DC", "SIMATIC S7-1200 CPU 1215C DC/DC/DC"],
+    "name": "PLC 本体",
+    "kind": "board",
+    "group": "PLC 与扩展",
+    "tag": "A",
+    "mount": "导轨",
+    "size": [130, 100, 75],
+    "rows": [
+      [
+        0.071,
+        ["X10.1/L+ 电源", "X10.2/M 电源", "X10.3/功能接地", "X10.4/L+ 传感器电源输出", "X10.5/M 传感器电源输出", "X10.6/1M", "X10.7/DI a.0", "X10.8/DI a.1", "X10.9/DI a.2", "X10.10/DI a.3", "X10.11/DI a.4", "X10.12/DI a.5", "X10.13/DI a.6", "X10.14/DI a.7", "X10.15/DI b.0", "X10.16/DI b.1", "X10.17/DI b.2", "X10.18/DI b.3", "X10.19/DI b.4", "X10.20/DI b.5"],
+        [0.065385, 0.096154, 0.126923, 0.157692, 0.188462, 0.219231, 0.25, 0.280769, 0.311538, 0.342308, 0.373077, 0.403846, 0.434615, 0.465385, 0.496154, 0.526923, 0.557692, 0.588462, 0.619231, 0.65]
+      ],
+      [
+        0.071,
+        ["X11.1/2M", "X11.2/AQ 0", "X11.3/AQ 1", "X11.4/3M", "X11.5/AI 0", "X11.6/AI 1"],
+        [0.726923, 0.757692, 0.788462, 0.819231, 0.85, 0.880769]
+      ],
+      [
+        0.934,
+        ["X12.1/4L+", "X12.2/4M", "X12.3/DQ a.0", "X12.4/DQ a.1", "X12.5/DQ a.2", "X12.6/DQ a.3", "X12.7/DQ a.4", "X12.8/DQ a.5", "X12.9/DQ a.6", "X12.10/DQ a.7", "X12.11/DQ b.0", "X12.12/DQ b.1"],
+        [0.588462, 0.619231, 0.65, 0.680769, 0.711538, 0.742308, 0.773077, 0.803846, 0.834615, 0.865385, 0.896154, 0.926923]
+      ]
+    ],
+    "dimensionSource": "西门子 6ES7215-1AG40-0XB0 技术数据，宽 130 × 高 100 × 深 75 mm",
+    "electrical": "DC 24 V，CPU 本体 500 mA。14 DI、10 路源型晶体管输出（阻性负载每路最大 0.5 A）、2 AI（0–10 V）、2 AQ（0–20 mA）。PTO1 默认 Q0.0 脉冲、Q0.1 方向，PTO2 默认 Q0.2 脉冲、Q0.3 方向，脉冲最高 100 kHz。X11 使用镀金插头，未用 AI 与 3M 短接，AQ 不接入短接排。",
+    "view": "西门子 CPU 1215C DC/DC/DC 原厂照片 P_ST70_XX_06003，端盖闭合。端子位置按原厂开盖正视图 G_ST70_XX_98600 估读，X10、X11 在上，X12 在下。",
+    "doc": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+    "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7215-1AG40-0XB0&lang=en",
+    "dimensionUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/G_ST70_XX_98600i.jpg",
+    "imageUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/P_ST70_XX_06003i.jpg",
+    "imageSize": [300, 300],
+    "crop": [32, 85, 258, 206],
+    "panes": [{"quad": [[34, 96], [287, 90], [288, 276], [34, 289]], "span": [0, 1]}],
+    "author": "Siemens AG",
+    "license": "厂商资料",
+    "facts": {"di": 14, "do": 10, "ai": 2, "ao": 2, "input_v": 24, "current_ma": 500, "pto": 4, "pulse_hz": 100000},
+    "audit": {
+      "reference": "西门子 S7-1200 系统手册 V4.4，第 54、75 页安装与接线，表 10-49 脉冲及方向，表 A-85、A-86 接线及端号。上、下、前方各留 25 mm",
+      "link": "https://cache.industry.siemens.com/dl/files/940/109772940/att_1002391/v1/s71200_system_manual_en-US_en-US.pdf#page=75",
+      "clearance": [0, 25, 25],
+      "terms": [{"range": [0.3, 2], "method": "铜线剥线 6.4 mm，螺钉最大 0.56 N·m。X11 使用镀金插头"}]
+    },
+    "evidence": [
+      {
+        "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7215-1AG40-0XB0&lang=en",
+        "match": ["6ES7215-1AG40-0XB0", "CPU 1215C DC/DC/DC", "14 DI 24 V DC", "10 DO 24 V DC", "2 AI 0-10 V DC", "2 AO 0-20 mA DC", "20.4-28.8 V DC", "500 mA; CPU only", "4; 100 kHz Pulse Train Output", "with resistive load, max. 0.5 A", "Width 130 mm Height 100 mm Depth 75 mm"]
+      },
+      {
+        "url": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+        "match": ["6ES7215-1AG40-0XB0", "CPU 1215C DC/DC/DC (6ES7215-1AG40-0XB0)", "24 VDC 传感器电源"]
+      },
+      {
+        "url": "https://cache.industry.siemens.com/dl/files/940/109772940/att_1002391/v1/s71200_system_manual_en-US_en-US.pdf",
+        "pages": [54, 75, 657, 1357, 1358, 1364, 1365],
+        "match": [
+          "6ES7215-1AG40-0XB0", "Connector pin locations for CPU 1215C DC/DC/DC (6ES7215-1AG40-0XB0)",
+          "a clearance of at least 25 mm above and below the devices", "at least 25 mm of depth between the front of the modules and the inside of the enclosure",
+          "2 mm2 to 0.3 mm2 (14 AWG to 22 AWG)", "6.4 mm", "0.56 N-m (5 inch-pounds)", "X11 connectors must be gold",
+          "MOSFET (sourcing)", "100 kHz (Qa.0 to Qa.3)", "PTO1 Built-in I/O Q0.0 Q0.1", "PTO2 Built-in I/O Q0.2 Q0.3",
+          "Pin X10 X11 (gold) X12", "2 M 4L+", "2 M / 24 V DC AQ 0 4M", "3 Functional Earth AQ 1 DQ a.0",
+          "4 L+ / 24 V DC Sensor Out 3M DQ a.1", "5 M / 24 V DC Sensor Out AI 0 DQ a.2", "6 1M AI 1 DQ a.3",
+          "7 DI a.0 -- DQ a.4", "12 DI a.5 -- DQ b.1", "20 DI b.5", "Unused analog inputs should be shorted"
+        ]
+      }
+    ]
+  }
+]

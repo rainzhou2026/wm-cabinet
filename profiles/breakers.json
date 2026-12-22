@@ -1,0 +1,208 @@
+[
+  {
+    "variants": [
+      {
+        "amp": 6,
+        "suffix": "06"
+      },
+      {
+        "amp": 10,
+        "suffix": "10"
+      },
+      {
+        "amp": 16,
+        "suffix": "16"
+      },
+      {
+        "amp": 20,
+        "suffix": "20"
+      },
+      {
+        "amp": 25,
+        "suffix": "25"
+      },
+      {
+        "amp": 32,
+        "suffix": "32"
+      }
+    ],
+    "profile": "breaker",
+    "kind": "breaker",
+    "group": "断路器与隔离",
+    "tag": "QF",
+    "brand": "施耐德 Schneider Electric",
+    "model": "Acti9 iC60N 2P C{amp}",
+    "order": "A9F742{suffix}",
+    "aliases": [
+      "iC60N 2P C{amp}",
+      "iC60N C{amp} 2P"
+    ],
+    "name": "两极微型断路器 C{amp}",
+    "mount": "导轨",
+    "size": [
+      36,
+      85,
+      78.5
+    ],
+    "dimensionSource": "施耐德 A9F742{suffix} 产品数据表第 2 页，35 mm DIN 导轨安装",
+    "facts": {
+      "current_a": "{amp}",
+      "poles": 2,
+      "curve": "C",
+      "icu_ka_230v": 20
+    },
+    "electrical": "2P，双极保护，C 曲线，{amp} A。220–240 V AC 时 Icu 20 kA（IEC 60947-2）。本柜上进下出，左极 1–2 接 L，右极 3–4 接 N。单孔单根铜线，硬线 1–25 mm²，软线 1–16 mm²，剥线 14 mm，紧固 2 N·m。",
+    "rows": [
+      [
+        0.0935,
+        [
+          "1/L 进线",
+          "3/N 进线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      [
+        0.8966,
+        [
+          "2/L 出线",
+          "4/N 出线"
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ]
+    ],
+    "author": "Schneider Electric",
+    "license": "厂商资料",
+    "view": "原厂 A9F742{suffix} 产品图，分段投影至正面，端点取螺钉孔中心",
+    "crop": [
+      529,
+      193,
+      597,
+      1227
+    ],
+    "panes": [
+      {
+        "quad": [
+          [
+            529,
+            211
+          ],
+          [
+            1025,
+            193
+          ],
+          [
+            1030,
+            472
+          ],
+          [
+            534,
+            493
+          ]
+        ],
+        "span": [
+          0,
+          0.235
+        ]
+      },
+      {
+        "quad": [
+          [
+            606,
+            531
+          ],
+          [
+            1113,
+            508
+          ],
+          [
+            1115,
+            817
+          ],
+          [
+            608,
+            846
+          ]
+        ],
+        "span": [
+          0.235,
+          0.49
+        ]
+      },
+      {
+        "quad": [
+          [
+            603,
+            847
+          ],
+          [
+            1114,
+            818
+          ],
+          [
+            1125,
+            1156
+          ],
+          [
+            595,
+            1186
+          ]
+        ],
+        "span": [
+          0.49,
+          0.765
+        ]
+      },
+      {
+        "quad": [
+          [
+            538,
+            1187
+          ],
+          [
+            1026,
+            1158
+          ],
+          [
+            1019,
+            1388
+          ],
+          [
+            534,
+            1420
+          ]
+        ],
+        "span": [
+          0.765,
+          1
+        ]
+      }
+    ],
+    "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-{amp}a-c-curve-6000a-iec-en-60898-1-10ka-iec-en-60947-2-a9f742{suffix}.html",
+    "doc": "https://www.se.com/sg/en/product/download-pdf/A9F742{suffix}?filename=Schneider+Electric_Acti-9-iC60_A9F742{suffix}.pdf",
+    "manual": "https://download.se.com/files?p_Doc_Ref=ACTI9_3_01_2021&p_File_Name=Acti+9+Catalog+2014-15.pdf&p_enDocType=Catalog#page=37",
+    "imageUrl": "https://download.se.com/files?p_Doc_Ref=A9F742{suffix}_Image&p_File_Type=rendition_1500_jpg",
+    "evidence": [
+      {
+        "url": "https://eshop.se.com/sg/miniature-circuit-breaker-mcb-acti9-ic60n-2p-{amp}a-c-curve-6000a-iec-en-60898-1-10ka-iec-en-60947-2-a9f742{suffix}.html",
+        "match": [
+          "A9F742{suffix}",
+          "Acti9 iC60N, 2P, {amp}A, C curve",
+          "(W) 36mm x (H) 85mm x (D) 78.5mm",
+          "14 MM FOR TOP OR BOTTOM CONNECTION",
+          "2 N.M TOP OR BOTTOM"
+        ]
+      }
+    ],
+    "imageSize": [
+      1500,
+      1500
+    ],
+    "checkScrews": 195
+  }
+]

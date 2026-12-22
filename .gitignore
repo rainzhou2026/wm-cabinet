@@ -1,0 +1,13 @@
+workspace/
+.venv/
+__pycache__/
+.DS_Store
+*/bin/
+*/obj/
+dist/
+.env
+.env.*
+*.pyc
+01_原始附件/
+00_会话与交接.html
+*.zip

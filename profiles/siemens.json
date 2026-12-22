@@ -1,0 +1,55 @@
+[
+  {
+    "profile": "plc",
+    "interface": "s7-1200-dc-dc-dc",
+    "brand": "西门子 Siemens",
+    "model": "S7-1200 CPU 1212C DC/DC/DC",
+    "order": "6ES7212-1AE40-0XB0",
+    "aliases": ["CPU 1212C DC/DC/DC", "SIMATIC S7-1200 CPU 1212C DC/DC/DC"],
+    "name": "PLC 本体",
+    "kind": "board",
+    "group": "PLC 与扩展",
+    "tag": "A",
+    "mount": "导轨",
+    "size": [90, 100, 75],
+    "rows": [
+      [
+        0.079,
+        ["X10.1/L+ 电源", "X10.2/M 电源", "X10.3/功能接地", "X10.4/L+ 传感器电源输出", "X10.5/M 传感器电源输出", "X10.6/1M", "X10.7/DI a.0", "X10.8/DI a.1", "X10.9/DI a.2", "X10.10/DI a.3", "X10.11/DI a.4", "X10.12/DI a.5", "X10.13/DI a.6", "X10.14/DI a.7"],
+        [0.11833, 0.16278, 0.20722, 0.25167, 0.29611, 0.34056, 0.385, 0.42944, 0.47389, 0.51833, 0.56278, 0.60722, 0.65167, 0.69611]
+      ],
+      [
+        0.079,
+        ["X11.1/2M", "X11.2/AI 0", "X11.3/AI 1"],
+        [0.76278, 0.80722, 0.85167]
+      ],
+      [
+        0.903,
+        ["X12.1/3L+", "X12.2/3M", "X12.3/DQ a.0", "X12.4/DQ a.1", "X12.5/DQ a.2", "X12.6/DQ a.3", "X12.7/DQ a.4", "X12.8/DQ a.5"],
+        [0.61333, 0.65778, 0.70222, 0.74667, 0.79111, 0.83556, 0.88, 0.92444]
+      ]
+    ],
+    "dimensionSource": "西门子 6ES7212-1AE40-0XB0 技术数据，宽 90 × 高 100 × 深 75 mm",
+    "electrical": "DC 24 V，CPU 本体 400 mA，8 DI、6 路源型晶体管输出（阻性负载每路最大 0.5 A）、2 AI（0–10 V）。PTO1 默认 Q0.0 发脉冲、Q0.1 控方向，最高 100 kHz。X11 使用镀金插头，未用模拟输入与 2M 短接。螺钉端子接 0.3–2 mm² 导线，剥线 6.4 mm，最大扭矩 0.56 N·m。",
+    "view": "西门子 CPU 1212C DC/DC/DC 原厂照片，端盖闭合。按原厂开盖正视图 G_ST70_XX_98588 和接线图标定端子中心，X10、X11 在上，X12 在下。",
+    "doc": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+    "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7212-1AE40-0XB0&lang=en",
+    "dimensionUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/G_ST70_XX_98588i.jpg",
+    "imageUrl": "https://www.automation.siemens.com/bilddb/ivariant/ST70/P_ST70_XX_04509i.jpg",
+    "crop": [22, 43, 217, 247],
+    "panes": [{"quad": [[25, 46], [239, 55], [238, 289], [24, 278]], "span": [0, 1]}],
+    "author": "Siemens AG",
+    "license": "厂商资料",
+    "facts": {"di": 8, "do": 6, "ai": 2, "input_v": 24, "current_ma": 400, "pto": 4, "pulse_hz": 100000},
+    "evidence": [
+      {
+        "url": "https://mall.industry.siemens.com/goos/catalog/Pages/mmpdata.ashx?MLFB1=6ES7212-1AE40-0XB0&lang=en",
+        "match": ["6ES7212-1AE40-0XB0", "CPU 1212C DC/DC/DC", "8 DI 24 V DC", "6 DO 24 V DC", "2 AI 0-10 V DC", "20.4-28.8 V DC", "400 mA", "4; 100 kHz Pulse Train Output", "with resistive load, max. 0.5 A", "Width 90 mm", "Height 100 mm", "Depth 75 mm"]
+      },
+      {
+        "url": "https://www.ad.siemens.com.cn/productportal/prods/s7-1200_plc_easy_plus/06-IO/01-CPU/01-wiring.html",
+        "match": ["6ES7212-1AE40-0XB0", "CPU 1212C DC/DC/DC", "24 VDC 传感器电源"]
+      }
+    ]
+  }
+]

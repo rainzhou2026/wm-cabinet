@@ -1,0 +1,28 @@
+{
+  "jobVersion": 1,
+  "mode": "M0",
+  "project": {
+    "schemaVersion": 1, "id": "native-test", "revision": "M0", "units": "mm",
+    "title": "独立 API 测试夹具，器件与接点均为软件测试数据",
+    "devices": [
+      {"id":"lamp-a", "tag":"H1", "kind":"lamp", "macro":"Device.ema",
+       "pins":[{"id":"a1","no":"1"}]},
+      {"id":"lamp-b", "tag":"H2", "kind":"lamp", "macro":"Device.ema",
+       "pins":[{"id":"b1","no":"1"}]},
+      {"id":"strip", "tag":"X1", "kind":"terminal", "macro":"Strip.ema",
+       "pins":[{"id":"t1","no":"01","layer":"1","side":"内侧"},
+               {"id":"t2","no":"02","layer":"1","side":"内侧"},
+               {"id":"t3","no":"03","layer":"1","side":"内侧"}]}
+    ],
+    "wires": [
+      {"id":"wire-1","no":"TEST01","from":"a1","to":"t1"},
+      {"id":"wire-2","no":"TEST02","from":"b1","to":"t2"}
+    ]
+  },
+  "pages": [
+    {"number":"1","name":"接口小样","slots":[
+      {"id":"lamp-a","x":50,"y":150},{"id":"lamp-b","x":100,"y":150},{"id":"strip","x":50,"y":100}
+    ]}
+  ],
+  "swap": {"wire":"wire-1","spare":"t3"}
+}
