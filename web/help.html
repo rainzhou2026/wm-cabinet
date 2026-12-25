@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WM Cabinet · 图文操作教程</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --ok-bg: #ecfdf5;
+    --ok-border: #10b981;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    padding: 24px 18px;
+  }
+  .back-btn {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .back-btn:hover { background: #1d4ed8; }
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  nav a {
+    display: block;
+    padding: 8px 12px;
+    margin: 4px 0;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    transition: background .15s, color .15s;
+  }
+  nav a:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  main {
+    padding: 32px 44px 64px;
+    max-width: 1040px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .12);
+  }
+  .hero h1 { margin: 0 0 8px; font-size: 26px; }
+  .hero p { margin: 0; opacity: .9; font-size: 14px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .badge {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .03);
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 10px;
+  }
+  .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  p, li { font-size: 14px; }
+  ul, ol { padding-left: 20px; margin: 8px 0 14px; }
+  li { margin: 5px 0; }
+  .shot {
+    margin: 16px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f8fafc;
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: zoom-in;
+  }
+  .shot img:hover { opacity: .96; }
+  .caption {
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    background: #f8fafc;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+  }
+  .tip, .warn {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    font-size: 13.5px;
+  }
+  .tip {
+    background: var(--ok-bg);
+    border-left: 4px solid var(--ok-border);
+  }
+  .warn {
+    background: var(--warn-bg);
+    border-left: 4px solid var(--warn-border);
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    color: #0f172a;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  kbd {
+    display: inline-block;
+    padding: 1px 7px;
+    font-size: 12px;
+    font-family: Consolas, monospace;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: #334155;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  th { background: #f8fafc; font-weight: 600; }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <a class="back-btn" href="/">← 返回电控柜工作台</a>
+    <div class="logo">WM Cabinet 操作教程</div>
+    <div class="sub">含 EPLAN Electric P8 2.9 SP1 (x64) 双向导入/导出</div>
+    <nav>
+      <a href="#s1">1. 一键打开 EXE 运行</a>
+      <a href="#s2">2. 主工作台：二维布盘与联动</a>
+      <a href="#s3">3. 整柜实物接线图与逐线追踪</a>
+      <a href="#s4">4. 三维预览与单芯布线</a>
+      <a href="#s5">5. 按需求自动配柜与采购缺口</a>
+      <a href="#s6">6. 高低压成套配电柜与报价</a>
+      <a href="#s7">7. EPLAN 2.9 SP1 导出工程</a>
+      <a href="#s8">8. 从 EPLAN 2.9 SP1 导入工程</a>
+      <a href="#s9">9. 快捷键与常见问题</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>WM Cabinet · 电控柜设计工作台图文教程</h1>
+      <p>双击 WM-Cabinet.exe 一键启动，完成二维布盘、三维预览、实物追线、采购缺口计算、高低压成套柜以及 EPLAN Electric P8 2.9 SP1 (x64) 双向导入导出。</p>
+      <div class="badges">
+        <span class="badge">双击 EXE 一键启动</span>
+        <span class="badge">免装环境 · 离线运行</span>
+        <span class="badge">PDF + Excel 一键出图</span>
+        <span class="badge">EPLAN 2.9 SP1 (x64) 双向对接</span>
+      </div>
+    </div>
+
+    <section id="s1">
+      <h2><span class="num">1</span>一键打开 EXE 运行</h2>
+      <ol>
+        <li><strong>源码版启动</strong>：在项目根目录双击 <code>启动工作台.bat</code>（macOS/Linux 双击 <code>启动工作台.command</code>），或运行 <code>python server.py --open</code>。</li>
+        <li><strong>单文件 EXE 版启动</strong>：如使用打包后的可执行文件，直接双击 <code>WM-Cabinet.exe</code> 即可一键启动（支持 64 位 Windows 10 / 11，无需安装 Python）。</li>
+        <li>启动后会弹出命令行窗口显示本地地址 <code>http://127.0.0.1:8765/</code>，并<strong>自动打开浏览器</strong>进入工作台。</li>
+        <li>首次运行会自动在 <code>WM-Cabinet.exe</code> 同级目录创建 <code>workspace\</code> 文件夹，用于保存你的工程、自定义器件与导出成果。</li>
+        <li>使用完毕后，在命令行窗口按 <kbd>Ctrl</kbd>+<kbd>C</kbd> 或直接关闭命令行窗口即可退出程序。</li>
+      </ol>
+      <pre><code># 可选命令行参数（需要改端口或指定数据目录时使用）
+.\WM-Cabinet.exe --port 8766
+.\WM-Cabinet.exe --no-open
+.\WM-Cabinet.exe --data D:\my-cabinet-workspace</code></pre>
+      <div class="tip"><strong>迁移到其他电脑：</strong>直接复制 <code>WM-Cabinet.exe</code> 即可运行；如需连同已保存的工程一起带走，请把同级 <code>workspace\</code> 文件夹一并复制。</div>
+    </section>
+
+    <section id="s2">
+      <h2><span class="num">2</span>主工作台：二维布盘与双视图联动</h2>
+      <p>启动后默认进入主工作台，界面分为四大区域：<strong>顶部功能栏</strong>、<strong>左侧器件库/工程树</strong>、<strong>中央二维/三维画布</strong>、<strong>右侧属性/端子/校验面板</strong>。</p>
+      <div class="shot">
+        <img src="tutorial_images/01_workbench.png" alt="主工作台界面">
+        <div class="caption"><span>图 1：主工作台双视图（左侧品牌器件库 + 中央二维布盘/三维联动 + 右侧属性面板）</span><span>点击图片放大</span></div>
+      </div>
+      <ol>
+        <li><strong>拖放器件</strong>：在左侧「品牌库」搜索型号或订货号，拖到安装板/柜门即可放置；点击导轨件会自动寻找 TS35 导轨空位。</li>
+        <li><strong>交互接线</strong>：点击工具栏「接线」，依次点选起点端子与终点端子，系统自动沿线槽中心线计算路径与裁线长度。</li>
+        <li><strong>实时校验</strong>：点击右侧「校验结果」可查看干涉、未接端子、超容量及现场待核对项。</li>
+        <li><strong>导出生产包</strong>：先点顶栏「保存」，再点「导出生产包」，即可生成 3 份 PDF 图纸 + 3 份 Excel（接线表、裁线表、采购清单）。</li>
+      </ol>
+    </section>
+
+    <section id="s3">
+      <h2><span class="num">3</span>整柜实物接线图与逐线追踪</h2>
+      <p>在底栏点击「整柜实物接线」或打开 <a href="/?sample=dual&amp;view=front">双轴伺服实物接线图</a>，可查看展开后的柜门背面与安装板实物接线图。</p>
+      <div class="shot">
+        <img src="tutorial_images/02_front_wiring.png" alt="整柜实物接线图">
+        <div class="caption"><span>图 2：双轴伺服控制柜整柜实物接线图（共 178 根导线，点击任意线号高亮两端）</span><span>点击图片放大</span></div>
+      </div>
+      <ul>
+        <li><strong>点击追线</strong>：点击图上任意一根导线，或点击右侧接线表中的某一行，两端器件与端子号会同步高亮。</li>
+        <li><strong>缩放与导出</strong>：滚轮缩放、左键拖动画布平移，可点击「保存整柜 PNG」一键保存高清接线图。</li>
+      </ul>
+    </section>
+
+    <section id="s4">
+      <h2><span class="num">4</span>三维预览与单芯布线</h2>
+      <p>点击工具栏右上角的「三维」或「双视图」，或打开 <a href="/?sample=voice&amp;view=3d">音圈电机控制柜三维预览</a>，即可在浏览器中实时旋转查看电控柜三维结构与 3D 走线。</p>
+      <div class="shot">
+        <img src="tutorial_images/03_3d_preview.png" alt="三维预览与单芯布线">
+        <div class="caption"><span>图 3：单轴音圈电机控制柜三维预览（支持旋转缩放、开关柜门与隐藏外壳）</span><span>点击图片放大</span></div>
+      </div>
+      <ul>
+        <li>左键拖动旋转视角，右键拖动平移，滚轮缩放。</li>
+        <li>选中器件或导线时，二维与三维视图自动同步高亮，可直观检查门件与板内器件的深度干涉。</li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <h2><span class="num">5</span>按需求自动配柜与库存抵扣采购</h2>
+      <p>点击顶栏 <strong>「按需求配柜」</strong>（或打开 <a href="/?view=configure&amp;example=dual">双轴伺服配柜示例</a>），只需输入供电、IO 点数、电机功率与现有库存，即可自动完成选型、排盘并算出采购缺口。</p>
+      <div class="shot">
+        <img src="tutorial_images/04_configure.png" alt="按需求配柜与库存抵扣">
+        <div class="caption"><span>图 4：按需求配柜界面（自然语言需求 + 已有库存抵扣 + 原厂资料链接 + 实物预览）</span><span>点击图片放大</span></div>
+      </div>
+      <ol>
+        <li><strong>填写需求</strong>：如「单相 220 V，6 路输入，4 路输出，启停按钮，2 盏指示灯」，或直接选用双轴/单轴伺服配方。</li>
+        <li><strong>录入已有库存</strong>：每行填写 <code>完整型号/订货号 数量</code>（也支持拖入铭牌照识别），系统自动抵扣库存计算净采购量。</li>
+        <li><strong>生成草稿工程</strong>：确认预览无误后点创建草稿，即可进入主工作台继续精调或导出采购清单 Excel。</li>
+      </ol>
+    </section>
+
+    <section id="s6">
+      <h2><span class="num">6</span>高低压成套配电柜与清单报价</h2>
+      <p>点击顶栏 <strong>「高低压成套柜」</strong>（或打开 <a href="/switchgear.html">高低压成套配电柜页面</a>），支持低压柜（GGD/GCK/GCS/MNS）、高压柜（KYN28A-12、环网柜）及箱变的一次系统图配置、母排估算与清单报价。</p>
+      <div class="shot">
+        <img src="tutorial_images/05_switchgear.png" alt="高低压成套配电柜">
+        <div class="caption"><span>图 5：高低压成套配电柜一次系统图（支持柜位增删、正视图、三维预览与 Excel 报价导出）</span><span>点击图片放大</span></div>
+      </div>
+      <ul>
+        <li>点击「新建方案」选择柜型系列、系统电压、母线方案和出线柜数量。</li>
+        <li>在上方页签可随时切换「一次系统图」「正视图」「三维预览」「柜列与母排」「清单报价」，完成后一键导出 Excel 报价表。</li>
+      </ul>
+    </section>
+
+    <section id="s7">
+      <h2><span class="num">7</span>EPLAN Electric P8 2.9 SP1 (x64) 导出工程</h2>
+      <p>点击顶栏 <strong>「EPLAN 2.9 导出」</strong>，系统会自动检测本机安装的 EPLAN 2.9.4 产品目录、内置原生适配器与 <code>.zw9</code> 基础项目模板。</p>
+      <div class="shot">
+        <img src="tutorial_images/06_eplan_export.png" alt="EPLAN 2.9 导出弹窗">
+        <div class="caption"><span>图 6：EPLAN 2.9 SP1 导出弹窗（自动识别安装目录、适配器就绪状态与 .zw9 模板）</span><span>点击图片放大</span></div>
+      </div>
+      <ol>
+        <li>核对 <code>VariantBin</code>（默认自动识别为 <code>D:\EPLAN\Electric P8\2.9.4\Bin</code>）和 <code>.zw9</code> 基础模板（如 <code>GB_bas001.zw9</code>）。</li>
+        <li><strong>勾选原生 API 选项</strong>：点击「保存并导出 EPLAN 2.9 工程」，调用原生 2.9.4 接口生成 <code>Cabinet.elk</code>、报表与 <code>Cabinet.zw1</code> 备份。</li>
+        <li><strong>取消勾选</strong>：仅在本地导出离线交接任务 <code>job.json</code> 与缺项核对清单。</li>
+      </ol>
+    </section>
+
+    <section id="s8">
+      <h2><span class="num">8</span>从 EPLAN 2.9 SP1 导入工程（.elk / .zw1）</h2>
+      <p>点击顶栏 <strong>「导入 EPLAN」</strong>，可将已有的 EPLAN Electric P8 2.9 SP1 工程直接读取到工作台中，自动生成可编辑的二维/三维柜内布盘草稿。</p>
+      <div class="shot">
+        <img src="tutorial_images/07_eplan_import.png" alt="从 EPLAN 2.9 SP1 导入工程">
+        <div class="caption"><span>图 7：从 EPLAN 2.9 SP1 导入工程弹窗（支持直接填写本地 .elk 或 .zw1 路径）</span><span>点击图片放大</span></div>
+      </div>
+      <ol>
+        <li>填入本地 <code>.elk</code> 工程文件或 <code>.zw1</code> 备份文件的完整路径。</li>
+        <li>确认 <code>VariantBin</code> 路径无误后点击 <strong>「开始导入」</strong>。</li>
+        <li>系统自动读取原理图页、器件、端子（含层号与内外侧）、订货号与真实连接，并在画布上自动排布导轨、线槽、器件和导线。</li>
+      </ol>
+      <div class="warn"><strong>许可提醒：</strong>调用原生 API 读写 <code>.elk</code> / <code>.zw1</code> 时，需确保本机 EPLAN Electric P8 2.9 SP1 已在「选择许可」中选定了有效的可用许可及 API 运行选项。</div>
+    </section>
+
+    <section id="s9">
+      <h2><span class="num">9</span>常用快捷键与常见问题</h2>
+      <table>
+        <thead>
+          <tr><th>功能</th><th>操作 / 快捷键</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>保存当前版本</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>写入本地 <code>workspace\</code></td></tr>
+          <tr><td>复制选中器件</td><td><kbd>Ctrl</kbd> + <kbd>D</kbd></td><td>快速复制同类器件</td></tr>
+          <tr><td>撤销 / 重做</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>支持布盘与接线回退</td></tr>
+          <tr><td>定位选中对象</td><td><kbd>F</kbd></td><td>居中放大选中器件或导线</td></tr>
+          <tr><td>退出当前工具</td><td><kbd>Esc</kbd></td><td>取消接线连线模式</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>提示端口 8765 被占用</strong>：关闭之前已打开的 <code>WM-Cabinet.exe</code> 命令行窗口，或改用命令行 <code>.\WM-Cabinet.exe --port 8766</code> 启动。</li>
+        <li><strong>图纸与选型合规提醒</strong>：本工作台用于辅助方案设计、布盘排线、核对与询价，最终施工图纸与安全回路须由专业电气工程师复核。</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<div class="lightbox" id="lb"><img id="lb-img" alt=""></div>
+<script src="help.js" defer></script>
+</body>
+</html>
