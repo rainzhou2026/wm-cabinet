@@ -36,6 +36,11 @@ button.outline:hover,.field :is(input,select):focus,#searchbar:focus-within{bord
 #head :is(.status,.save-state){font-size:12px}
 #head .border{border-color:transparent}
 #head .border:hover{background:#405362}
+#head [data-act=switchgear] .ico,.gear-entry .ico:first-child{color:#ffce65}
+.modalhead .gear-entry{margin-left:auto;color:white;font-size:13px}
+.modalhead .gear-entry:hover{background:#405362}
+@media(max-width:1220px){#head .save-state{display:none}}
+@media(max-width:1100px){#head .status,#head .brand img{display:none}}
 #head button:focus-visible{outline-color:#d3e3f1}
 #toolbar,.tabs,.draft-bar,#zoom,.cabinet-scene .scene-tools,.viewlabel,#footer,#libfoot{background:var(--bar)}
 #toolbar{padding:0 10px}

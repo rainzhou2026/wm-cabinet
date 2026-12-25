@@ -1,4 +1,5 @@
 import {openFront} from './front.js'
+import {switchgearRequest} from './switchgear-request.js'
 import {api,esc,icon} from './ui.js'
 import {openRecord} from './catalog.js'
 import {brandParts,source,surfaceImage,enrichModels} from './appearance.js'
@@ -189,6 +190,7 @@ export function openConfigurator(current,dirty,create,example=false){
   dialog.setAttribute('aria-labelledby','configure-title')
   dialog.innerHTML=`<form novalidate>
     <div class="modalhead"><h2 id="configure-title">按需求配柜</h2>
+      <a class="gear-entry" href="./switchgear.html" target="_blank" rel="noopener">${icon('Zap')} 高低压成套柜 ${icon('ArrowUpRight',13)}</a>
       <button type="button" name="dismiss" aria-label="关闭">${icon('X',19)}</button></div>
     <div class="cfg-work">
       <div class="cfg-input scroll">
@@ -301,6 +303,12 @@ export function openConfigurator(current,dirty,create,example=false){
     if(info.hidden){
       tab='hardware'
       panel.innerHTML=schemes()
+      return
+    }
+    const gear=switchgearRequest(requirement)
+    if(gear){
+      info.textContent='已识别成套配电柜需求，请在新建方案中核对柜型、电压、母线方案和出线柜数量。'
+      panel.innerHTML=`<a class="outline" href="${esc(gear)}" target="_blank" rel="noopener">${icon('Zap')} 打开高低压成套柜方案 ${icon('ArrowUpRight')}</a>`
       return
     }
     info.textContent='正在核对需求与库存…'

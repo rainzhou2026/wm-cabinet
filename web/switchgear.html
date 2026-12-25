@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>高低压成套配电柜 · 电控柜工作台</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="switchgear.css">
+</head>
+<body>
+<header>
+  <a class="home" href="./" title="返回电控柜工作台"><img src="mark.svg" alt="">电控柜工作台</a>
+  <h1>高低压成套配电柜</h1>
+  <span id="status"></span>
+  <div id="commands"></div>
+</header>
+<nav id="tabs" aria-label="方案视图"></nav>
+<main>
+  <aside id="left"><div id="project"></div><div id="tree"></div><div id="actions"></div></aside>
+  <section id="center">
+    <div id="tools"></div>
+    <div id="stage"></div>
+    <div id="caption"></div>
+  </section>
+  <aside id="right"><div id="editTabs"></div><div id="editor"></div></aside>
+</main>
+<footer id="summary"></footer>
+<dialog id="popup"></dialog>
+<div role="status" id="notice" aria-live="polite"></div>
+<input type="file" accept=".json" id="import" hidden>
+<script type="module" src="switchgear.js"></script>
+</body></html>

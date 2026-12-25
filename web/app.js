@@ -57,6 +57,7 @@ function renderHead(){
   $('#head').innerHTML=`<div class="brand"><img src="mark.svg" alt="">电控柜工作台</div>${sep}
     <button class="project" data-act="projects"><span>${esc(p.title)}</span><b>${esc(p.revision)}</b>${icon('ChevronDown',14)}</button><span class="status">${p.status}</span>
     <div class="space"></div><small class="save-state">${icon(dirty?'HardDrive':'CircleCheck',14)} ${dirty?'已暂存':stamp?'已保存':'本地工程'}</small>
+    ${b('switchgear','Zap','高低压成套柜','打开高低压成套配电柜工作台','border')}
     ${b('configure','Workflow','按需求配柜','','border')}
     <div class="split">${b('save','Save','保存','保存 '+mod+'S')}${b('revision','ChevronDown','','另存为新版本')}</div>
     ${b('eplan','FileBox','生成 EPLAN 工程','','border')}${b('export','Download','导出生产包','','primary')}`
@@ -199,7 +200,7 @@ function newProject(){
 async function projects(){
   const docs=await api('index')
   const rows=docs.map(d=>`<button class="projectrow" data-act="load:${d.id}:${d.revision}">${icon('FolderOpen',20)}<div><strong>${esc(d.title)}</strong><small>${esc(d.number)} · ${esc(d.cabinet)} · ${esc(d.date)}</small></div><div class="space"></div>${esc(d.revision)} ${esc(d.status)}</button>`).join('')
-  modal('本地工程',`<div class="row wrap">${b('configure','Workflow','按需求配柜','','primary')}${b('new','FilePlus2','空白工程','','outline')}${b('voice','Boxes','音圈电机控制柜','','outline')}${b('opta','PanelTop','Opta 回读柜','','outline')}${b('wired','Cable','多端子样柜','','outline')}${b('sample','Boxes','基础样柜','','outline')}${b('import','Import','导入工程','','outline')}</div><h4>已保存的版本</h4>${rows||'<p>尚未保存工程</p>'}<h4>当前工程</h4><div class="row wrap">${b('revision','SaveAll','另存新版本','','outline')}${b('duplicate','Copy','复制为新工程','','outline')}${b('json','FileJson','导出 JSON','','outline')}</div>`)
+  modal('本地工程',`<div class="row wrap">${b('configure','Workflow','按需求配柜','','primary')}${b('switchgear','Zap','高低压成套柜','','outline')}${b('new','FilePlus2','空白工程','','outline')}${b('voice','Boxes','音圈电机控制柜','','outline')}${b('opta','PanelTop','Opta 回读柜','','outline')}${b('wired','Cable','多端子样柜','','outline')}${b('sample','Boxes','基础样柜','','outline')}${b('import','Import','导入工程','','outline')}</div><h4>已保存的版本</h4>${rows||'<p>尚未保存工程</p>'}<h4>当前工程</h4><div class="row wrap">${b('revision','SaveAll','另存新版本','','outline')}${b('duplicate','Copy','复制为新工程','','outline')}${b('json','FileJson','导出 JSON','','outline')}</div>`)
 }
 async function fork(copy){
   const next=structuredClone(p)
@@ -468,6 +469,7 @@ async function handle(action){
   switch(key){
     case 'close':dialog.close();return
     case 'new':return newProject()
+    case 'switchgear':window.open('./switchgear.html','_blank','noopener');return
     case 'connections':{
       if(d&&!d.pins.length){
         if(['rail','duct'].includes(d.kind))return toast(d.tag+' 是安装件，请选择需要接线的器件')

@@ -106,6 +106,10 @@ class Storage:
             return self._action(action,b)
 
     def _action(self,action,b):
+        if action.startswith('switchgear-'):
+            if __package__: from . import switchgear
+            else: import switchgear
+            return switchgear.handle(self.home,action.removeprefix('switchgear-'),b)
         if action=='enrich':return self.registry.enrich(b)
         if action=='ocr-candidates':return hardware.candidates(b['text'])
         if action=='identify':return hardware.identify(b.get('stock',''))
