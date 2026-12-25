@@ -121,6 +121,19 @@ class Storage:
             return plan(b['p'])
         if action=='catalog':
             return dict(products=catalog(),parts=catalog_parts())
+        if action=='eplan-status':
+            if __package__: from .eplan import detect_eplan29
+            else: from eplan import detect_eplan29
+            return detect_eplan29()
+        if action=='eplan-import':
+            if __package__: from .eplan import import_native
+            else: from eplan import import_native
+            now=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+            out=self.home/'exports'/('eplan_import_'+now)
+            res=import_native(str(b.get('path','')).strip(),out,variant_bin=str(b.get('variantBin','')).strip())
+            p=res['project']
+            validate(p)
+            return dict(p=p,analysis=analyze(p),stamp=None,report=res['report'])
         if action=='new':
             mode=b.get('sample')
             if mode in ('servo','dual'):
@@ -142,9 +155,17 @@ class Storage:
             out=self.home/'exports'/(prefix+'_'+action+'_'+now)
             out.mkdir()
             if action=='eplan':
-                if __package__: from .eplan import prepare
-                else: from eplan import prepare
-                result=prepare(out,p,a)
+                if __package__: from .eplan import prepare, export_native
+                else: from eplan import prepare, export_native
+                if b.get('native'):
+                    result=export_native(
+                        out,p,a,
+                        variant_bin=str(b.get('variantBin','')).strip(),
+                        template_zw9=str(b.get('templateZw9','')).strip(),
+                        macro_root=str(b.get('macroRoot','')).strip() or str(self.home),
+                    )
+                else:
+                    result=prepare(out,p,a)
             else:
                 if __package__: from .production import export_package,export_tables
                 else: from production import export_package,export_tables
@@ -184,7 +205,7 @@ class Handler(BaseHTTPRequestHandler):
             file=store.registry.image(*bits[1:]) if len(bits)==3 else None
             if file is None:return self.send_error(404)
             root=store.registry.root
-        elif key.startswith('exports/') and len(key.split('/'))==3 and key.endswith(('.xlsx','.pdf','.json','.csv','.txt')):
+        elif key.startswith('exports/') and len(key.split('/'))>=3 and key.endswith(('.xlsx','.pdf','.json','.csv','.txt','.elk','.zw1')):
             root=store.home/'exports'
             file=store.home/key
         elif ASSET.fullmatch(key):
