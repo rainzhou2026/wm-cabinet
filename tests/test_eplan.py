@@ -4,8 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from engine import analyze
-from eplan import prepare
+from engine import analyze, validate
+from eplan import build_project_from_eplan, detect_eplan29, prepare
 from library import sample
 
 
@@ -53,3 +53,63 @@ class HandoffTest(unittest.TestCase):
             job = json.loads((Path(tmp) / "job.json").read_text(encoding="utf-8"))
             self.assertNotIn("missing-endpoint", job["endpoints"])
             self.assertEqual(next(l for l in job["links"] if l["id"] == w["id"])["target"], "missing-endpoint")
+
+    def test_eplan29_detect_and_import_conversion(self):
+        env = detect_eplan29()
+        self.assertIn("2.9 SP1", env["supportedVersion"])
+        raw = {
+            "eplanVersion": "2.9.4.14642",
+            "projectName": "DemoP8",
+            "sourceFile": r"D:\EPLAN\Data\项目\DemoP8.elk",
+            "devices": [
+                {
+                    "tag": "QF1",
+                    "kind": "device",
+                    "partNr": "A9F74210",
+                    "order": "A9F74210",
+                    "model": "iC65N 2P C10A",
+                    "description": "主断路器",
+                    "sheet": "电源",
+                    "page": "1",
+                    "pins": [{"no": "1", "layer": "1", "side": ""}, {"no": "2", "layer": "1", "side": ""}],
+                },
+                {
+                    "tag": "X1",
+                    "kind": "terminal",
+                    "partNr": "3044089",
+                    "order": "3044089",
+                    "model": "UT 2,5 BU",
+                    "description": "端子排",
+                    "sheet": "外部接口",
+                    "page": "2",
+                    "pins": [
+                        {"no": "1", "layer": "1", "side": "内侧"},
+                        {"no": "1", "layer": "1", "side": "外侧"},
+                    ],
+                },
+            ],
+            "wires": [
+                {
+                    "no": "L101",
+                    "area": "1.5",
+                    "color": "棕",
+                    "fromTag": "QF1",
+                    "fromPin": "2",
+                    "fromLayer": "1",
+                    "fromSide": "",
+                    "toTag": "X1",
+                    "toPin": "1",
+                    "toLayer": "1",
+                    "toSide": "内侧",
+                }
+            ],
+        }
+        p = build_project_from_eplan(raw)
+        validate(p)
+        a = analyze(p)
+        self.assertEqual(p["title"], "DemoP8")
+        tags = {d["tag"] for d in p["devices"]}
+        self.assertTrue({"QF1", "X1"}.issubset(tags))
+        self.assertEqual(len(p["wires"]), 1)
+        self.assertEqual(p["wires"][0]["no"], "L101")
+        self.assertIn(p["wires"][0]["id"], a["routes"])

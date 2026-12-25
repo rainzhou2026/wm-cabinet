@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1+. Read-only local inventory. Does not start EPLAN or inspect license files.
-# .\Probe.ps1 -Role Developer -DataRoot C:\EplanData [-PlatformBin ...] [-VariantBin ...]
+# .\Probe.ps1 -Role Developer [-DataRoot D:\EPLAN\Data] [-PlatformBin ...] [-VariantBin ...]
 param(
     [Parameter(Mandatory=$true)][ValidateSet('Developer','Runtime')] [string]$Role,
     [string]$PlatformBin,
@@ -7,14 +7,25 @@ param(
     [string]$DataRoot
 )
 $ErrorActionPreference = 'Stop'
-$root = Join-Path $env:ProgramFiles 'EPLAN'
+$roots = @(
+    (Join-Path $env:ProgramFiles 'EPLAN'),
+    'D:\EPLAN',
+    'D:\Program Files\EPLAN'
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -Unique
+
 if ($PlatformBin) { $bins = @($PlatformBin) }
 else {
-    $bins = @(Get-ChildItem -LiteralPath "$root\Platform" -Directory -ErrorAction SilentlyContinue |
-        ForEach-Object { Join-Path $_.FullName 'Bin' } | Where-Object { Test-Path -LiteralPath $_ -PathType Container })
+    $bins = @(foreach ($r in $roots) {
+        Get-ChildItem -LiteralPath "$r\Platform" -Directory -ErrorAction SilentlyContinue |
+            ForEach-Object { Join-Path $_.FullName 'Bin' } | Where-Object { Test-Path -LiteralPath $_ -PathType Container }
+    })
 }
 if ($VariantBin) { $exes = @(Join-Path $VariantBin 'W3u.exe') }
-else { $exes = @(Get-ChildItem -Path "$root\*\*\Bin\W3u.exe" -File -ErrorAction SilentlyContinue | ForEach-Object FullName) }
+else {
+    $exes = @(foreach ($r in $roots) {
+        Get-ChildItem -Path "$r\*\*\Bin\W3u.exe" -File -ErrorAction SilentlyContinue | ForEach-Object FullName
+    })
+}
 $platforms = foreach ($bin in $bins) {
     $api = foreach ($name in 'Starter','AF','Base','System','DataModel','HEServices') {
         $found = @("Eplan.EplApi.${name}u.dll", "Eplan.EplApi.${name}.dll") |
@@ -46,7 +57,7 @@ if ($DataRoot) {
     dataRoot=$DataRoot
     files=$inventory
     verifyInEplan=@(
-        'Select matching Platform and product variant. Check license options in About EPLAN.',
+        'Select matching Platform and product variant (e.g. Electric P8 2.9 SP1 / 2.9.4 x64). Check license options in About EPLAN.',
         'Developer: API development and page limits. Runtime: API runtime option and EADN-signed build.',
         'Check Pro Panel entitlement, placement, installation space, connection points and routing service.',
         'Check project report templates, part assignments and macro variants. File counts do not prove licensing.'
