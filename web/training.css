@@ -1,0 +1,136 @@
+#head [data-act=training]{background:#0a7066;color:#fff}
+#head [data-act=training]:hover{background:#0a8476}
+@media(max-width:1340px){#head .save-state{display:none}}
+@media(max-width:1170px){#head .status{display:none}#head .project{min-width:45px}#head .border{padding:0 6px}}
+@media(max-width:1080px){#head [data-act=eplan] span{display:none}}
+
+/* 端子展开板与设计区使用同一组字体、器件贴图和线色。 */
+#training-lab{
+  --edge:#cad6dd;--soft:#647889;--teal:#08796e;--navy:#203646;
+  position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  padding:0;border:0;border-radius:0;background:#e8eef2;color:#223747;font:14px var(--ui);
+  overflow:auto;overscroll-behavior:contain;
+}
+#training-lab[open]{display:grid;grid-template-rows:54px 52px minmax(430px,1fr) 30px}
+.lab-loading{grid-row:1/-1;display:grid;gap:15px;place-content:center;text-align:center}
+#training-lab button{font-size:13px;min-height:32px;border-radius:4px}
+#training-lab button:focus-visible{outline:2px solid #0783cb;outline-offset:2px}
+.lab-head,.lab-modes,.lab-logo,.lab-tools,.lab-tools label,.lab-bar,.lab-palette,.lab-title,.lab-foot,.lab-progress,.lab-score,.lab-counts,.lab-line-label,.lab-tabs,.lab-submit{display:flex;align-items:center;gap:9px}
+.lab-head,.lab-tools,.lab-main,.lab-foot{min-width:940px}
+.lab-head{background:var(--navy);color:white;padding:0 18px;justify-content:space-between}
+.lab-logo{font-size:16px;font-weight:650;white-space:nowrap}
+.lab-logo img{width:26px}
+.lab-logo span{font-size:12px;color:#c3d6e1;font-weight:400}
+.lab-modes{height:100%;gap:4px}
+#training-lab .lab-modes button{border-radius:0;height:100%;font-size:14px;color:#d3e1e8;border-bottom:3px solid transparent;padding:3px 22px 0}
+#training-lab .lab-head button:hover{background:#334d5f;color:white}
+#training-lab .lab-modes .chosen{background:#2b4959;border-color:#49d8bb;color:white;font-weight:600}
+.lab-modes .chosen .ico{color:#68e6d1}
+.lab-space{flex:1}
+.lab-tools{background:#fff;padding:0 16px;border-bottom:1px solid var(--edge);gap:6px}
+.lab-tools label{margin-right:10px;font-size:13px;color:var(--soft);white-space:nowrap}
+.lab-tools select,.lab-finder input{background:white;padding:5px 9px;border:1px solid #bccbd4;border-radius:4px;color:#1e3546;font:14px var(--ui);height:33px}
+.lab-tools select[data-lesson]{min-width:214px;font-weight:600}
+.lab-tools select[disabled]{opacity:.85}
+.lab-tools button,.lab-bar button,.lab-confirm button,.lab-submit button{border:1px solid var(--edge);background:white}
+.lab-tools button:hover,.lab-bar button:hover,.lab-confirm button:hover,.lab-submit button:hover{color:#075c91;background:#f1f8ff;border-color:#76a9cd}
+#training-lab .lab-primary{background:var(--teal);color:white;border:1px solid #056d63;font-weight:600}
+#training-lab .lab-primary:hover{background:#00685c}
+.lab-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,25vw,390px);padding:12px 14px 0;gap:12px;min-height:0}
+.lab-work,.lab-side{background:#fff;border:1px solid var(--edge);border-radius:6px;overflow:hidden;min-width:0}
+.lab-work{display:grid;grid-template-rows:44px minmax(0,1fr) auto}
+.lab-title{padding:0 15px;gap:10px;border-bottom:1px solid var(--edge);white-space:nowrap}
+.lab-title .ico{color:var(--teal)}
+.lab-title span,.lab-title small,.lab-bar span{color:var(--soft);font-size:13px}
+.lab-title span,.lab-pair,.lab-part small,.lab-part b,.lab-line-label b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lab-scroll{background-color:#f1f6f9;background-image:radial-gradient(#c6d5de .85px,transparent 1px);background-size:16px 16px;overflow:auto;overscroll-behavior:contain}
+.lab-surface{position:relative;display:flex;justify-content:space-between;min-height:100%;height:max-content;padding:18px clamp(18px,3vw,68px);isolation:isolate}
+.lab-bank{width:clamp(192px,28%,320px);display:flex;flex-direction:column;justify-content:space-evenly;gap:9px;position:relative}
+.lab-bank:before{content:'';position:absolute;width:24px;inset:0 auto 0 23%;background:linear-gradient(90deg,#c0cdd6,#f9fcff 25%,#c5d2dc 28%,#c5d2dc 71%,#f9fcff 75%,#bdcbd6);border:1px solid #bdcad2;z-index:-1}
+.bank-1:before{left:auto;right:23%}
+#training-lab .lab-pin{flex:none;display:flex;position:relative;justify-content:flex-start;height:clamp(53px,7.6vh,81px);width:100%;background:#fff;color:#19384c;border:1px solid #aebfca;border-bottom:3px solid #a6b8c5;border-radius:5px;padding:5px 18px 5px 7px;gap:10px;text-align:left;box-shadow:0 2px 4px #1433490c}
+#training-lab .bank-1 .lab-pin{flex-direction:row-reverse;padding:5px 7px 5px 18px;text-align:right}
+.lab-pin-img{display:grid;place-items:center;width:23%;height:100%;flex-shrink:0;background:#f5f7fa;border-radius:3px}
+.lab-pin-img img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.lab-part{min-width:0;flex:1}
+.lab-part b{display:block;font:700 16px var(--mono)}
+.lab-part small,.lab-contact small{font:12px/1.55 var(--ui);color:#627580}
+.lab-contact{max-width:52%;font:600 15px var(--mono);padding:4px 6px;background:#edf3f6;border-radius:3px;overflow:hidden;text-overflow:ellipsis}
+.lab-pin i{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#152f40 0 29%,#c9dae4 32% 57%,#768c9b 60% 65%,white 69%);right:-12px;top:calc(50% - 11px);z-index:3}
+.bank-1 .lab-pin i{left:-12px}
+#training-lab .lab-pin.is-wired i{background:radial-gradient(circle,#067365 0 29%,#b5ebdf 32% 57%,#228e82 60% 65%,white 69%)}
+#training-lab .lab-pin:not([aria-disabled]):hover,#training-lab .lab-pin.is-focus{border-color:#498fbf;background:#e5f4ff}
+#training-lab .lab-pin.is-picked{border-color:var(--teal);background:#ddf7f0}
+.lab-pin.is-picked i{box-shadow:0 0 0 5px #1cbba253}
+.lab-pin[aria-disabled]{cursor:default}
+.lab-tracks{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none;overflow:visible}
+.lab-hit{pointer-events:stroke;cursor:pointer}
+.lab-wire-tag text{font:600 13px var(--mono)}
+.lab-route[data-cable] .lab-wire-tag{pointer-events:all;cursor:pointer}
+.lab-route:hover path:first-of-type{stroke:#bddef7;stroke-width:11px}
+.lab-bar{padding:10px 14px;border-top:1px solid var(--edge);min-height:58px;font-size:13px;flex-wrap:wrap;gap:7px}
+.lab-bar .lab-join{color:#86a1b2}
+.lab-connect{background:#effaf7;color:var(--teal)}
+.lab-palette{gap:3px;padding:0 6px}
+#training-lab .lab-palette button{padding:0;min-height:23px;width:23px;border-radius:50%;background:var(--swatch);border:3px solid white}
+.lab-palette button[aria-pressed=true]{box-shadow:0 0 0 1.6px var(--swatch)}
+.lab-pair{max-width:33%;font:600 14px var(--mono)}
+.lab-danger,.lab-status.bad{color:#bb3444}
+.lab-demo strong{margin-left:8px;font:600 14px var(--mono)}
+.lab-demo .lab-primary{min-width:88px}
+.lab-side{display:flex;flex-direction:column}
+.lab-stats{padding:15px 18px 13px;background:#fafdff}
+.lab-progress,.lab-score,.lab-counts{justify-content:space-between;font-size:14px}
+.lab-clock{font-variant-numeric:tabular-nums;color:#8b590c}
+.lab-stats strong{font:600 24px var(--mono);color:var(--teal)}
+.lab-stats small{display:inline;color:inherit;font-size:15px}
+.lab-stats p,.lab-items p{margin:0;color:var(--soft);font-size:13px;line-height:1.6}
+.lab-meter{height:6px;border-radius:3px;overflow:hidden;background:#deeaef;margin:10px 0}
+.lab-meter i{display:block;height:100%;background:#139a87}
+.lab-counts b{color:#06776b}
+.lab-tabs{justify-content:space-around;flex:none;border-bottom:1px solid var(--edge);border-top:1px solid var(--edge);padding:0 8px;min-height:41px}
+#training-lab .lab-tabs button{flex:1;height:41px;color:#556a78;border-bottom:3px solid transparent;border-radius:0}
+#training-lab .lab-tabs .active{color:var(--teal);font-weight:600;border-color:currentColor}
+.lab-items{flex:1;overflow:auto;overscroll-behavior:contain}
+.lab-items p{padding:24px}
+#training-lab .lab-item{width:100%;align-items:stretch;gap:5px;flex-direction:column;white-space:normal;text-align:left;padding:12px 16px;border-radius:0;border-bottom:1px solid #e4ebef}
+#training-lab .lab-item.active{background:#e8f3fb;box-shadow:inset 3px 0 #287cbb}
+.lab-line-label i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.lab-line-label em{margin-left:auto;font-style:normal;color:#06786c;font-size:12px;white-space:nowrap}
+.lab-line-label em.err{color:#b13741}
+.lab-ends{padding-left:19px;color:#425d70;font:14px var(--mono);overflow-wrap:anywhere}
+.lab-submit{padding:13px 15px;border-top:1px solid var(--edge)}
+#training-lab .lab-submit button,#training-lab .lab-intro button{flex:1;min-height:39px;font-size:14px}
+.lab-intro{padding:24px;gap:12px;overflow:auto}
+.lab-intro .ico,.lab-intro strong{color:var(--teal)}
+.lab-intro p{margin:0;line-height:1.7;font-size:14px;color:#456074}
+#training-lab .lab-intro button{flex:none}
+.lab-intro button .ico{color:white}
+.lab-foot{padding:0 16px;color:#566d7e;font-size:12px;white-space:nowrap}
+.lab-foot .lab-status{overflow:hidden;text-overflow:ellipsis}
+.lab-confirm{width:420px;padding:23px;font:14px var(--ui);color:#213e53}
+.lab-confirm p{line-height:1.7}
+.lab-confirm>div{display:flex;gap:10px;justify-content:flex-end;padding-top:6px}
+.lab-confirm h3{font-size:17px}
+.lab-finder input{margin:15px 0 10px;width:100%}
+.lab-finder section{height:min(50vh,430px);overflow:auto}
+.lab-finder section button{justify-content:space-between;gap:12px;width:100%;border:none;border-bottom:1px solid #ebf0f4}
+.lab-finder small{overflow:hidden;text-overflow:ellipsis}
+@media(max-height:790px){
+  #training-lab[open]{grid-template-rows:47px 45px minmax(417px,1fr) 26px}
+  .lab-main{padding-top:7px}
+  .lab-surface{padding-block:10px}
+  .lab-bank{gap:6px}
+  .lab-work{grid-template-rows:39px minmax(0,1fr) auto}
+  .lab-stats,.lab-submit{padding:10px 14px}
+  #training-lab .lab-item{padding:8px 13px}
+  .lab-bar{min-height:49px;padding:7px 10px}
+}
+@media(max-width:1200px){
+  .lab-main{padding-inline:8px;gap:8px;grid-template-columns:minmax(0,1fr) 296px}
+  .lab-surface{padding-inline:18px}
+  .lab-pair{max-width:165px}
+  #training-lab .lab-bar button{padding-inline:6px}
+  .lab-logo span{display:none}
+  #training-lab .lab-pin{gap:6px}
+}

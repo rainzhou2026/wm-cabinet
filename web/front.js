@@ -5,7 +5,7 @@ import {cabinet,frontEntries,hue,paintWires} from './front-render.js'
 import {surfaceImage} from './appearance.js'
 
 const groups={power:'供电与 FE',emr:'机械输出',ssr:'固态输出',ac:'进线',dc:'24 V',axis:'驱动',io:'控制',enc:'编码反馈',door:'柜门',field:'现场'}
-export async function openFront(p,analysis,locate,procure,issues){
+export async function openFront(p,analysis,locate,procure,issues,initialWire){
   const list=frontEntries(p,analysis)
   const images=new Map()
   const view=analysis.overview
@@ -28,8 +28,9 @@ export async function openFront(p,analysis,locate,procure,issues){
   const checks=[conflicts.length&&conflicts.length+' 项冲突',pending.length&&pending.length+' 项待核实'].filter(Boolean).join('　')
   el.innerHTML=`
     <div class="front-top">
-      ${tool('exit','ChevronLeft',locate?'返回工作台':'返回配柜预览',locate?'工作台':'返回')}
+      ${tool('exit','ChevronLeft',initialWire?'返回实训':locate?'返回工作台':'返回配柜预览',initialWire?'返回实训':locate?'工作台':'返回')}
       <h2>整柜接线图</h2><span class="front-project" title="${esc(p.title)}">${esc(p.title)}</span>
+      ${locate?tool('training','Cable','以当前工程练习接线','电气实训'):''}
       ${procure?tool('procure','ClipboardList','已有硬件与采购','库存与采购'):''}
       ${tool('png','Download','保存整柜 PNG','导出 PNG')}
       ${tool('side','PanelRight','显示或隐藏侧栏','侧栏')}
@@ -265,6 +266,7 @@ export async function openFront(p,analysis,locate,procure,issues){
     const b=e.target.closest('button')
     if(!b)return
     const {line,do:cmd}=b.dataset
+    if(cmd==='training')return import('./training.js').then(m=>m.openTraining(p,analysis,true))
     if(b.dataset.sheet!=null)return openSheet(Number(b.dataset.sheet))
     if(b.dataset.trace)return trace(b.dataset.trace)
     if(cmd==='trace'&&selected)return trace(selected.w.id)
@@ -373,4 +375,5 @@ export async function openFront(p,analysis,locate,procure,issues){
   const observer=new ResizeObserver(redraw)
   el.onclose=()=>{observer.disconnect();el.remove()}
   el.showModal();el.focus({preventScroll:true});observer.observe(stage);openSheet(0)
+  if(initialWire)trace(initialWire)
 }

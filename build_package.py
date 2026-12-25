@@ -10,7 +10,7 @@ scratch=Path(os.environ.get('CODEX_HOME') or Path.home()/'.codex')/'task-tmp'
 scratch.mkdir(exist_ok=True,parents=True)
 with TemporaryDirectory(prefix='cabinet-build-',dir=scratch) as work:
     os.environ['TMPDIR']=work
-    setup(name='wm-cabinet',version='0.2.0',description='Local cabinet design and wiring workbench',
+    setup(name='wm-cabinet',version='0.3.0',description='WM Cabinet electrical design and wiring training workbench',
           python_requires='>=3.10',install_requires=(root/'requirements.txt').read_text().splitlines(),
           packages=['wm_cabinet','wm_cabinet.eplan'],package_dir={'wm_cabinet':'.'},
           package_data={'wm_cabinet':['profiles/*.json','profiles/trusted-hosts.txt','recipes/*.json','standards/*.json','web/*.*','web/vendor/*','web/products/*','eplan/*.ps1','eplan/*.cs','eplan/*.csproj','eplan/m0.json']},

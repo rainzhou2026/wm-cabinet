@@ -85,7 +85,7 @@ def start_window(root, event):
     header.pack(fill="x")
     label(header, APP, 16, "white", True).pack(side="left")
     label(header, " WM Cabinet", 11, "#bfd6e9").pack(side="left")
-    label(header, "V" + version("wm-cabinet") + "  开源版", 10, "#c8e6fe").pack(side="right")
+    label(header, "V" + version("wm-cabinet") + "  电气实训版", 10, "#c8e6fe").pack(side="right")
     main = tk.Frame(root, bg="white", padx=20, pady=18)
     main.pack(fill="both")
     row = tk.Frame(main, bg="white")
@@ -97,7 +97,8 @@ def start_window(root, event):
     label(main, "在浏览器中设计和保存工程。使用期间可将本窗口最小化。").pack(anchor="w", pady=(11, 14))
     buttons = tk.Frame(main, bg="white")
     buttons.pack(fill="x")
-    for i, (title, path) in enumerate((("打开工作台", ""), ("高低压成套柜", "switchgear.html"),
+    for i, (title, path) in enumerate((("打开工作台", ""), ("电气实训", "?view=training"),
+                                       ("高低压成套柜", "switchgear.html"),
                                        ("双轴接线示例", "?sample=dual&view=front"))):
         buttons.columnconfigure(i, weight=1, uniform="buttons")
         button(buttons, title, lambda path=path: launch(path), i == 0).grid(

@@ -2,8 +2,8 @@
 
 在装有 Inno Setup 6 的 Windows x64 上使用独立的 Python 3.12 虚拟环境。
 例如在仓库根目录执行
-    python -m pip install pyinstaller==6.22.3 dist/wm_cabinet-0.2.0-py3-none-any.whl
-    python tools/windows/build.py --work ../work/windows-v020 --out ../deliverables
+    python -m pip install pyinstaller==6.22.3 dist/wm_cabinet-0.3.0-py3-none-any.whl
+    python tools/windows/build.py --work ../work/windows-v030 --out ../deliverables
 未安装中文翻译时，可提前将 ChineseSimplified.isl 放到 --work 目录。
 """
 import argparse
@@ -48,9 +48,9 @@ def build(work, out, iscc):
                           flags=0, OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
         kids=[StringFileInfo([StringTable('080404B0', [
             StringStruct('CompanyName', '无觅科技'),
-            StringStruct('ProductName', '无觅智柜 WM Cabinet'),
+            StringStruct('ProductName', '无觅智柜 WM Cabinet 电气实训版'),
             StringStruct('ProductVersion', '{version}'),
-            StringStruct('FileDescription', '无觅智柜 · 电气设计工作台'),
+            StringStruct('FileDescription', '无觅智柜 · 电气实训版'),
             StringStruct('FileVersion', '{version}'),
             StringStruct('OriginalFilename', 'WMCabinet.exe')
         ])]), VarFileInfo([VarStruct('Translation', [2052,1200])])])""", encoding="utf-8")
@@ -72,6 +72,7 @@ def build(work, out, iscc):
         (app / "_internal" / metadata.parent / name).unlink(missing_ok=True)
     resources = app / "_internal" / "wm_cabinet"
     for part in ("web/index.html", "web/switchgear.html", "web/vendor/three.module.min.js",
+                 "web/training.js", "web/training-model.js", "web/training.css",
                  "recipes/servo-parts.json", "web/parts.png", "profiles/trusted-hosts.txt",
                  "eplan/Adapter.cs", "standards/models.json"):
         if not (resources / part).is_file():

@@ -9,12 +9,12 @@
 AppId={{4733B179-0A18-4D08-979D-A43B48D08AD1}
 AppName={#Product}
 AppVersion={#Release}
-AppVerName={#Product} V{#Release} 开源版
+AppVerName={#Product} V{#Release} 电气实训版
 AppPublisher=无觅科技
 AppPublisherURL={#ProjectURL}
 AppSupportURL={#ProjectURL}/issues
 AppUpdatesURL={#ProjectURL}/releases
-VersionInfoDescription={#Product} Windows 安装程序
+VersionInfoDescription={#Product} 电气实训版 Windows 安装程序
 VersionInfoProductName={#Product}
 VersionInfoVersion={#Release}.0
 ArchitecturesAllowed=x64compatible
@@ -67,7 +67,7 @@ begin
   Result := '安装到当前 Windows 用户' + NewLine +
     ExpandConstant('{app}') + NewLine + NewLine +
     '桌面和开始菜单将创建“无觅智柜”快捷方式。' + NewLine +
-    '首次启动自动准备示例器件，使用默认浏览器打开本机工作台。' + NewLine + NewLine +
+    '首次启动自动准备示例器件。点击“电气实训”可练习接线、观看演示和参加考试。' + NewLine + NewLine +
     '工程与导出文件' + NewLine +
     ExpandConstant('{localappdata}\WMCabinet\workspace') + NewLine + NewLine +
     '本版用于学习和方案设计，实际选型与接线需经专业人员复核。';

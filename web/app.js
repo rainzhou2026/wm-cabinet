@@ -6,6 +6,7 @@ import {showConnections} from './connections.js'
 import {openProcurement} from './procurement.js'
 import {openConfigurator} from './configurator.js'
 import {openFront} from './front.js'
+import {openTraining} from './training.js'
 import {draw,defs} from './drawing.js'
 import {uid,faces,colors,size,pinMap,nextNo,clonePart,replacePart,wire,template} from './model.js'
 import {library,inspector,projectFields,deviceFields,grid,sheet} from './panels.js'
@@ -54,9 +55,10 @@ async function switchProject(action) {
 }
 function renderHead(){
   const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl+'
-  $('#head').innerHTML=`<div class="brand"><img src="mark.svg" alt="">电控柜工作台</div>${sep}
+  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.3.0 电气实训版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
     <button class="project" data-act="projects"><span>${esc(p.title)}</span><b>${esc(p.revision)}</b>${icon('ChevronDown',14)}</button><span class="status">${p.status}</span>
     <div class="space"></div><small class="save-state">${icon(dirty?'HardDrive':'CircleCheck',14)} ${dirty?'已暂存':stamp?'已保存':'本地工程'}</small>
+    ${b('training','Cable','电气实训','','border')}
     ${b('switchgear','Zap','高低压成套柜','打开高低压成套配电柜工作台','border')}
     ${b('configure','Workflow','按需求配柜','','border')}
     <div class="split">${b('save','Save','保存','保存 '+mod+'S')}${b('revision','ChevronDown','','另存为新版本')}</div>
@@ -469,6 +471,7 @@ async function handle(action){
   switch(key){
     case 'close':dialog.close();return
     case 'new':return newProject()
+    case 'training':return openTraining(p,a)
     case 'switchgear':window.open('./switchgear.html','_blank','noopener');return
     case 'connections':{
       if(d&&!d.pins.length){
@@ -811,6 +814,7 @@ onMissingPhoto(()=>{
   toast('缺少器件照片，已显示占位外框。可在属性里重新关联。',true)
 })
 start().then(()=>{
+  if(args.get('view')==='training')return handle('training')
   if(args.get('view')==='imported')return handle('only-imported')
   if(args.get('view')==='configure')return handle(({io:'example-io',oem:'example-oem',servo:'example-servo',dual:'example-dual'})[args.get('example')]||'configure')
   if(args.get('view')==='3d')return handle('view:3d')
