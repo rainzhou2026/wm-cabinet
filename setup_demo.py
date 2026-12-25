@@ -1,13 +1,19 @@
 """安装示例配方所用的器件参数和示意图。已有档案保持原样。"""
 import json
 from pathlib import Path
-from appearance import WEB
-from oem_store import Registry
+if __package__:
+    from .appearance import WEB
+    from .oem_store import Registry
+else:
+    from appearance import WEB
+    from oem_store import Registry
 
 root = Path(__file__).resolve().parent
 if __name__ == '__main__':
-    (root/'workspace').mkdir(exist_ok=True)
-    registry = Registry(root/'workspace')
+    # 与安装版和源码版 server.py 的默认数据目录一致。
+    home = (Path.cwd() if __package__ else root) / 'workspace'
+    home.mkdir(exist_ok=True)
+    registry = Registry(home)
     records = json.loads((root/'recipes/servo-parts.json').read_text(encoding='utf8'))
     for key, item in records.items():
         if key in registry.entries:
