@@ -1,8 +1,10 @@
-# 无觅智柜 WM Cabinet · V0.3.0 电气实训版
+# 无觅智柜 WM Cabinet · V0.4.0 工程互联版
 
 用浏览器在本机完成电控柜选型、二维布盘、三维预览和逐线追踪。可按库存计算采购缺口，导出 PDF 图纸、Excel 清单和 EPLAN 任务文件。
 
 [提交问题](https://github.com/rainzhou2026/wm-cabinet/issues) · [参与开发](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+
+本版新增 [EPLAN 2.9 工程互联](#eplan-electric-p8-29-sp1-工程互联)，保留电气实训和高低压成套柜功能。已取得 Windows x64 安装包的用户可以直接运行安装程序，无需另装 Python。
 
 ## 电气实训
 
@@ -172,16 +174,26 @@ VCM-IO 的 A1 上排为 01 至 10，下排为 11 至 20，14 个接点已接，0
 
 器件库底部导入按钮可下载标准端子排与自研控制板示例 JSON，格式见 [数据字段](web/schema.d.ts)。可自建器件，通过「端子」编辑端子号、层、内外侧、角色和容量，在「孔位、开孔与宏」填写加工数据及关联文件，完成后点「存入工程器件库」。替换按端子号、层与侧别匹配，不唯一或缺失时保留原导线等待重选。STL 按包络缩放显示，STEP 保留文件关联，不自动识别端子。工程内库和回路规则随版本保存。
 
-## EPLAN 原生验证
+## EPLAN Electric P8 2.9 SP1 工程互联
 
-「生成 EPLAN 工程」在本机输出 `job.json`、分页与逐对象缺项。原生阶段依赖目标 Windows 环境。本版按 [EPLAN 2026 .NET 说明](https://www.eplan.help/en-us/infoportal/content/api/2026/EplanApiDotNet.html) 和 [签名说明](https://www.eplan.help/en-us/infoportal/content/api/2026/Signing_EPLAN_assembies.html) 编写。先在开发机、使用机分别检测，核对目标版本、API 许可、签名、Pro Panel、基础项目与表格。PowerShell 示例中的目录变量由目标机实际路径提供。
+V0.4.0 合入 [@zhangshaoye8-source 的 PR #1](https://github.com/rainzhou2026/wm-cabinet/pull/1)，目标版本为 Electric P8 2.9 SP1（2.9.4 x64）。在工作台顶部点击 **EPLAN 2.9** 即可进入。原生读写尚待安装相应版本并具备 API 许可的 Windows 电脑完成实机验证。
+
+- **没有 EPLAN**　点击「保存并生成交接任务」，得到 `job.json`、分页、端点映射及缺项清单。交接任务可以在其他电脑上继续处理，不能直接用作 EPLAN 工程。
+- **首次配置**　Windows 安装包内含适配器源码。请先安装对应的 EPLAN 产品及 Platform，核对本机 API 使用许可和签名要求。确认 Platform 目录（如 `D:\EPLAN\Platform\2.9.4\Bin`），点击「编译适配器」。应用使用本机 .NET Framework 4.x x64 编译器及本机 API 文件，在 `%LOCALAPPDATA%\WMCabinet\eplan\0.4.0` 下生成适配器。编译成功后仍需验证许可。安装包不含 EPLAN 软件、API 组件、许可、项目模板和厂家宏。
+- **导入工程**　粘贴本机 `.elk` 工程或 `.zw1` 备份的完整路径，确认含 `W3u.exe` 的 Electric P8 产品目录，点击「导入为草稿」。程序提取多线原理图的器件、端子和连接，生成新的可编辑草稿，原始报告留在本机导出目录。建议先用工程副本测试。自动生成的布局和尺寸为示意，导入后请核对未匹配的端点、未提取的连接和缺失的线材参数。
+- **原生导出**　指定产品目录、空白 `.zw9` 基础项目和配套 `.ema` 窗口宏的根目录，再点击「保存并原生导出」。按下方 M3 要求准备部件和宏。成功时在独立目录生成 `.elk` 工程和 `.zw1` 备份，跨电脑传递请使用备份。原生导出失败时保留交接任务，适配器返回的报告为 `result.json`。三维布线需另行核对 Pro Panel 许可和项目设置。
+
+### 开发者验证
+
+使用源码时也可在 PowerShell 中手动检测、编译和验证。将以下路径替换为目标机的实际安装目录，运行 M0 前先准备下述模板、宏和独立输出目录。
 
 ```powershell
-.\eplan\Probe.ps1 -Role Developer -DataRoot $dataRoot
-.\eplan\Probe.ps1 -Role Runtime -DataRoot $dataRoot
-# 在 VS 2022 开发者 PowerShell 中，目标为 .NET Framework 4.8.1 x64
-msbuild .\eplan\Adapter.csproj "/p:EplanBin=$platformBin"
-.\eplan\bin\CabinetAdapter.exe $variantBin $templateZw9 $macroRoot .\eplan\m0.json $outputRoot
+$platformBin = 'D:\EPLAN\Platform\2.9.4\Bin'
+$variantBin = 'D:\EPLAN\Electric P8\2.9.4\Bin'
+.\eplan\Probe.ps1 -Role Developer -PlatformBin $platformBin -VariantBin $variantBin
+.\eplan\build_eplan29.ps1 -EplanBin $platformBin
+.\eplan\bin\CabinetAdapter.exe probe $variantBin
+.\eplan\bin\CabinetAdapter.exe export $variantBin $templateZw9 $macroRoot .\eplan\m0.json $outputRoot
 ```
 
 - M0 用不含多线原理图、已配置端子图、连接清单与物料报表的 .zw9。宏目录应有 A 变体 Device.ema，单功能带部件，1 脚在抓点朝下，连接定义点在其下 25 mm。Strip.ema 为 X1 单层端子 01、02、03，内侧朝上，距抓点 X 分别 0、50、100 mm，Y 为 0。三维用预设测试布局或 Layout.ema，需部件、安装面、接点和路径网络。

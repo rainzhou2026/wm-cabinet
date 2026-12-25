@@ -1,4 +1,4 @@
-// EPLAN Electric P8 2.9 SP1 (2.9.4 x64) & EPLAN 2026, .NET Framework 4.7.2/4.8 x64.
+// EPLAN Electric P8 2.9 SP1 (2.9.4 x64), .NET Framework 4.7.2/4.8 x64.
 // Export mode:
 //   CabinetAdapter.exe [export] VariantBin Blank.zw9 MacroRoot job.json OutputRoot
 // Import mode:
@@ -86,6 +86,8 @@ class Program
     [STAThread]
     static int Main(string[] args)
     {
+        // The workbench reads the report path from redirected stdout, including Chinese paths.
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), Utf8NoBom) { AutoFlush = true });
         if (args.Length >= 1 && String.Equals(args[0], "probe", StringComparison.OrdinalIgnoreCase))
         {
             return RunProbeMain(args.Skip(1).ToArray());
@@ -335,11 +337,12 @@ class Program
                 if (isTerm)
                 {
                     string no = Number(f);
-                    if (String.IsNullOrEmpty(no)) no = "1";
+
                     string layer = SafeProp(f.Properties.FUNC_TERMINALLEVEL);
                     if (String.IsNullOrEmpty(layer) || layer == "0") layer = "1";
                     objTermNo[f.ObjectIdentifier] = no;
                     objTermLayer[f.ObjectIdentifier] = layer;
+                    if (String.IsNullOrEmpty(no)) continue;
                     foreach (string side in new[] { "内侧", "外侧" })
                     {
                         string key = no + "|" + layer + "|" + side;
@@ -423,6 +426,7 @@ class Program
 
         Result["devices"] = devMap.Values.ToArray();
         Result["wires"] = wires.ToArray();
+        Result["skippedConnections"] = seenConn.Count - wires.Count;
         Events.Add(new { pages = circuitPages.Length, devices = devMap.Count, wires = wires.Count });
     }
 
@@ -438,7 +442,7 @@ class Program
                 return "外侧";
         }
         catch { }
-        return "内侧";
+        return "";
     }
 
     static int RunExportMain(string[] args)

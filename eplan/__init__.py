@@ -1,12 +1,69 @@
 """EPLAN 交接与 EPLAN Electric P8 2.9 SP1 (x64) 原生导入/导出。"""
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 SHEETS = ('电源', '驱动', '反馈', '外部接口')
 EPLAN_DIR = Path(__file__).resolve().parent
+STARTER = 'Eplan.EplApi.Starteru.dll'
+
+
+def _adapter_dir():
+    if getattr(sys, 'frozen', False):
+        from importlib.metadata import version
+        return Path(os.environ['LOCALAPPDATA']) / 'WMCabinet' / 'eplan' / version('wm-cabinet')
+    return EPLAN_DIR / 'bin'
+
+
+def _run(cmd, timeout, **kwargs):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8',
+                              errors='replace', timeout=timeout,
+                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), **kwargs)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError(f'EPLAN 操作超过 {timeout} 秒，请检查本机许可及 EPLAN 待确认窗口') from exc
+
+
+def build_adapter(platform_bin: str) -> dict:
+    """只编译应用自带的适配器，引用本机安装的 EPLAN API。"""
+    if sys.platform != 'win32':
+        raise ValueError('编译适配器需要 Windows x64')
+    platform_bin = platform_bin or detect_eplan29()['platformBin']
+    if not platform_bin:
+        raise ValueError('未检测到 EPLAN 2.9 SP1，请填写本机 Platform 的 Bin 目录')
+    platform = Path(platform_bin)
+    if not platform.is_absolute() or platform.drive.startswith('\\\\'):
+        raise ValueError('请使用本机 Platform 的 Bin 目录绝对路径')
+    refs = [platform / f'Eplan.EplApi.{name}u.dll'
+            for name in ('Starter', 'AF', 'Base', 'System', 'DataModel', 'HEServices')]
+    missing = [p.name for p in refs if not p.is_file()]
+    if missing:
+        raise ValueError('请检查 EPLAN Platform 2.9.4 的 Bin 目录，缺少 ' + '、'.join(missing))
+    framework = Path(os.environ['SystemRoot']) / 'Microsoft.NET/Framework64/v4.0.30319'
+    csc = framework / 'csc.exe'
+    if not csc.is_file():
+        raise ValueError('未找到 Windows .NET Framework 4.x x64 编译器')
+    refs.extend([framework / 'WPF/WindowsBase.dll', framework / 'WPF/PresentationCore.dll'])
+    target = _adapter_dir()
+    target.mkdir(parents=True, exist_ok=True)
+    # 先在独立目录编译，编译失败不覆盖已有适配器。
+    with TemporaryDirectory(dir=target) as temp:
+        exe = Path(temp) / 'CabinetAdapter.exe'
+        cmd = [str(csc), '/nologo', '/codepage:65001', '/utf8output', '/platform:x64',
+               '/target:exe', '/optimize+', f'/out:{exe}', '/r:System.dll', '/r:System.Core.dll',
+               '/r:System.Web.Extensions.dll', *(f'/r:{p}' for p in refs), str(EPLAN_DIR / 'Adapter.cs')]
+        result = _run(cmd, 90, cwd=temp)
+        if result.returncode or not exe.is_file():
+            raise ValueError('适配器编译失败，请核对 API 版本。' + (result.stdout or result.stderr).strip()[:230])
+        starter = Path(temp) / STARTER
+        shutil.copyfile(platform / STARTER, starter)
+        starter.replace(target / STARTER)
+        exe.replace(target / exe.name)
+    return detect_eplan29()
 
 
 def _sheet(d):
@@ -65,7 +122,7 @@ def detect_eplan29() -> dict:
             tpl_dir = root / 'Data' / '模板'
             if tpl_dir.is_dir():
                 templates = [str(p) for p in sorted(tpl_dir.rglob('*.zw9'))[:20]]
-    adapter_exe = EPLAN_DIR / 'bin' / 'CabinetAdapter.exe'
+    adapter_exe = _adapter_dir() / 'CabinetAdapter.exe'
     return dict(
         supportedVersion='EPLAN Electric P8 2.9 SP1 (2.9.4 x64)',
         platform=sys.platform,
@@ -75,16 +132,16 @@ def detect_eplan29() -> dict:
         templates=templates,
         defaultTemplate=templates[0] if templates else '',
         adapterExe=str(adapter_exe),
-        adapterReady=adapter_exe.is_file(),
+        adapterReady=adapter_exe.is_file() and adapter_exe.with_name(STARTER).is_file(),
     )
 
 
 def prepare(directory: Path, project: dict, analysis: dict) -> dict:
     """由保存接口传入已经校验过的工程和同版分析，目标目录由调用者按版本分配。"""
-    status = '待 Windows 实测 · 未生成原生工程'
+    status = '已生成交接任务 · 未生成原生工程'
     missing = [
         ('当前系统无法运行 EPLAN，需要 Windows x64 实机。' if sys.platform != 'win32'
-         else '尚未调用 Windows 适配器，请先运行 eplan/Probe.ps1 或在导出弹窗中启用原生生成。'),
+         else '交接任务不调用 EPLAN。需要原生文件时，请在「EPLAN 2.9」中选择原生导出。'),
         '开发机与使用机分别核对 EPLAN 2.9 SP1 (2.9.4 x64) 版本、API 许可及签名。',
         '核对 .zw9 基础项目、部件库及端子图、连接清单、物料表的报表模板。',
         'Pro Panel 许可、布局空间、安装面、端点及布线路径网络需在目标机验证。',
@@ -164,6 +221,17 @@ def prepare(directory: Path, project: dict, analysis: dict) -> dict:
     return result
 
 
+def _runtime(env, variant_bin):
+    if sys.platform != 'win32':
+        raise ValueError('当前非 Windows 环境，无法调用 EPLAN 2.9 SP1 原生适配器')
+    vbin = variant_bin or env['variantBin']
+    if not vbin or not (Path(vbin) / 'W3u.exe').is_file():
+        raise ValueError('未找到 EPLAN 2.9 SP1 的 W3u.exe，请检查 Electric P8 产品目录')
+    if not env['adapterReady']:
+        raise ValueError('请先在「EPLAN 2.9」中点击「编译适配器」，并核对本机 Platform 目录')
+    return env['adapterExe'], vbin
+
+
 def export_native(
     directory: Path,
     project: dict,
@@ -177,68 +245,55 @@ def export_native(
     """生成 job.json 并调用 EPLAN 2.9 SP1 原生适配器导出 .elk / .zw1 工程。"""
     base = prepare(directory, project, analysis)
     env = detect_eplan29()
-    adapter = Path(env['adapterExe'])
-    vbin = variant_bin or env['variantBin']
     tpl = template_zw9 or env['defaultTemplate']
     mroot = macro_root or str(directory.parent.parent)
-    if sys.platform != 'win32':
-        base['native'] = dict(ok=False, error='当前非 Windows 环境，无法调用 EPLAN 2.9 SP1 原生适配器')
-        return base
-    if not adapter.is_file():
-        base['native'] = dict(ok=False, error='未找到已编译的 eplan/bin/CabinetAdapter.exe，请先运行 eplan/build_eplan29.ps1')
-        return base
-    if not vbin or not (Path(vbin) / 'W3u.exe').is_file():
-        base['native'] = dict(ok=False, error=f'未找到 EPLAN 2.9 SP1 产品目录中的 W3u.exe: {vbin}')
-        return base
-    if not tpl or not Path(tpl).is_file():
-        base['native'] = dict(ok=False, error=f'未找到 .zw9 基础项目模板: {tpl}')
+    try:
+        adapter, vbin = _runtime(env, variant_bin)
+        if not tpl or Path(tpl).suffix.lower() != '.zw9' or not Path(tpl).is_file():
+            raise ValueError('请检查 .zw9 基础项目模板路径')
+        if not Path(mroot).is_dir():
+            raise ValueError('请检查 .ema 窗口宏根目录')
+        proc = _run([adapter, 'export', vbin, tpl, mroot, str(directory / 'job.json'), str(directory)], timeout)
+        lines = proc.stdout.strip().splitlines()
+        result = Path(lines[-1]).resolve() if lines else None
+        root = directory.resolve()
+        if not result or result.name != 'result.json' or not result.is_relative_to(root) or not result.is_file():
+            raise ValueError('未收到 EPLAN 导出报告。' + proc.stderr.strip()[:240])
+        report = json.loads(result.read_text(encoding='utf-8-sig'))
+        base['files'].append(result.relative_to(root).as_posix())
+        native_files = []
+        for name in report.get('files', []):
+            path = Path(name).resolve()
+            if path.is_relative_to(result.parent) and path.suffix.lower() in ('.elk', '.zw1') and path.is_file():
+                native_files.append(path.relative_to(root).as_posix())
+    except (OSError, ValueError) as exc:
+        base['status'] = '原生导出未完成 · 已保留交接任务'
+        base['native'] = dict(ok=False, error=str(exc))
+        base['missing'][0] = str(exc)
         return base
 
-    job_path = directory / 'job.json'
-    cmd = [str(adapter), 'export', str(vbin), str(tpl), str(mroot), str(job_path), str(directory)]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
-    native_report = None
-    result_path = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ''
-    if result_path and Path(result_path).is_file():
-        native_report = json.loads(Path(result_path).read_text(encoding='utf-8'))
-    files = list(base['files'])
-    if native_report:
-        for f in native_report.get('files', []):
-            p = Path(f)
-            if p.is_file():
-                try:
-                    files.append(str(p.relative_to(directory)).replace('\\', '/'))
-                except ValueError:
-                    files.append(p.name)
-        if result_path and Path(result_path).is_file():
-            try:
-                files.append(str(Path(result_path).relative_to(directory)).replace('\\', '/'))
-            except ValueError:
-                pass
-    ok = proc.returncode in (0, 3)
-    base['files'] = list(dict.fromkeys(files))
-    base['status'] = (native_report or {}).get('status') or (
-        'EPLAN 2.9 SP1 原生导出成功' if ok else 'EPLAN 2.9 SP1 原生导出未完成'
-    )
-    base['native'] = dict(
-        ok=ok,
-        exitCode=proc.returncode,
-        report=native_report,
-        stderr=proc.stderr.strip(),
-    )
-    if not ok and native_report and native_report.get('failure'):
-        fail = native_report['failure']
-        base['missing'] = [f"【EPLAN 2.9 SP1】{fail.get('step', '')}：{fail.get('error', '')}"] + base['missing']
+    # 退出码 3 仅代表三维布线未完成。失败时不要把中间产物列为可交付的工程。
+    fail = report.get('failure') or {}
+    ok = proc.returncode in (0, 3) and not fail and any(f.endswith('.zw1') for f in native_files)
+    base['native'] = dict(ok=ok, exitCode=proc.returncode, report=report)
+    if ok:
+        base['status'] = report.get('status') or '已生成 EPLAN 工程和备份'
+        base['files'].extend(native_files)
+        base['missing'][0] = '跨电脑传递请使用 .zw1 备份，.elk 需保留同目录的配套工程数据。'
+    else:
+        base['status'] = '原生导出未完成 · 已保留交接任务和报告'
+        error = fail.get('error') or proc.stderr.strip()[:240] or '未生成完整的 .zw1 备份'
+        base['missing'][0] = f"【EPLAN 2.9 SP1】{fail.get('step', '导出')}　{error}"
     return base
 
 
-def _parse_float(value, default=1.5):
+def _parse_float(value):
     try:
         text = str(value or '').strip().lower().replace('mm2', '').replace('mm²', '').replace(',', '.').strip()
         val = float(text)
-        return val if val > 0 else default
+        return val if 0 < val <= 1000000 else None
     except (TypeError, ValueError):
-        return default
+        return None
 
 
 def build_project_from_eplan(raw: dict) -> dict:
@@ -249,16 +304,16 @@ def build_project_from_eplan(raw: dict) -> dict:
         from library import blank, uid
 
     p = blank()
-    proj_name = str(raw.get('projectName') or 'EPLAN 导入工程').strip()[:80]
+    proj_name = str(raw.get('projectName') or '').strip()[:80] or 'EPLAN 导入工程'
     p['title'] = proj_name
     p['number'] = 'EPLAN-' + proj_name[:24]
     p['cabinet'] = 'EPLAN 2.9 SP1 导入柜'
-    p['notes'] = f"由 EPLAN Electric P8 2.9 SP1 ({raw.get('eplanVersion', '')}) 导入：{raw.get('sourceFile', '')}"
+    p['notes'] = f"由 EPLAN Electric P8 2.9 SP1 ({raw.get('eplanVersion', '')}) 导入。布局和器件尺寸为示意，需核对。"
 
     raw_devices = raw.get('devices') or []
     raw_wires = raw.get('wires') or []
 
-    # 按 2 排导轨 + 顶部/中部/底部线槽自动布局
+    # 初始两排导轨，空间不足时增加导轨及线槽，避免把多台器件叠在同一位置。
     panel_w = max(600, 120 + len(raw_devices) * 45)
     panel_w = min(panel_w, 1200)
     panel_h = 600
@@ -294,7 +349,6 @@ def build_project_from_eplan(raw: dict) -> dict:
 
     pin_lookup = {}
     row_x = [60, 60]
-    row_y = [120, 330]
 
     for idx, item in enumerate(raw_devices):
         tag = str(item.get('tag') or f'K{idx + 1}').strip().lstrip('-')
@@ -302,39 +356,44 @@ def build_project_from_eplan(raw: dict) -> dict:
         sheet = str(item.get('sheet') or '驱动').strip()
         circuit = sheet if sheet in SHEETS else ('外部接口' if kind == 'terminal' else '驱动')
         raw_pins = item.get('pins') or []
-        if not raw_pins:
-            raw_pins = [dict(no='1', layer='1', side='内侧' if kind == 'terminal' else '')]
-
-        row = 1 if kind == 'terminal' else (0 if row_x[0] <= panel_w - 140 else 1)
         w_mm = max(36, min(180, len(raw_pins) * 10 + 16))
         h_mm = 70 if kind == 'terminal' else 90
-        if row_x[row] + w_mm > panel_w - 50:
-            row = 1 - row
-        x_mm = min(row_x[row], panel_w - w_mm - 40)
-        y_mm = row_y[row]
+        order = [1, 0] if kind == 'terminal' else [0, 1]
+        order.extend(range(2, len(row_x)))
+        row = next((i for i in order if row_x[i] + w_mm <= panel_w - 50), len(row_x))
+        if row == len(row_x):
+            row_x.append(60)
+            p['devices'].extend([
+                {**rails[1], 'id': uid(), 'tag': f'R{row + 1}', 'name': '导轨', 'y': 155 + row * 210},
+                {**ducts[2], 'id': uid(), 'tag': f'D{row + 2}', 'name': '线槽', 'y': 260 + row * 210},
+            ])
+            p['panel']['h'] = p['door']['h'] = panel_h + (row - 1) * 210
+        x_mm = row_x[row]
+        y_mm = 120 + row * 210
         row_x[row] = x_mm + w_mm + 16
 
         pins = []
         n_pins = max(1, len(raw_pins))
         for p_idx, rp in enumerate(raw_pins):
             pid = uid()
-            pno = str(rp.get('no') or str(p_idx + 1)).strip()
+            pno = str(rp.get('no') or '').strip()
+            if not pno:
+                continue
             layer = str(rp.get('layer') or '1').strip() or '1'
-            side = str(rp.get('side') or ('内侧' if kind == 'terminal' else '')).strip()
+            side = str(rp.get('side') or '').strip()
             px = round(8 + (w_mm - 16) * (p_idx / max(1, n_pins - 1)), 2) if n_pins > 1 else round(w_mm / 2, 2)
             py = 6 if side == '内侧' or (p_idx % 2 == 0 and kind != 'terminal') else h_mm - 6
             pins.append(dict(
                 id=pid, no=pno, layer=layer, side=side, role='通用',
                 direction='双向', source='EPLAN 2.9 SP1',
-                x=px, y=py, capacity=2,
+                x=px, y=py, capacity=None,
             ))
-            pin_lookup[(tag.upper(), pno.upper(), layer, side)] = pid
-            pin_lookup.setdefault((tag.upper(), pno.upper(), layer, ''), pid)
-            pin_lookup.setdefault((tag.upper(), pno.upper(), '1', ''), pid)
+            key = (tag.upper(), pno.upper(), layer, side)
+            pin_lookup[key] = pid if key not in pin_lookup else None
 
         p['devices'].append(_dev(
             tag=tag,
-            name=str(item.get('description') or tag)[:60],
+            name=' '.join(str(item.get('description') or tag).split())[:60],
             kind=kind,
             face='panel',
             circuit=circuit,
@@ -345,6 +404,7 @@ def build_project_from_eplan(raw: dict) -> dict:
             pins=pins,
         ))
 
+    p['entry'] = dict(x=round(panel_w * .7), y=p['panel']['h'] - 20)
     for w_idx, rw in enumerate(raw_wires):
         f_tag = str(rw.get('fromTag') or '').strip().lstrip('-').upper()
         t_tag = str(rw.get('toTag') or '').strip().lstrip('-').upper()
@@ -355,40 +415,35 @@ def build_project_from_eplan(raw: dict) -> dict:
         f_side = str(rw.get('fromSide') or '').strip()
         t_side = str(rw.get('toSide') or '').strip()
 
-        src_id = (
-            pin_lookup.get((f_tag, f_no, f_layer, f_side))
-            or pin_lookup.get((f_tag, f_no, f_layer, ''))
-            or pin_lookup.get((f_tag, f_no, '1', ''))
-        )
-        dst_id = (
-            pin_lookup.get((t_tag, t_no, t_layer, t_side))
-            or pin_lookup.get((t_tag, t_no, t_layer, ''))
-            or pin_lookup.get((t_tag, t_no, '1', ''))
-        )
+        src_id = pin_lookup.get((f_tag, f_no, f_layer, f_side)) or ''
+        dst_id = pin_lookup.get((t_tag, t_no, t_layer, t_side)) or ''
+        note = 'EPLAN 2.9 SP1 导入'
         if not src_id or not dst_id or src_id == dst_id:
-            continue
+            note += f' · 端点待核对 {f_tag}:{f_no}/{f_layer}{f_side} → {t_tag}:{t_no}/{t_layer}{t_side}'
+            if src_id == dst_id:
+                dst_id = ''
         p['wires'].append({
             'id': uid(),
             'no': str(rw.get('no') or f'W{w_idx + 1:03d}').strip()[:40],
             'from': src_id,
             'to': dst_id,
             'signal': '',
-            'area': _parse_float(rw.get('area'), 1.5),
-            'color': str(rw.get('color') or '黑').strip()[:20] or '黑',
-            'material': 'BVR',
+            'area': _parse_float(rw.get('area')),
+            'color': str(rw.get('color') or '').strip()[:20],
+            'material': str(rw.get('material') or '').strip()[:40],
             'bundle': '',
             'cable': '',
             'core': '',
             'stage': '柜内',
-            'extraA': 20,
-            'extraB': 20,
+            'extraA': None,
+            'extraB': None,
             'slack': 0,
             'via': [],
             'included': True,
             'confirmed': False,
             'locked': False,
             'lockPath': [],
-            'note': 'EPLAN 2.9 SP1 导入',
+            'note': note[:2048],
         })
     return p
 
@@ -396,27 +451,22 @@ def build_project_from_eplan(raw: dict) -> dict:
 def import_native(source_path: str, out_dir: Path, *, variant_bin: str = '', timeout: int = 180) -> dict:
     """调用 EPLAN 2.9 SP1 原生适配器读取 .elk / .zw1 并转为工作台工程。"""
     env = detect_eplan29()
-    adapter = Path(env['adapterExe'])
-    vbin = variant_bin or env['variantBin']
+    adapter, vbin = _runtime(env, variant_bin)
     src = Path(source_path)
-    if sys.platform != 'win32':
-        raise ValueError('当前非 Windows 环境，无法调用 EPLAN 2.9 SP1 原生适配器')
-    if not adapter.is_file():
-        raise ValueError('未找到已编译的 eplan/bin/CabinetAdapter.exe，请先运行 eplan/build_eplan29.ps1')
-    if not vbin or not (Path(vbin) / 'W3u.exe').is_file():
-        raise ValueError(f'未找到 EPLAN 2.9 SP1 产品目录中的 W3u.exe: {vbin}')
     if not src.is_file() or src.suffix.lower() not in ('.elk', '.zw1'):
         raise ValueError('请提供有效的本地 .elk 或 .zw1 工程文件路径')
 
     out_dir.mkdir(parents=True, exist_ok=True)
     raw_file = out_dir / 'eplan_import_raw.json'
     cmd = [str(adapter), 'import', str(vbin), str(src), str(raw_file)]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout)
+    proc = _run(cmd, timeout)
     if not raw_file.is_file():
         raise ValueError(f'EPLAN 2.9 SP1 导入失败（退出码 {proc.returncode}）：{proc.stderr.strip() or proc.stdout.strip()}')
-    raw = json.loads(raw_file.read_text(encoding='utf-8'))
+    raw = json.loads(raw_file.read_text(encoding='utf-8-sig'))
     if proc.returncode != 0 or raw.get('failure'):
         fail = raw.get('failure') or {}
         raise ValueError(f"EPLAN 2.9 SP1 导入失败（{fail.get('step', '执行阶段')}）：{fail.get('error', proc.stderr.strip())}")
+    if not raw.get('devices'):
+        raise ValueError('未从工程的多线原理图中读取到器件，请检查源工程')
     project = build_project_from_eplan(raw)
     return dict(project=project, report=raw, rawFile=str(raw_file))

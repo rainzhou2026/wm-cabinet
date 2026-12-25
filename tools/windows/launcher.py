@@ -85,7 +85,7 @@ def start_window(root, event):
     header.pack(fill="x")
     label(header, APP, 16, "white", True).pack(side="left")
     label(header, " WM Cabinet", 11, "#bfd6e9").pack(side="left")
-    label(header, "V" + version("wm-cabinet") + "  电气实训版", 10, "#c8e6fe").pack(side="right")
+    label(header, "V" + version("wm-cabinet") + "  工程互联版", 10, "#c8e6fe").pack(side="right")
     main = tk.Frame(root, bg="white", padx=20, pady=18)
     main.pack(fill="both")
     row = tk.Frame(main, bg="white")

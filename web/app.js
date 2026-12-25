@@ -44,6 +44,7 @@ function setProject(data){
   render()
   recoverable()
   scene?.fit()
+  if(data.eplan)showEplanResult(data.eplan)
 }
 async function switchProject(action) {
   const data=await action()
@@ -55,14 +56,14 @@ async function switchProject(action) {
 }
 function renderHead(){
   const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl+'
-  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.3.0 电气实训版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
+  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.4.0 工程互联版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
     <button class="project" data-act="projects"><span>${esc(p.title)}</span><b>${esc(p.revision)}</b>${icon('ChevronDown',14)}</button><span class="status">${p.status}</span>
     <div class="space"></div><small class="save-state">${icon(dirty?'HardDrive':'CircleCheck',14)} ${dirty?'已暂存':stamp?'已保存':'本地工程'}</small>
     ${b('training','Cable','电气实训','','border')}
     ${b('switchgear','Zap','高低压成套柜','打开高低压成套配电柜工作台','border')}
     ${b('configure','Workflow','按需求配柜','','border')}
     <div class="split">${b('save','Save','保存','保存 '+mod+'S')}${b('revision','ChevronDown','','另存为新版本')}</div>
-    ${b('eplan-import','FolderInput','导入 EPLAN','从 EPLAN 2.9 SP1 (.elk / .zw1) 导入工程','border')}${b('eplan','FileBox','EPLAN 2.9 导出','','border')}${b('export','Download','导出生产包','','primary')}`
+    ${b('eplan','FileBox','EPLAN 2.9','EPLAN 2.9 工程导入、导出与本机配置','border')}${b('export','Download','导出生产包','','primary')}`
   $('#toolbar').innerHTML=`<div class="row">${b('new','FilePlus2','新建')}${b('projects','FolderOpen','打开')}${b('settings','Settings2','工程设置')}${sep}
     ${b('undo','Undo2','','撤销 '+mod+'Z','',!undo.length)}${b('redo','Redo2','','重做 '+mod+'Shift+Z','',!redo.length)}${b('copy','Copy','','复制器件 '+mod+'D','',!device())}${b('delete','Trash2','','移除选中对象','',current()===p)}${sep}
     ${act('tool',editorTools.active?'':s.tool,'select','MousePointer2','选择')}${act('tool',s.tool,'wire','Cable','接线')}${b('template','Workflow','回路模板')}${b('issues','ShieldCheck','校验')}${sep}
@@ -416,31 +417,62 @@ async function produce(mode,savedOnly=false,extra={}){
     out.files.map(file=>`<a class="projectrow" href="/exports/${encodeURIComponent(out.folder)}/${file.split('/').map(encodeURIComponent).join('/')}" download="${esc(file.split('/').pop())}">${icon('FileDown')}${esc(file)}</a>`).join('')+
     (missing.length?'<h4>缺项与待验证内容</h4>'+missing.map(it=>'<p>'+esc(it)+'</p>').join(''):''))
 }
-async function eplanExportDialog(){
-  const env=await api('eplan-status',{})
-  const ready=env.adapterReady&&env.variantBin
-  const tplOptions=(env.templates||[]).map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('')
-  const body=`<p><b>目标版本：</b>${esc(env.supportedVersion)} · 适配器：${env.adapterReady?'已编译就绪':'未编译（需运行 eplan/build_eplan29.ps1）'}</p>
-    <div class="f"><label>EPLAN 2.9.4 产品目录 (VariantBin)</label><input name="variantBin" value="${esc(env.variantBin||'')}" placeholder="D:\\EPLAN\\Electric P8\\2.9.4\\Bin"></div>
-    <div class="f"><label>基础项目模板 (.zw9)</label><input name="templateZw9" list="eplan-tpls" value="${esc(env.defaultTemplate||'')}" placeholder="D:\\EPLAN\\Data\\模板\\Company name\\GB_bas001.zw9"><datalist id="eplan-tpls">${tplOptions}</datalist></div>
-    <div class="f"><label>窗口宏根目录 (MacroRoot，留空则用 workspace)</label><input name="macroRoot" value="" placeholder="留空默认使用工作区目录"></div>
-    <div class="f"><label><input type="checkbox" name="native" ${ready?'checked':''}> 调用 EPLAN 2.9 SP1 原生 API 生成 .elk / .zw1（取消勾选则仅生成 job.json）</label></div>`
-  modal('EPLAN Electric P8 2.9 SP1 导出',body,async fields=>{
-    const native=Boolean($('dialog [name="native"]')?.checked)
-    await produce('eplan',false,{native,variantBin:fields.variantBin,templateZw9:fields.templateZw9,macroRoot:fields.macroRoot})
-  },ready?'保存并导出 EPLAN 2.9 工程':'保存并生成交接任务')
+const eplanPaths={}
+async function eplanDialog(mode='home'){
+  const env=await api('eplan-status')
+  const values={...env,templateZw9:env.defaultTemplate,...eplanPaths}
+  const ready=env.adapterReady
+  const product=f(values,'variantBin','Electric P8 产品目录（含 W3u.exe）','text',{hint:'D:\\EPLAN\\Electric P8\\2.9.4\\Bin'})
+  const back=b('eplan','ChevronLeft','返回 EPLAN 2.9','','link')
+  if(mode==='home'){
+    const setup=`<p>原生操作需要本机安装对应版本的 EPLAN 并具备 API 许可。首次使用请编译适配器。</p>
+      ${f(values,'platformBin','Platform 目录（含 EPLAN API DLL）','text',{hint:'D:\\EPLAN\\Platform\\2.9.4\\Bin'})}
+      <button class="outline wide" type="submit" value="build">${icon('Settings2')}${ready?'重新编译适配器':'编译适配器'}</button>`
+    modal('EPLAN 工程互联',`<b>${esc(env.supportedVersion)}</b>
+      <p class="notice">${env.variantBin?'已检测到产品目录':'未自动找到产品目录，可在导入或导出时填写'} · ${ready?'适配器已编译':'适配器未编译'}</p>
+      <div class="row wrap">${b('eplan-import','Import','导入工程','','primary')}
+      ${b('eplan-export','FileBox','原生导出','','outline')}</div>
+      ${env.platform==='win32'?setup:'<p>原生导入和导出需要 Windows x64。</p>'}
+      <h4>没有安装 EPLAN？</h4><p>保存当前工程并生成 job.json、分页和缺项清单，可交给装有 EPLAN 的电脑继续处理。</p>`,
+      async(fields,action)=>{
+        if(action!=='build')return produce('eplan')
+        const form=dialog.querySelector('form')
+        const label=form.querySelector('.notice')
+        label.textContent='正在使用本机 EPLAN API 编译适配器…'
+        eplanPaths.platformBin=fields.platformBin
+        try{
+          await api('eplan-build',{platformBin:fields.platformBin})
+          if(form.isConnected&&dialog.open)await eplanDialog()
+        }catch(err){label.textContent='编译未完成，请核对目录及错误提示。';throw err}
+      },'保存并生成交接任务')
+    return
+  }
+  const tip=ready?'':'<p>首次使用请返回上一级，先编译适配器。</p>'
+  if(mode==='export'){
+    const choices=env.templates.map(t=>`<option value="${esc(t)}"></option>`).join('')
+    const template=f(values,'templateZw9','基础项目模板（.zw9）','text',{required:true,list:'eplan-tpls',hint:'填写本机模板的完整路径'})
+    const macros=f(values,'macroRoot','窗口宏根目录（.ema）','text',{hint:'留空使用当前工作区'})
+    modal('原生导出 EPLAN 工程',back+tip+product+template+`<datalist id="eplan-tpls">${choices}</datalist>`+macros+
+      '<p>使用空白基础项目及匹配的宏生成 .elk 工程和 .zw1 备份。若原生导出未完成，仍会保留交接任务。</p>',async fields=>{
+        Object.assign(eplanPaths,fields)
+        await produce('eplan',false,{native:true,...fields})
+      },'保存并原生导出')
+    return
+  }
+  const source=f({},'path','工程或备份文件（.elk / .zw1）','text',{required:true,hint:'粘贴本机文件的完整路径'})
+  modal('导入 EPLAN 工程',back+tip+source+product+
+    '<p>读取多线原理图中的器件、端子和连接，生成可编辑的草稿。自动布局为示意，请先用工程副本测试。</p>',async fields=>{
+      eplanPaths.variantBin=fields.variantBin
+      const form=dialog.querySelector('form')
+      const res=await api('eplan-import',fields)
+      if(form.isConnected&&dialog.open)await switchProject(()=>({p:res.p,analysis:res.analysis,stamp:null,dirty:true,eplan:res}))
+    },'导入为草稿')
 }
-async function eplanImportDialog(){
-  const env=await api('eplan-status',{})
-  const body=`<p><b>目标版本：</b>${esc(env.supportedVersion)} · 适配器：${env.adapterReady?'已编译就绪':'未编译（需运行 eplan/build_eplan29.ps1）'}</p>
-    <div class="f"><label>EPLAN 工程文件路径 (.elk 或 .zw1)</label><input name="path" required placeholder="D:\\EPLAN\\Data\\项目\\Company name\\MyProject.elk"></div>
-    <div class="f"><label>EPLAN 2.9.4 产品目录 (VariantBin)</label><input name="variantBin" value="${esc(env.variantBin||'')}" placeholder="D:\\EPLAN\\Electric P8\\2.9.4\\Bin"></div>
-    <p>导入后将通过 EPLAN 2.9.4 API 读取页、器件、端子、订货号及真实连接，并在工作台自动布盘生成可编辑草稿。</p>`
-  modal('从 EPLAN 2.9 SP1 导入工程',body,async fields=>{
-    const res=await api('eplan-import',{path:fields.path,variantBin:fields.variantBin})
-    await switchProject(()=>({p:res.p,analysis:res.analysis,stamp:null,dirty:true}))
-    toast('已从 EPLAN 2.9 SP1 导入：'+(res.p.devices?.length||0)+' 个对象，'+(res.p.wires?.length||0)+' 根导线')
-  },'开始导入')
+function showEplanResult({p,report,rawFile}){
+  const unmatched=p.wires.filter(w=>!w.from||!w.to).length
+  modal('已导入 EPLAN 草稿',`<p>${esc(p.title)} · ${report.devices.length} 个器件 · ${p.wires.length} 条接线</p>
+    <div class="notice">端点待匹配 ${unmatched} 条 · 未提取的连接 ${report.skippedConnections||0} 条</div>
+    <p>请在「校验」中核对连接、器件参数和导线规格。布局和尺寸为示意，原始数据已保存到本机。</p><p class="path">${esc(rawFile)}</p>`)
 }
 function exportDialog(){
   const modified=dirty&&stamp
@@ -682,8 +714,9 @@ async function handle(action){
       if(w.via.includes(val))w.via=w.via.filter(k=>k!==val);else w.via.push(val)
       return commit(prev)
     }
-    case 'eplan':return eplanExportDialog()
-    case 'eplan-import':return eplanImportDialog()
+    case 'eplan':return eplanDialog()
+    case 'eplan-import':return eplanDialog('import')
+    case 'eplan-export':return eplanDialog('export')
     case 'export':return exportDialog()
     case 'export-saved':return produce('export',true)
     case 'tables':return produce('tables')

@@ -20,7 +20,7 @@ $outExe = Join-Path $binDir 'CabinetAdapter.exe'
 $src = Join-Path $here 'Adapter.cs'
 $starter = Join-Path $EplanBin 'Eplan.EplApi.Starteru.dll'
 
-& $csc /nologo /utf8output /platform:x64 /target:exe /optimize+ /out:$outExe `
+& $csc /nologo /codepage:65001 /utf8output /platform:x64 /target:exe /optimize+ /out:$outExe `
     /r:System.dll /r:System.Core.dll /r:System.Web.Extensions.dll `
     /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll" `
     /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF\PresentationCore.dll" `

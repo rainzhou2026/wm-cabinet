@@ -125,15 +125,20 @@ class Storage:
             if __package__: from .eplan import detect_eplan29
             else: from eplan import detect_eplan29
             return detect_eplan29()
+        if action=='eplan-build':
+            if __package__: from .eplan import build_adapter
+            else: from eplan import build_adapter
+            return build_adapter(str(b.get('platformBin','')).strip().strip('"'))
         if action=='eplan-import':
             if __package__: from .eplan import import_native
             else: from eplan import import_native
             now=datetime.now().strftime('%Y%m%d-%H%M%S-%f')
             out=self.home/'exports'/('eplan_import_'+now)
-            res=import_native(str(b.get('path','')).strip(),out,variant_bin=str(b.get('variantBin','')).strip())
+            res=import_native(str(b.get('path','')).strip().strip('"'),out,
+                              variant_bin=str(b.get('variantBin','')).strip().strip('"'))
             p=res['project']
             validate(p)
-            return dict(p=p,analysis=analyze(p),stamp=None,report=res['report'])
+            return dict(p=p,analysis=analyze(p),stamp=None,report=res['report'],rawFile=res['rawFile'])
         if action=='new':
             mode=b.get('sample')
             if mode in ('servo','dual'):
@@ -160,9 +165,9 @@ class Storage:
                 if b.get('native'):
                     result=export_native(
                         out,p,a,
-                        variant_bin=str(b.get('variantBin','')).strip(),
-                        template_zw9=str(b.get('templateZw9','')).strip(),
-                        macro_root=str(b.get('macroRoot','')).strip() or str(self.home),
+                        variant_bin=str(b.get('variantBin','')).strip().strip('"'),
+                        template_zw9=str(b.get('templateZw9','')).strip().strip('"'),
+                        macro_root=str(b.get('macroRoot','')).strip().strip('"') or str(self.home),
                     )
                 else:
                     result=prepare(out,p,a)

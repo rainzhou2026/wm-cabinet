@@ -291,7 +291,7 @@ export async function openTraining(p,analysis,preferCurrent=false){
     const items=Object.entries(modes).map(([id,label],i)=>btn(id,label,['Cable','BookOpen','ListChecks'][i],mode===id?'chosen':'',locked&&id!=='exam')).join('')
     const projectsList=Object.entries(sources).map(([id,title])=>`<option value="${id}" ${id===origin?'selected':''} ${id==='current'&&!projects.get('current').sets.length?'disabled':''}>${title}</option>`).join('')
     return `<div class="lab-head">
-      <div class="lab-logo"><img src="mark.svg" alt="">无觅智柜 <span>V0.3.0 · 电气实训版</span></div>
+      <div class="lab-logo"><img src="mark.svg" alt="">无觅智柜 <span>V0.4.0 · 电气实训</span></div>
       <div class="lab-modes">${items}</div>
       ${btn('exit',locked?'放弃考试':preferCurrent?'返回接线图':'返回工作台',locked?'X':'ChevronLeft','lab-exit')}
     </div>

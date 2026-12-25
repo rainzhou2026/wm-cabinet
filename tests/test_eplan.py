@@ -1,11 +1,13 @@
 """T08 仅断言本机可观察的交接行为，不替代 EPLAN 实测。"""
 import json
 from pathlib import Path
+from subprocess import CompletedProcess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from engine import analyze, validate
-from eplan import build_project_from_eplan, detect_eplan29, prepare
+from eplan import build_project_from_eplan, detect_eplan29, export_native, import_native, prepare
 from library import sample
 
 
@@ -113,3 +115,86 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(len(p["wires"]), 1)
         self.assertEqual(p["wires"][0]["no"], "L101")
         self.assertIn(p["wires"][0]["id"], a["routes"])
+
+    def test_import_unresolved_pins_and_unknown_specs(self):
+        raw = dict(devices=[
+            dict(tag="K1", pins=[dict(no="A1")]),
+            dict(tag="X1", kind="terminal", pins=[
+                dict(no="3", layer="2", side="内侧"), dict(no="3", layer="2", side="外侧")]),
+        ], wires=[
+            dict(no="W1", fromTag="K1", fromPin="A1", toTag="X1", toPin="3", toLayer="2"),
+            dict(no="W2", fromTag="K1", fromPin="A1", toTag="X1", toPin="3", toLayer="1", toSide="内侧"),
+            dict(no="W3", fromTag="K1", fromPin="A1", toTag="X1", toPin="3", toLayer="2", toSide="外侧"),
+        ])
+        p = build_project_from_eplan(raw)
+        validate(p)
+        a = analyze(p)
+        wires = p["wires"]
+        self.assertEqual([w["to"] for w in wires], ["", "", p["devices"][-1]["pins"][1]["id"]])
+        for wire in wires[:2]:
+            self.assertIn("待核对", wire["note"])
+            self.assertIsNone(a["routes"][wire["id"]]["cut"])
+        for wire in wires:
+            self.assertEqual((wire["area"], wire["color"], wire["material"]), (None, "", ""))
+
+    def test_import_expands_panel(self):
+        raw = {"devices": [dict(tag=f"K{i}", pins=[dict(no=str(j)) for j in range(10)]) for i in range(26)]}
+        p = build_project_from_eplan(raw)
+        validate(p)
+        self.assertGreater(p["panel"]["h"], 600)
+        self.assertFalse(any("重叠" in issue["reason"] for issue in analyze(p)["issues"]))
+
+    def test_native_unavailable_preserves_job(self):
+        p = sample()
+        with TemporaryDirectory() as tmp, patch("eplan.detect_eplan29", return_value=dict(variantBin="", defaultTemplate="")):
+            result = export_native(Path(tmp), p, analyze(p))
+            self.assertFalse(result["native"]["ok"])
+            self.assertIn(result["native"]["error"], result["missing"])
+            self.assertEqual(result["files"], ["job.json"])
+            self.assertTrue((Path(tmp) / "job.json").is_file())
+
+    @patch("eplan.sys.platform", "win32")
+    @patch("eplan.detect_eplan29")
+    @patch("eplan._run")
+    def test_native_protocol_with_fixture(self, run, detect):
+        # 用适配器报告样本验证命令参数、中文路径、失败报告与部分成功，不调用商业软件。
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "测试 工程"
+            root.mkdir()
+            (root / "W3u.exe").touch()
+            source, tpl = root / "柜体.zw1", root / "模板.zw9"
+            source.touch()
+            tpl.touch()
+            detect.return_value = dict(variantBin=str(root), adapterReady=True,
+                                       adapterExe="adapter.exe", defaultTemplate=str(tpl))
+
+            def fixture(cmd, timeout):
+                self.assertEqual(cmd[2], str(root))
+                if cmd[1] == "import":
+                    self.assertEqual(cmd[3], str(source))
+                    report = Path(cmd[4])
+                    report.write_text(json.dumps(dict(projectName="测试", devices=[dict(tag="Q1")])), "utf-8-sig")
+                    return CompletedProcess(cmd, 0, str(report), "")
+                self.assertEqual(cmd[1], "export")
+                self.assertEqual(cmd[3:5], [str(tpl), str(root)])
+                dest = Path(cmd[6]) / "原生"
+                dest.mkdir()
+                report = dest / "result.json"
+                backup = dest / "Cabinet.zw1"
+                backup.write_bytes(b"fixture")
+                report.write_text(json.dumps(dict(status="三维布线未完成", files=[str(backup), str(source)])), "utf-8")
+                return CompletedProcess(cmd, 3, "debug\n" + str(report) + "\r\n", "")
+
+            run.side_effect = fixture
+            data = import_native(str(source), root / "导入")
+            self.assertEqual(data["project"]["title"], "测试")
+            p = sample()
+            result = export_native(root, p, analyze(p), macro_root=str(root))
+            self.assertTrue(result["native"]["ok"])
+            self.assertEqual(result["status"], "三维布线未完成")
+            self.assertEqual(result["files"], ["job.json", "原生/result.json", "原生/Cabinet.zw1"])
+            run.side_effect = None
+            run.return_value = CompletedProcess([], 0, "", "")
+            out = root / "无报告"
+            out.mkdir()
+            self.assertFalse(export_native(out, p, analyze(p), macro_root=str(root))["native"]["ok"])
