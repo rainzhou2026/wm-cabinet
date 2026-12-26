@@ -4,9 +4,57 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from engine import analyze
-from library import sample
+from engine import Network, analyze
+from library import blank, duct, sample
 from server import Storage
+
+
+class DuctNetworkTest(unittest.TestCase):
+    def setUp(self):
+        self.p=blank()
+        self.p['devices']=[duct('D1',60,40,280,40),duct('D2',20,40,40,240),duct('D3',60,240,280,40)]
+        self.top,self.side,self.bottom=self.p['devices']
+        self.ids=[d['id'] for d in self.p['devices']]
+
+    def section(self,via=(),lock=(),channel=None):
+        return Network(self.p).section('panel',(250,60),(250,260),via,lock,channel=channel)
+
+    def test_flush_tee_and_rotated_duct(self):
+        for rotation,w,h in [(0,40,240),(90,240,40)]:
+            self.side.update(rotation=rotation,w=w,h=h)
+            points,path,length=self.section(via=[self.side['id']],lock=self.ids)
+            self.assertEqual(path,self.ids)
+            self.assertEqual(length,620)
+            self.assertTrue(all(u['x']==v['x'] or u['y']==v['y'] for u,v in zip(points,points[1:])))
+            self.assertEqual(self.section()[2],length)
+
+    def test_real_gap_corner_disabled_face_channel_and_lock(self):
+        for change in [dict(x=19.9),dict(y=80),dict(disabled=True),dict(face='door'),dict(channel='power')]:
+            with self.subTest(change=change):
+                self.p['devices'][1]={**self.side,**change}
+                with self.assertRaisesRegex(ValueError,'安装板线槽不连通 · D1 → D3'):
+                    self.section(channel='control')
+        self.p['devices'][1]=self.side
+        with self.assertRaisesRegex(ValueError,'锁定路径'):
+            self.section(lock=[self.ids[0],self.ids[2]])
+        self.side['disabled']=True
+        with self.assertRaisesRegex(ValueError,'必经线槽.*D2'):
+            self.section(via=[self.ids[1]])
+
+    def test_disconnected_waypoint_names_the_failing_leg(self):
+        island=duct('D4',100,360,200,40)
+        self.p['devices'].append(island)
+        with self.assertRaisesRegex(ValueError,'D2 → D4'):
+            self.section(via=[self.ids[1],island['id']])
+
+    def test_parallel_side_contact_does_not_link(self):
+        self.p['devices']=[self.top,duct('D4',60,80,280,40)]
+        with self.assertRaisesRegex(ValueError,'D1 → D4'):
+            self.section()
+        self.p['devices']=[self.top,duct('D4',340,50,220,40)]
+        _,path,length=Network(self.p).section('panel',(250,60),(450,70),[],[])
+        self.assertEqual(len(path),2)
+        self.assertEqual(length,210)
 
 
 class WorkbenchTest(unittest.TestCase):

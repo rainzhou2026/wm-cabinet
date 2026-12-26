@@ -345,7 +345,13 @@ def build_project_from_eplan(raw: dict) -> dict:
         _dev(tag='R2', name='下导轨', kind='rail', circuit='结构', mount='螺钉',
              x=50, y=365, w=panel_w - 100, h=35, d=15, brand='通用', model='TS35'),
     ]
-    p['devices'] = ducts + rails
+    # 导入只提供端子和连线，示意布局用一条竖槽贯通所有横槽，避免跨排断路。
+    used_tags = {str(item.get('tag') or '').strip().lstrip('-').upper() for item in raw_devices}
+    vertical = _dev(tag=next(f'DV{i}' for i in range(1, len(used_tags)+2) if f'DV{i}' not in used_tags),
+                    name='跨排竖槽', kind='duct', circuit='结构', mount='螺钉',
+                    x=0, y=ducts[0]['y'], w=40, h=ducts[-1]['y']+40-ducts[0]['y'],
+                    d=60, brand='通用', model='40×60')
+    p['devices'] = ducts + [vertical] + rails
 
     pin_lookup = {}
     row_x = [60, 60]
@@ -368,6 +374,7 @@ def build_project_from_eplan(raw: dict) -> dict:
                 {**ducts[2], 'id': uid(), 'tag': f'D{row + 2}', 'name': '线槽', 'y': 260 + row * 210},
             ])
             p['panel']['h'] = p['door']['h'] = panel_h + (row - 1) * 210
+            vertical['h'] += 210
         x_mm = row_x[row]
         y_mm = 120 + row * 210
         row_x[row] = x_mm + w_mm + 16

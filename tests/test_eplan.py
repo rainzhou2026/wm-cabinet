@@ -115,6 +115,10 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(len(p["wires"]), 1)
         self.assertEqual(p["wires"][0]["no"], "L101")
         self.assertIn(p["wires"][0]["id"], a["routes"])
+        route = a["routes"][p["wires"][0]["id"]]
+        self.assertGreater(route["length"], 0)
+        self.assertIsNone(route["cut"])  # 余量未填，不能给出下料值
+        self.assertIn(next(d["id"] for d in p["devices"] if d["name"] == "跨排竖槽"), route["path"])
 
     def test_import_unresolved_pins_and_unknown_specs(self):
         raw = dict(devices=[
@@ -139,10 +143,13 @@ class HandoffTest(unittest.TestCase):
 
     def test_import_expands_panel(self):
         raw = {"devices": [dict(tag=f"K{i}", pins=[dict(no=str(j)) for j in range(10)]) for i in range(26)]}
+        raw["wires"] = [dict(no="W1", fromTag="K0", fromPin="0", toTag="K25", toPin="9")]
         p = build_project_from_eplan(raw)
         validate(p)
         self.assertGreater(p["panel"]["h"], 600)
-        self.assertFalse(any("重叠" in issue["reason"] for issue in analyze(p)["issues"]))
+        a = analyze(p)
+        self.assertFalse(any("重叠" in issue["reason"] or "越界" in issue["reason"] for issue in a["issues"]))
+        self.assertGreater(a["routes"][p["wires"][0]["id"]]["length"], 0)
 
     def test_native_unavailable_preserves_job(self):
         p = sample()

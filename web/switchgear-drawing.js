@@ -10,10 +10,13 @@ const short=(s,n=11)=>s?.length>n?s.slice(0,n-1)+'…':s
 const group=(x,y,svg)=>`<g transform="translate(${x} ${y})">${svg}</g>`
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 export const volts=n=>n>=1000?n/1000+' kV':n+' V'
+export const cabinetFamily=(row,c)=>c.family??row.family
+export const seriesLabel=row=>[...new Set(row.cabinets.map(c=>cabinetFamily(row,c)))].join(' + ')
+export const isDrawer=(c,family)=>c.role==='out'&&['GCK','GCS','MNS'].includes(family)
 
 function face(c,family,w,h,on){
   const dark='#3c5667', light='#e5ebf0', edge=on?active:'#8295a5'
-  const drawers=['GCK','GCS','MNS'].includes(family)&&c.role==='out'
+  const drawers=isDrawer(c,family)
   const high=['KYN28A-12','RMU'].includes(family)
   let s=rect(0,0,100,236,light,edge)+rect(0,225,100,11,dark)
   s+=rect(3,3,94,16,on?active:dark)+rect(6,24,88,46,'#d1dbe3',edge)
@@ -76,10 +79,11 @@ function primary(row,ri,lib,selected){
     if(on)bg+=rect(cx-step*.5+2,5,step-4,h-14,'#ebf5fd','#89bbde',3)
     if(i)bg+=line(cx-step/2,12,cx-step/2,h-15,'#cad6e0',1,'4 5')
     let s=rect(-51,17,102,28,on?active:'#ebf0f4','none',3)+text(0,36,short(c.tag,10),15,on?'white':ink,true)
-    s+=text(0,65,lib.roles[c.role],14,ink,true)+group(0,y,branch(c))
+    const family=cabinetFamily(row,c)
+    s+=text(0,65,family+' · '+lib.roles[c.role],family.length>4?11:13,ink,true)+group(0,y,branch(c))
     if(c.current)s+=text(0,85,c.current+' A',12,muted)
     s+=line(-56,337,56,337,'#d4dfe8',1)
-    s+=group(-25,351,face(c,row.family,50,108,on))+text(0,483,short(c.name||'—',9),13,on?active:muted)
+    s+=group(-25,351,face(c,family,50,108,on))+text(0,483,short(c.name||'—',9),13,on?active:muted)
     art+=pick(ri,i,c,group(cx,0,s+rect(-step/2,0,step,h,'transparent')))
   })
   bus+=line(begin,y,w-offset-4,y,copper,4)
@@ -95,8 +99,12 @@ function elevation(row,ri,lib,selected){
   row.cabinets.forEach((c,i)=>{
     const cw=widths[i],ch=measured?c.height*scale:320
     const font=Math.min(14,Math.max(7,cw*.14))
-    let s=group(x,394-ch,face(c,row.family,cw,ch,i===selected))
-    if(cw>26)s+=text(x+cw/2,51,short(c.tag,Math.max(2,Math.floor(cw/font))),font,i===selected?active:ink,true)
+    const family=cabinetFamily(row,c)
+    let s=group(x,394-ch,face(c,family,cw,ch,i===selected))
+    if(cw>26){
+      s+=text(x+cw/2,43,short(c.tag,Math.max(2,Math.floor(cw/font))),font,i===selected?active:ink,true)
+      s+=text(x+cw/2,62,family,Math.min(12,(cw-3)/(family.length*.66)),muted)
+    }
     s+=line(x,404,x,431,muted,1)+line(x,426,x+cw,426,muted,1)
     if(cw>45)s+=text(x+cw/2,420,c.width||'待确认',12,muted)
     if(cw>76)s+=text(x+cw/2,452,lib.roles[c.role]+(c.qty>1?' ×'+c.qty:''),12,ink)
@@ -164,7 +172,8 @@ export function drawing(mode,p,a,lib,ri,ci){
       mode==='front'?elevation(row,ri,lib,ci):primary(row,ri,lib,ci)
   if(mode==='primary'&&p.transformer)svg=station(svg,p,ri)
   const code=short(p.code,Math.max(8,Math.floor((svg.w-350)/13)))
-  const title=`${code} / ${a.summary[ri].label} / ${row.family} · ${volts(row.voltage)}`
+  const family=mode==='secondary'?cabinetFamily(row,c):seriesLabel(row)
+  const title=`${code} / ${a.summary[ri].label} / ${family} · ${volts(row.voltage)}`
   const caption=mode==='primary'?'一次系统示意图':mode==='secondary'?'二次功能图':'柜列正视图'
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${svg.w}" height="${svg.h+77}" viewBox="0 0 ${svg.w} ${svg.h+77}" font-family="Microsoft YaHei, sans-serif" aria-label="${caption}">
     ${rect(0,0,svg.w,svg.h+77,'white')}${text(20,26,title,13,ink,true,'start')}${text(svg.w-18,26,caption,13,muted,false,'end')}

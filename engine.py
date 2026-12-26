@@ -162,6 +162,29 @@ def project(pt,seg):
     return tuple(min(max(pt[i],a[i]),b[i]) for i in (0,1))
 
 
+def duct_joint(a,b,box_a,box_b):
+    """在实际相接的槽口取一个公共点。两侧投影到槽心后仍按正交路径计长。"""
+    left,top=max(box_a[0],box_b[0]),max(box_a[1],box_b[1])
+    right,bottom=min(box_a[2],box_b[2]),min(box_a[3],box_b[3])
+    dx,dy=right-left,bottom-top
+    # 只容许浮点舍入误差。隔空、仅碰角和并排贴边均不能跨槽。
+    eps=1e-8
+    if min(dx,dy)<-eps or max(dx,dy)<=eps:
+        return None
+    ha=a[0][1]==a[1][1]
+    hb=b[0][1]==b[1][1]
+    if ha==hb:
+        if ha and a[0][1]==b[0][1]:
+            return left,a[0][1]
+        if not ha and a[0][0]==b[0][0]:
+            return a[0][0],top
+        if (dx if ha else dy)>eps:
+            return None
+        return (left+right)/2,(top+bottom)/2
+    h,v=(a,b) if ha else (b,a)
+    return min(max(v[0][0],left),right),min(max(h[0][1],top),bottom)
+
+
 class Network:
     """沿线槽中心线分段。接点只接入最近的槽，断开时不会跳到远处线槽。"""
     def __init__(self,p):
@@ -169,9 +192,11 @@ class Network:
         self.parts={d['id']:d for d in p['devices']}
         self.pins={t['id']:(d,t) for d in p['devices'] for t in d['pins']}
         self.segs={'panel':{},'door':{}}
+        self.boxes={}
         for i,d in self.parts.items():
             if d['kind']!='duct' or d['face']=='field': continue
-            a,b,c,e=bounds(d)
+            self.boxes[i]=bounds(d)
+            a,b,c,e=self.boxes[i]
             if c-a>e-b: b=e=(b+e)/2
             else: a=c=(a+c)/2
             self.segs[d['face']][i]=((a,b),(c,e))
@@ -205,30 +230,36 @@ class Network:
         if lock and (first!=lock[0] or last!=lock[-1] or set(lock)-nodes.keys()):
             raise ValueError(title+'锁定的线槽路径失效，请解锁重选')
         if lock: nodes={k:v for k,v in nodes.items() if k in lock}
+        graph=defaultdict(list)
+        def connect(u,v,k):
+            if u!=v:
+                graph[u].append((v,k))
+                graph[v].append((u,k))
         for i,j in combinations(nodes,2):
-            (x1,y1),(x2,y2)=segs[i]
-            (u1,v1),(u2,v2)=segs[j]
-            x,y=max(x1,u1),max(y1,v1)
-            if x<=min(x2,u2) and y<=min(y2,v2):
-                nodes[i].add((x,y))
-                nodes[j].add((x,y))
+            joint=duct_joint(segs[i],segs[j],self.boxes[i],self.boxes[j])
+            if joint is None: continue
+            for k in (i,j):
+                foot=project(joint,segs[k])
+                nodes[k].add(foot)
+                connect(foot,joint,k)
         stops=[a]
         for k in via:
-            if k not in nodes: raise ValueError(title+'必经线槽已断开')
+            if k not in nodes:
+                tag=self.parts.get(k,{}).get('tag','')
+                raise ValueError(f'{title}必经线槽已断开或不可用 · {tag}，请检查必经线槽设置')
             u,v=segs[k]
             mid=((u[0]+v[0])/2,(u[1]+v[1])/2)
             nodes[k].add(mid)
             stops.append(mid)
         stops.append(b)
-        graph=defaultdict(list)
         for k,s in nodes.items():
             seq=sorted(s)
             for u,v in zip(seq,seq[1:]):
-                graph[u].append((v,k))
-                graph[v].append((u,k))
+                connect(u,v,k)
         route=[start,(start[0],a[1]),a]
         path=[first]
-        for src,dst in zip(stops,stops[1:]):
+        stop_ids=[first,*via,last]
+        for index,(src,dst) in enumerate(zip(stops,stops[1:])):
             prev={src:None}
             queue=[(0,src)]
             best={src:0}
@@ -243,7 +274,9 @@ class Network:
                         best[v]=alt
                         heapq.heappush(queue,(alt,v))
             if dst not in prev:
-                raise ValueError(title+'线槽不连通 · '+self.parts[first]['tag']+' → '+self.parts[last]['tag'])
+                tags=' → '.join(self.parts[k]['tag'] for k in stop_ids[index:index+2])
+                hint='请检查锁定路径或解锁重选' if lock else '请检查槽口是否接合、跨排竖槽是否缺失或停用'
+                raise ValueError(f'{title}线槽不连通 · {tags}，{hint}')
             seq=[]
             while dst!=src:
                 u,k=prev[dst]

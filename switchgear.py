@@ -49,6 +49,11 @@ def cabinet(tag, role, name=''):
                 height=None, depth=None, specs={}, prices={}, note='')
 
 
+def cabinet_family(row, c):
+    # 旧版工程只有柜列系列，读取时沿用它，不改写原文件。
+    return c.get('family', row['family'])
+
+
 def make_row(family, split, feeders, voltage, box=False):
     high = family in HIGH
     seq = [('ring' if family == 'RMU' else 'in', '电源 1')]
@@ -71,7 +76,7 @@ def make_row(family, split, feeders, voltage, box=False):
             seq.append(('in', '电源 2'))
     prefix = 'AH' if high else 'AA'
     return dict(family=family, voltage=voltage, material='铜', count=None, thickness=None,
-                barWidth=None, prices={}, cabinets=[cabinet(f'{prefix}{i:02d}', *entry)
+                barWidth=None, prices={}, cabinets=[dict(cabinet(f'{prefix}{i:02d}', *entry), family=family)
                                                    for i, entry in enumerate(seq, 1)])
 
 
@@ -162,13 +167,16 @@ def validate(p):
             _text(c['tag'], '柜号', 16, True)
             _text(c['name'], '回路名称', 40)
             _text(c['note'], '核对备注', 200)
-            if c['role'] not in roles(family):
+            series = cabinet_family(row, c)
+            if not isinstance(series, str) or series not in FAMILIES or (series in HIGH) != high:
+                raise ValueError(f"{c['tag']} 柜体系列与柜列电压等级不符")
+            if c['role'] not in roles(series):
                 raise ValueError('柜体功能与系列不符')
             _number(c['qty'], '同型出线回路数', 32 if c['role']=='out' else 1, optional=False)
             for key in ('width', 'depth', 'height'):
                 _number(c[key], '柜体尺寸', 10000, 1)
             _number(c['current'], '回路额定电流', 100000, 2)
-            _item_fields(c, equipment(family,c['role']))
+            _item_fields(c, equipment(series,c['role']))
 
 
 def analyze(p):
@@ -199,8 +207,11 @@ def analyze(p):
         bw, bt = row['barWidth'], row['thickness']
         area = round(bw*bt, 4) if bw and bt else None
         bar = row['material'] + (f' {bw} × {bt} mm' if area else ' · 截面待确认')
-        summary.append(dict(label=label, width=width, length=length, area=area, bar=bar,
+        families = list(dict.fromkeys(cabinet_family(row, c) for c in cs))
+        summary.append(dict(label=label, families=families, width=width, length=length, area=area, bar=bar,
                             feeders=sum(c['qty'] for c in cs if c['role']=='out')))
+        if len(families) > 1:
+            issue('混合柜列（'+'、'.join(families)+'），请复核并柜尺寸、母排高度与接口、过渡连接及联锁', i)
         if not width:
             issue('补充每面柜的宽度后才能统计柜列净宽和水平母排长度', i)
         if not length or not area:
@@ -208,6 +219,7 @@ def analyze(p):
         start, sources = 0, 0
         for j, c in enumerate(cs):
             tag, role = c['tag'].strip(), c['role']
+            series = cabinet_family(row, c)
             if tag.upper() in seen:
                 issue(f'{tag} 柜号重复，请为每面柜指定唯一柜号', i,j,True)
             seen.add(tag.upper())
@@ -218,10 +230,10 @@ def analyze(p):
                     issue('母联两侧均需有柜位',i,j,True)
                 if not sources:
                     issue('本段未标明进线或环网电源，请核实电源路径',i,start,True)
-                if sources > 1 and family != 'RMU':
+                if sources > 1 and any(cabinet_family(row, u) != 'RMU' for u in cs[start:j+1]):
                     issue('同段多路进线，需复核并列条件和闭锁方案',i,start)
                 sources, start = 0, j+1
-            parts = equipment(family,role)
+            parts = equipment(series,role)
             pending = [PARTS[k] for k in parts if k!='body' and not c['specs'].get(k,'').strip()]
             if not c['current'] and role not in ('spare','pt'):
                 pending.append('回路额定电流')
@@ -231,7 +243,7 @@ def analyze(p):
                 issue('待确认 · '+'、'.join(pending),i,j)
             for k in parts:
                 unit = '面' if k=='body' else '组' if k in ('ct','vt') else '套' if k in ('cap','meter') else '台'
-                detail = family+' '+ROLES[role] if k=='body' else (f"{c['current']} A / 回路" if c['current'] else '')
+                detail = series+' '+ROLES[role] if k=='body' else (f"{c['current']} A / 回路" if c['current'] else '')
                 add(c, k, 1 if k=='body' else c['qty'], unit,tag,i,j,detail)
         add(row,'bar',length,'m',label,i,detail=bar)
         if any(c['role']=='tie' for c in cs):

@@ -1,5 +1,5 @@
 import {$,api,icon,esc,options,button as btn} from './ui.js'
-import {drawing,volts} from './switchgear-drawing.js'
+import {drawing,volts,cabinetFamily,seriesLabel} from './switchgear-drawing.js'
 
 const call=(op,data)=>api('switchgear-'+op,data)
 const tabs={primary:['GitBranch','一次系统图'],front:['PanelsTopLeft','柜列正视图'],model:['Box','三维布置'],
@@ -30,6 +30,7 @@ function released(){
 for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,released)
 const familyOptions=high=>Object.fromEntries(Object.entries(lib.families)
   .filter(([key])=>lib.high.includes(key)===high).map(([k,name])=>[k,k+' · '+name]))
+const roleOptions=family=>Object.fromEntries(lib.allowed[family].map(k=>[k,lib.roles[k]]))
 const voltageOptions=high=>high?{10000:'10 kV',6000:'6 kV'}:{400:'400 V',380:'380 V'}
 const high=()=>lib.high.includes(row().family)
 const pick=(id,vals,val)=>`<select name="${id}">${options(vals,val)}</select>`
@@ -80,17 +81,20 @@ function checkLeave(){
 }
 function newDialog(kind='low'){
   const name=dialog.open?dialog.querySelector('[name=title]')?.value||'':''
+  const canAdd=kind==='box'||kind===(high()?'high':'low')
   modal('新建成套柜方案',`<div class="presets">
     ${[['low','低压配电柜'],['high','高压开关柜'],['box','箱式变电站']].map(([k,n])=>btn('preset:'+k,k==='box'?'Combine':'Zap',n,'',k===kind?'on':'')).join('')}</div>
     <div class="fields">
       ${control('title','工程名称','<input name="title" placeholder="按柜型自动命名" maxlength="60">',true)}
-      ${kind!=='low'?control('highFamily','高压系列',pick('highFamily',familyOptions(true),'KYN28A-12'))+
+      ${kind!=='low'?control('highFamily','高压默认系列',pick('highFamily',familyOptions(true),'KYN28A-12'))+
         control('hv','高压侧系统电压',pick('hv',voltageOptions(true),10000)):''}
-      ${kind!=='high'?control('lowFamily','低压系列',pick('lowFamily',familyOptions(false),'GGD'))+
+      ${kind!=='high'?control('lowFamily','低压默认系列',pick('lowFamily',familyOptions(false),'GGD'))+
         control('lv','低压侧系统电压',pick('lv',voltageOptions(false),400)):''}
       ${kind==='box'?'':control('layout','母线方案',pick('layout',{single:lib.layouts.single,split:lib.layouts.split},'single'))}
       ${control('feeders',kind==='box'?'低压出线柜数量':'出线柜数量','<input name="feeders" type="number" min="1" max="12" value="3" required>')}
-    </div><p>按功能生成可编辑的柜列。示例不预设额定电流、外形尺寸、保护定值或单价。</p>`,'生成柜列',async f=>{
+    </div><p>「生成柜列」会新建整套方案。已有柜位的系列可在「单柜属性」中单独修改。</p>
+    ${canAdd?btn('add-current','Plus',`仅向当前${a.summary[ri].label}添加一面柜（${volts(row().voltage)}）`,
+      '沿用当前柜列电压，只带入所选系列','outline add-current'):''}`,'生成柜列',async f=>{
       if(!checkLeave())return
       const data=await call('new',{title:f.title.trim(),family:f.highFamily||f.lowFamily,lowFamily:f.lowFamily,
         layout:f.layout||'box',feeders:+f.feeders,hv:+f.hv||10000,lv:+f.lv||400})
@@ -128,7 +132,8 @@ function link(url,download){
 }
 function download(data,ext,type){
   const url=URL.createObjectURL(new Blob([data],{type}))
-  link(url,p.code+'_'+(ext==='svg'?tabs[mode][1]+'_'+row().family:'成套柜方案')+'.'+ext)
+  const series=mode==='secondary'?cabinetFamily(row(),cab()):seriesLabel(row())
+  link(url,p.code+'_'+(ext==='svg'?tabs[mode][1]+'_'+series:'成套柜方案')+'.'+ext)
   setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 function exportsDialog(){
@@ -143,9 +148,9 @@ function exportsDialog(){
 function renderTree(){
   const y=$('#tree').scrollTop
   $('#project').innerHTML=`<button data-act="project" title="编辑工程名称和编号"><span>${esc(p.title)}</span>${icon('PenLine',14)}</button><small>${esc(p.code)}　/　方案草稿</small>`
-  $('#tree').innerHTML=p.rows.map((r,i)=>`<div class="rowname">${a.summary[i].label} · ${r.family}<span>${volts(r.voltage)}</span></div>`+
+  $('#tree').innerHTML=p.rows.map((r,i)=>`<div class="rowname" title="${seriesLabel(r)}">${a.summary[i].label} · ${a.summary[i].families.length>1?'混合柜列':seriesLabel(r)}<span>${volts(r.voltage)}</span></div>`+
     r.cabinets.map((c,j)=>`<button class="unit ${i===ri&&j===ci?'selected':''}" data-pick="${i}:${j}">
-      <strong>${esc(c.tag)}</strong><span>${lib.roles[c.role]}<small>${esc(c.name||'未命名回路')}</small></span>
+      <strong>${esc(c.tag)}</strong><span>${lib.roles[c.role]}<small>${cabinetFamily(r,c)} · ${esc(c.name||'未命名回路')}</small></span>
       ${c.qty>1?`<small>×${c.qty}</small>`:icon('ChevronRight',13)}</button>`).join('')+
     (p.transformer&&i===0?`<button class="transformer" data-act="edit:row">${icon('Combine')} T1 · 变压器 ${p.transformer.kva?p.transformer.kva+' kVA':''}</button>`:'')).join('')
   $('#tree').scrollTop=y
@@ -160,17 +165,20 @@ function dimensions(){
     btn('sizing','Columns2','应用到整列','用本柜的宽、高、深替换本列所有柜体尺寸','wide outline'))
 }
 function editCab(){
-  const c=cab(), allowed=Object.fromEntries(lib.allowed[row().family].map(k=>[k,lib.roles[k]]))
+  const c=cab(), family=cabinetFamily(row(),c)
   const specs=currentItems().map(it=>field('cab.specs.'+it.part,it.name+'型号',it.spec,'',true)).join('')
   return group('柜位属性',field('cab.tag','柜号',c.tag,`value="${esc(c.tag)}" maxlength="16" required`)+
-    select('cab.role','柜型',allowed,c.role)+field('cab.name','回路名称',c.name,`value="${esc(c.name)}" maxlength="40"`,true)+
+    select('cab.role','柜位功能',roleOptions(family),c.role)+
+    select('cab.family','本柜系列（仅当前柜）',familyOptions(high()),family,true)+
+    field('cab.name','回路名称',c.name,`value="${esc(c.name)}" maxlength="40"`,true)+
     (c.role==='spare'?'':field('cab.current','回路电流 / A',c.current,number(c.current,.01,100000)))+
     (c.role==='out'?field('cab.qty','同型出线回路',c.qty,number(c.qty,1,32)+' required'):''))
     +dimensions()+group('设备选型',specs+field('cab.note','核对备注',c.note,`value="${esc(c.note)}" maxlength="200"`,true))
 }
 function editRow(){
   const r=row(),t=p.transformer,s=a.summary[ri]
-  return group(s.label+'柜列',select('row.family','柜体系列',familyOptions(high()),r.family,true)+
+  return group(s.label+'柜列',select('row.family','新增柜位默认系列',familyOptions(high()),r.family,true)+
+    btn('apply-series','Columns2','整列改为 '+r.family,'将默认系列应用到本列所有柜位','wide outline',r.cabinets.every(c=>cabinetFamily(r,c)===r.family))+
     select('row.voltage','系统电压',voltageOptions(high()),r.voltage)+
     control('','柜列净宽 / mm',`<output>${num(s.width)}</output>`))+
     group('水平母排',select('row.material','材质',['铜','铝'],r.material)+field('row.count','贯通总根数',r.count,number(r.count,1,100))+
@@ -224,13 +232,15 @@ function renderStage(){
   const id=++renderId
   const graphic=['primary','front','secondary'].includes(mode)
   const sized=row().cabinets.every(c=>c.width&&c.height&&c.depth)
-  $('#tools').innerHTML=`<button class="type" data-act="new">${icon('LayoutGrid')} ${row().family} · ${volts(row().voltage)} ${icon('ChevronDown',13)}</button>
+  const family=cabinetFamily(row(),cab()), choices=familyOptions(high())
+  choices[family]=family+' · '+volts(row().voltage)
+  $('#tools').innerHTML=`<select class="type" data-series aria-label="选中柜系列" title="只修改 ${esc(cab().tag)} 的柜体系列">${options(choices,family)}</select>
     <strong>${esc(cab().tag)}　${currentRole()}</strong><span class="spacer"></span>`+
     (graphic?btn('minus','Minus','','缩小')+btn('fit','',zoom===1?'适应窗口':zoom===0?'恢复比例':Math.round(zoom*100)+'%')+
       btn('plus','Plus','','放大')+btn('svg','FileDown','','下载 SVG'):
       mode==='model'?btn('fit','Scan','复位'):mode==='bill'?btn('xlsx','FileSpreadsheet','导出 Excel'):'')
   $('#caption').textContent={
-    primary:'点选柜号或图中柜位查看属性。母线以铜色标示，符号表示功能，不表示实际开合状态。',
+    primary:'选中柜位后可单独改系列。点击左下角「添加柜位」追加新柜。一次图符号仅表示功能。',
     secondary:'二次功能关系示意，不包含端子接线与保护整定。',front:'柜列顺序与一次系统图一致，柜内分区仅供示意。',
     model:(sized?'按外形尺寸显示':'尺寸未填齐，按等宽柜体示意')+'　·　拖动旋转，滚轮缩放，点击选柜',
     bill:'单价按元录入。缺数量或单价时仅汇总已报价行，未计安装、税费与配套费用。',
@@ -264,12 +274,19 @@ function selectCab(r,c,tab='cab'){
   ri=r;ci=c;editor=tab
   $('#editor').scrollTop=0
   render()
+  revealCab()
+}
+function revealCab(){
   $('#tree .selected')?.scrollIntoView({block:'nearest'})
-  stage.querySelector(`[data-pick="${r}:${c}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})
+  stage.querySelector(`[data-pick="${ri}:${ci}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 async function change(edit,target=ci){
   const q=structuredClone(p)
   edit(q,q.rows[ri],q.rows[ri].cabinets[ci])
+  if(!q.transformer&&q.title===p.title){
+    const layout=[lib.layouts.single,lib.layouts.split].find(s=>p.title===seriesLabel(row())+' · '+s)
+    if(layout)q.title=seriesLabel(q.rows[ri])+' · '+layout
+  }
   const result=await call('analyze',{p:q})
   undo.push(current());if(undo.length>50)undo.shift()
   redo=[];dirty=true;p=q;a=result;ci=target
@@ -282,20 +299,51 @@ async function restore(src,dst){
   ;({p,ri,ci}=prev)
   a=result;dirty=true;render()
 }
-function addCab(copy){
+function addCab(copy,initial=row().family){
+  if(row().cabinets.length>=lib.limit)throw Error(`每列最多添加 ${lib.limit} 面柜`)
   const tags=new Set(p.rows.flatMap(r=>r.cabinets.map(c=>c.tag.trim().toUpperCase())))
   let n=1,tag
   do{tag=(high()?'AH':'AA')+String(n++).padStart(2,'0')}while(tags.has(tag))
-  function insert(role){
-    return change((q,r,c)=>{
-      const unit=structuredClone(copy?c:lib.blank)
-      Object.assign(unit,{tag,role})
-      r.cabinets.splice(ci+1,0,unit)
-    },ci+1)
+  async function insert(unit,index){
+    await change((q,r)=>r.cabinets.splice(index,0,{...structuredClone(unit),tag}),index)
+    if(dialog.open)dialog.close()
+    if(editor!=='cab'){editor='cab';renderEditor()}
+    $('#editor').scrollTop=0
+    revealCab()
+    notify(`已添加 ${tag} · ${cabinetFamily(row(),cab())} ${currentRole()}`)
   }
-  if(copy)return insert(cab().role)
-  modal('添加柜位',control('role','柜型',pick('role',Object.fromEntries(lib.allowed[row().family].map(k=>[k,lib.roles[k]])),'out'))+
-    `<p>在 ${esc(cab().tag)} 右侧插入 ${tag}，可在单柜属性中修改柜号。</p>`,'插入柜位',async f=>{await insert(f.role);dialog.close()})
+  if(copy)return insert(cab(),ci+1)
+  const positions={end:'追加到柜列末尾'}
+  if(ci<row().cabinets.length-1)positions.after='插在 '+cab().tag+' 右侧'
+  modal('添加柜位 · '+tag+' · '+volts(row().voltage),`<div class="fields">${
+    control('family','新柜系列',pick('family',familyOptions(high()),initial),true)+
+    control('role','柜位功能',pick('role',roleOptions(initial),'out'))+
+    control('qty','同型出线回路','<input name="qty" type="number" min="1" max="32" value="1" required>')+
+    control('position','添加位置',pick('position',positions,'end'),true)
+  }</div><p>仅添加这面柜，已有柜位的系列、选型和报价保持不变。${high()?'':'选择 GCK、GCS 或 MNS 出线柜可显示抽屉分区。'}</p>`,
+    '添加柜位',f=>insert({...lib.blank,family:f.family,role:f.role,qty:f.role==='out'?+f.qty:1},
+      f.position==='end'?row().cabinets.length:ci+1))
+  const {family,role,qty}=dialog.querySelector('form').elements
+  role.onchange=()=>{qty.disabled=role.value!=='out';qty.closest('label').hidden=qty.disabled}
+  family.onchange=()=>{
+    const choices=roleOptions(family.value)
+    role.innerHTML=options(choices,Object.hasOwn(choices,role.value)?role.value:'out')
+    role.onchange()
+  }
+}
+
+function setSeries(units,family){
+  for(const unit of units){
+    if(!lib.allowed[family].includes(unit.role))
+      throw Error(`${family} 不支持 ${unit.tag} 的柜位功能，请先修改柜位功能`)
+    if(family==='RMU'){
+      if(unit.specs.relay?.trim()||unit.prices.relay!=null)
+        throw Error(`${unit.tag} 已填写保护装置型号或单价，请先核对并清空相关项，再切换环网柜`)
+      delete unit.specs.relay
+      delete unit.prices.relay
+    }
+    unit.family=family
+  }
 }
 
 async function action(key,value){
@@ -329,6 +377,11 @@ async function action(key,value){
     }
     case 'copy':return addCab(true)
     case 'add':return addCab(false)
+    case 'add-current':return addCab(false,dialog.querySelector(high()?'[name=highFamily]':'[name=lowFamily]').value)
+    case 'apply-series':
+      if(confirm(`将本列全部 ${row().cabinets.length} 面柜统一改为 ${row().family}？保留已有型号和单价，请重新核对。`))
+        await change((q,r)=>setSeries(r.cabinets,r.family))
+      return
     case 'delete':
       if(confirm('移除 '+cab().tag+' 及其清单项？可撤销。'))
         await change((q,r)=>r.cabinets.splice(ci,1),Math.max(0,ci-1))
@@ -362,7 +415,7 @@ document.addEventListener('click',e=>{
   }else enqueue(()=>action(...el.dataset.act.split(':')))
 })
 document.addEventListener('change',e=>{
-  const el=e.target,{bind,price}=el.dataset
+  const el=e.target,{price}=el.dataset,bind=el.hasAttribute('data-series')?'cab.family':el.dataset.bind
   if(!bind&&price==null)return
   if(!el.checkValidity()){el.reportValidity();notify(el.validationMessage,true);render();return}
   const numeric=el.type==='number'||bind==='row.voltage'
@@ -380,12 +433,14 @@ document.addEventListener('change',e=>{
           !confirm('更改柜型将清空本柜的设备型号、电流与报价。继续吗？'))throw Error('保留原柜型')
       c.qty=1;c.specs={};c.prices={};c.current=null
     }
-    if(k==='family'&&value!==r.family){
-      if(r.cabinets.some(unit=>!lib.allowed[value].includes(unit.role)))throw Error('该系列不支持当前柜型，请先调整柜位功能或新建方案')
-      if(r.cabinets.some(u=>Object.keys(u.prices).length||Object.keys(u.specs).length)&&
-          !confirm('更改系列后，本列设备型号和单价需重新填写。继续吗？'))throw Error('保留原系列')
-      if(!q.transformer&&q.title.startsWith(r.family+' · '))q.title=value+q.title.slice(r.family.length)
-      for(const unit of r.cabinets){unit.specs={};unit.prices={}}
+    if(k==='family'&&target==='cab'){
+      setSeries([c],value)
+      if(Object.keys(c.prices).length||Object.keys(c.specs).length)notify('已保留本柜的型号与单价，请按新系列核对')
+      return
+    }
+    if(k==='family'&&target==='row'){
+      // 旧工程中未指定系列的柜位先记住原系列，避免随新增默认值改变。
+      for(const unit of r.cabinets)unit.family??=r.family
     }
     if(part)obj[k][part]=value
     else obj[k]=value

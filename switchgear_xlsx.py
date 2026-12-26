@@ -8,9 +8,9 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.properties import PageSetupProperties
 
 if __package__:
-    from .switchgear import MISSING, ROLES
+    from .switchgear import MISSING, ROLES, cabinet_family
 else:
-    from switchgear import MISSING, ROLES
+    from switchgear import MISSING, ROLES, cabinet_family
 
 
 def workbook(p, a):
@@ -59,7 +59,7 @@ def workbook(p, a):
         bars.append([s['label'],s['width'] or MISSING,s['bar'],s['area'] or MISSING,
                      row['count'] or MISSING,s['length'] or MISSING])
         for c in row['cabinets']:
-            cabinets.append([c['tag'], row['family'],row['voltage'], ROLES[c['role']], c['name'],
+            cabinets.append([c['tag'], cabinet_family(row, c),row['voltage'], ROLES[c['role']], c['name'],
                              c['qty'] if c['role']=='out' else '—', c['current'] or MISSING,
                              *(c[k] or MISSING for k in ['width','height','depth']), c['note']])
     sheet('柜列明细',['柜号','系列','系统电压 V','柜型','回路名称','出线回路数','电流 A','宽 mm','高 mm','深 mm','备注'],

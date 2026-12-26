@@ -68,7 +68,8 @@ def build(work, out, iscc):
     out.mkdir(exist_ok=True, parents=True)
     package = meta.distribution("wm-cabinet")
     version = package.version
-    numbers = tuple(map(int, version.split("."))) + (0,)
+    file_version = version + ".1"
+    numbers = tuple(map(int, file_version.split(".")))
     if len(numbers) != 4:
         raise SystemExit("需要主版本号、次版本号和修订号")
     icon = work / "cabinet.ico"
@@ -91,7 +92,7 @@ def build(work, out, iscc):
             StringStruct('ProductName', '无觅智柜 WM Cabinet 智能器件版'),
             StringStruct('ProductVersion', '{version}'),
             StringStruct('FileDescription', '无觅智柜 · 智能器件版'),
-            StringStruct('FileVersion', '{version}'),
+            StringStruct('FileVersion', '{file_version}'),
             StringStruct('OriginalFilename', 'WMCabinet.exe')
         ])]), VarFileInfo([VarStruct('Translation', [2052,1200])])])""", encoding="utf-8")
     # 只带公开发行包的资源与版本元数据，不采集开发环境中的工程或 pip 安装来源。
@@ -145,7 +146,7 @@ def build(work, out, iscc):
     for name in ("LUCIDE-LICENSE", "THREE-LICENSE"):
         shutil.copyfile(resources / "web" / "vendor" / name, notices / (name + ".txt"))
 
-    subprocess.run([str(iscc), "/Q", f"/DBuildRoot={work}", f"/DRelease={version}", f"/O{out}",
+    subprocess.run([str(iscc), "/Q", f"/DBuildRoot={work}", f"/DRelease={version}", f"/DFileVersion={file_version}", f"/O{out}",
                     str(HERE / "installer.iss")], check=True)
 
 

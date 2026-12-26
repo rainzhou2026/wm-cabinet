@@ -1,12 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {switchgearRequest} from '../web/switchgear-request.js'
+import {drawing,cabinetFamily,isDrawer} from '../web/switchgear-drawing.js'
 
 function fields(request){
   const route=switchgearRequest(request)
   assert.ok(route.startsWith('./switchgear.html?'))
   return Object.fromEntries(new URLSearchParams(route.split('?')[1]))
 }
+
+test('旧柜列追加一面抽屉柜后，图纸按柜位区分柜体系列',()=>{
+  const fixed={tag:'AA01',name:'固定',role:'out',qty:4}
+  const drawer={...fixed,tag:'AA02',family:'GCS',name:'抽屉'}
+  const row={family:'GGD',voltage:400,cabinets:[fixed,drawer]}
+  const p={title:'柜列',code:'LV-01',rows:[row]}
+  const a={summary:[{label:'低压侧'}],items:[]},lib={roles:{out:'出线柜'}}
+  assert.equal(isDrawer(fixed,cabinetFamily(row,fixed)),false)
+  assert.equal(isDrawer(drawer,cabinetFamily(row,drawer)),true)
+  for(const mode of ['primary','front']){
+    const svg=drawing(mode,p,a,lib,0,1)
+    assert.match(svg,/GGD \+ GCS · 400 V/)
+    assert.match(svg,/data-pick="0:0".*?GGD.*?data-pick="0:1".*?GCS/s)
+  }
+  assert.match(drawing('secondary',p,a,lib,0,1),/低压侧 \/ GCS · 400 V/)
+})
 
 test('配柜入口区分控制柜、低压抽屉柜和高压分段方案',()=>{
   assert.equal(switchgearRequest('单相 220 V，4 路输入，3 路输出'),null)

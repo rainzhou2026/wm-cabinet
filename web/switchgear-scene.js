@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js'
+import {cabinetFamily,isDrawer} from './switchgear-drawing.js'
 
 // 已知外形时按毫米建模，否则整列使用统一的示意比例，避免混用估值与实测尺寸。
 export function scene(node,row,selected,pick){
@@ -53,21 +54,22 @@ export function scene(node,row,selected,pick){
       box(unit,['#209871','#c7403d','#e5a424'][k],.07+k*.13,.824,.536,.06,.025,.03)
       box(unit,base,.07+k*.13,.77,.536,.05,.026,.03)
     }
-    const count=c.role==='out'&&['MNS','GCK','GCS'].includes(row.family)?Math.min(8,c.qty):1
+    const family=cabinetFamily(row,c),drawer=isDrawer(c,family)
+    const count=drawer?Math.min(8,c.qty):1
     for(let k=0;k<count;k++){
       const dh=.638/count,y=.056+dh*(k+.5)
       box(unit,i===selected?'#a6cbe7':face,0,y,.508,.96,dh-.008,.032)
       box(unit,base,.38,y,.54,.038,Math.min(dh*.5,.107),.038)
-      if(count>1)box(unit,edges,-.18,y,.536,.22,.026,.022)
+      if(drawer)box(unit,edges,-.18,y,.536,.22,.026,.022)
     }
-    if(count===1 && c.role!=='spare'){
+    if(!drawer && c.role!=='spare'){
       box(unit,base,-.04,.538,.54,.46,.13,.052)
       box(unit,'#c6d6df',-.04,.538,.576,.09,.08,.03)
       for(let k=0;k<5;k++)box(unit,edges,0,.12+k*.02,.528,.54,.006,.01)
     }
     const label=document.createElement('canvas');label.width=512;label.height=96
     const ctx=label.getContext('2d');ctx.fillStyle='white';ctx.font='600 60px Microsoft YaHei, sans-serif'
-    ctx.textAlign='center';ctx.fillText(c.tag,256,70,480)
+    ctx.textAlign='center';ctx.fillText(c.tag+'  '+family,256,70,480)
     const map=new T.CanvasTexture(label)
     map.colorSpace=T.SRGBColorSpace
     const mesh=new T.Mesh(new T.PlaneGeometry(.89,.07),new T.MeshBasicMaterial({map,transparent:true}))

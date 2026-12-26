@@ -48,7 +48,7 @@ aside,#center{min-height:0;min-width:0;display:flex;flex-direction:column}
 #tools,#editTabs{height:41px;flex:none;border-bottom:1px solid var(--line);padding-inline:10px;gap:5px}
 #tools{padding:4px 12px}
 #tools strong{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tools .type{margin-right:7px;font-weight:600}
+#tools .type{width:150px;min-height:28px;padding:3px 6px;margin-right:7px;font-weight:600;cursor:pointer}
 #tools button{padding-inline:7px;min-height:28px}
 #editTabs{gap:3px;padding-inline:7px}
 #editTabs button{padding-inline:6px;flex:1}
@@ -97,6 +97,7 @@ dialog::backdrop{background:#1327376b}
 .dialoghead{background:#293a48;color:white;padding:8px 16px;justify-content:space-between}
 .dialogbody{padding:18px 20px}
 .dialogbody p{margin-top:12px}
+.dialogbody .add-current{margin-top:10px;color:var(--blue);width:100%}
 .dialogfoot{border-top:1px solid var(--line);padding:10px 20px;justify-content:end}
 .dialogfoot .primary{padding:0 20px}
 .presets{margin-bottom:18px;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -132,6 +133,7 @@ dialog::backdrop{background:#1327376b}
   #actions{justify-content:start;gap:16px}
   footer{flex-wrap:wrap;gap:4px;line-height:2}
   #tools{gap:0;padding-inline:6px}
+  #tools .type{width:124px;margin-right:2px;font-size:12px}
   #tools button{font-size:12px;padding-inline:5px}
   .presets .ico{display:none}
   .presets button{font-size:12px}

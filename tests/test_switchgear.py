@@ -7,7 +7,7 @@ from urllib.parse import unquote
 from openpyxl import load_workbook
 
 from server import Storage
-from switchgear import FAMILIES, HIGH, analyze, new_project
+from switchgear import FAMILIES, HIGH, analyze, cabinet, new_project
 
 
 class SwitchgearTest(TestCase):
@@ -44,6 +44,54 @@ class SwitchgearTest(TestCase):
         self.assertEqual(len(issues),2)
         self.assertTrue(any('柜号重复' in i['text'] for i in issues))
         self.assertTrue(any('未标明进线' in i['text'] for i in issues))
+
+    def test_append_drawer_to_legacy_fixed_row(self):
+        p=new_project(dict(family='GGD',feeders=2))
+        row=p['rows'][0]
+        cs=row['cabinets']
+        for unit in cs:
+            unit.pop('family',None)
+        cs[0].update(prices={'body':123.45},specs={'body':'固定柜样例'})
+        self.assertEqual(analyze(p)['summary'][0]['families'],['GGD'])
+        cs.append(dict(cabinet('AA06','out'),family='GCS',qty=4,prices={'switch':10}))
+        self.store.action('switchgear-save',dict(p=p))
+        loaded=self.store.action('switchgear-load',dict(id=p['id']))
+        self.assertEqual(loaded['p'],p)
+        a=loaded['analysis']
+        self.assertEqual(a['summary'][0]['families'],['GGD','GCS'])
+        self.assertEqual(a['summary'][0]['feeders'],6)
+        self.assertEqual(a['subtotal'],'163.45')
+        self.assertEqual(a['conflicts'],0)
+        self.assertTrue(any('混合柜列' in i['text'] for i in a['issues']))
+        bodies=[i for i in a['items'] if i['part']=='body']
+        self.assertEqual([i['detail'].split()[0] for i in bodies],['GGD']*5+['GCS'])
+        self.assertEqual(bodies[0]['spec'],'固定柜样例')
+        self.assertEqual(bodies[-1]['qty'],1)
+        link=self.store.action('switchgear-xlsx',dict(p=p))['url']
+        book=load_workbook(self.store.home/unquote(link).lstrip('/'))
+        self.addCleanup(book.close)
+        self.assertEqual([c.value for c in book['柜列明细']['B'][3:]],['GGD']*5+['GCS'])
+        self.assertEqual(book['柜列明细']['F9'].value,4)
+        self.assertIn('GCS 出线柜',[c.value for c in book['清单报价']['C']])
+
+    def test_series_is_validated_for_each_cabinet_and_voltage(self):
+        p=new_project(dict(family='KYN28A-12',lowFamily='MNS',layout='box',feeders=1))
+        high,low=p['rows']
+        high['cabinets'][-1]['family']='RMU'
+        low['cabinets'][-1]['family']='GGD'
+        a=analyze(p)
+        self.assertEqual(a['conflicts'],0)
+        self.assertEqual([i['location'] for i in a['items'] if i['part']=='relay'],['AH01'])
+        for c,bad in [(high['cabinets'][0],'GCK'),(low['cabinets'][0],'RMU'),
+                      (low['cabinets'][0],'unknown'),(low['cabinets'][0],None)]:
+            original=c['family']
+            c['family']=bad
+            with self.assertRaisesRegex(ValueError,'系列'):
+                analyze(p)
+            c['family']=original
+        high['cabinets'][-1]['role']='tie'
+        with self.assertRaisesRegex(ValueError,'功能与系列不符'):
+            analyze(p)
 
     def test_box(self):
         p = new_project(dict(family='RMU',lowFamily='MNS',layout='box',feeders=4))
