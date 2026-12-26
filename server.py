@@ -20,7 +20,7 @@ if __package__:
     from .vcm_fixture import voice_sample
     from .procurement import plan
     from .configurator import configure
-    from . import hardware,label_reader,oem_store
+    from . import hardware,label_reader,oem_store,component_center
 else:
     from engine import analyze, validate
     from library import blank, sample, wired_sample, uid
@@ -29,7 +29,7 @@ else:
     from vcm_fixture import voice_sample
     from procurement import plan
     from configurator import configure
-    import hardware,label_reader,oem_store
+    import hardware,label_reader,oem_store,component_center
 
 ROOT=Path(__file__).resolve().parent
 SAFE=re.compile(r'[A-Za-z0-9_-]{1,80}')
@@ -49,6 +49,7 @@ class Storage:
     def __init__(self,home):
         self.home=home.resolve()
         self.registry=oem_store.Registry(self.home)
+        self.components=component_center.Center(self.home)
         for name in ('projects','assets','exports'):
             (self.home/name).mkdir(parents=True,exist_ok=True)
 
@@ -106,6 +107,14 @@ class Storage:
             return self._action(action,b)
 
     def _action(self,action,b):
+        if action=='parts-library':return dict(parts=self.components.library())
+        if action=='parts-lookup':return self.components.preview('model',query=b)
+        if action=='parts-search':return self.components.preview('search',query=b)
+        if action=='parts-edit':return self.components.preview('library',query=b)
+        if action=='parts-confirm':return self.components.commit(b)
+        if action=='parts-cancel':
+            with self.components.lock:self.components.pending.pop(b.get('token'),None)
+            return {}
         if action.startswith('switchgear-'):
             if __package__: from . import switchgear
             else: import switchgear
@@ -233,7 +242,19 @@ class Handler(BaseHTTPRequestHandler):
             if size<1 or size>32*1024*1024: raise ValueError('文件为空或超过 32 MB')
             data=self.rfile.read(size)
             key=urlsplit(self.path).path
-            if key=='/api/read-label':
+            if key=='/api/parts-template':
+                return self.send_data(component_center.readers.excel_template(),
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',download=True)
+            elif key=='/api/parts-asset':
+                body=json.loads(data)
+                blob=self.server.store.components.asset(body)
+                return self.send_data(blob,'image/jpeg' if body['key']=='photoFile' else 'application/octet-stream')
+            elif key.startswith('/api/parts-read/'):
+                ext=key.split('/')[-1]
+                name=unquote(self.headers.get('X-Filename',''))
+                with self.server.store.registry.bind():
+                    result=self.server.store.components.preview(ext,data,name)
+            elif key=='/api/read-label':
                 result=label_reader.read_label(data)
                 result['candidates']=self.server.store.action('ocr-candidates',result)
             elif key.startswith('/asset/') and key[7:] in ('stl','stp','step','ema','ems','png','jpg','jpeg'):
@@ -252,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 obj=json.loads(data)
                 action=key.removeprefix('/api/')
-                if action in ('identify','manual','configure','enrich'):
+                if action in ('identify','manual','configure','enrich','parts-lookup','parts-search'):
                     result=self.server.store.action(action,obj)
                 else:
                     with LOCK: result=self.server.store.action(action,obj)

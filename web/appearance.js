@@ -6,12 +6,14 @@ const sources=new Map()
 const photos=new Map()
 const missing=new Set()
 export let brandParts=[]
+export let sharedParts=[]
+export function setSharedParts(parts){sharedParts=parts}
 let products={}
 export function product(d){
   const item=products[d?.catalogId]
   return item&&['brand','order','model'].every(k=>item[k]===d[k]||(k==='order'&&d.catalogId==='mean-dr'&&!d.order))?item:null
 }
-export function allParts(p){return p.library.concat(brandParts)}
+export function allParts(p){return p.library.concat(brandParts,sharedParts)}
 async function load(src){
   const image=new Image()
   image.src=src

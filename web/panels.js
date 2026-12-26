@@ -1,7 +1,7 @@
 import {esc,icon,button as b,field as f} from './ui.js'
 import {faces,colors,pinMap} from './model.js'
 import {thumbnail} from './drawing.js'
-import {source,product} from './appearance.js'
+import {source,product,sharedParts,brandParts} from './appearance.js'
 import {catalogPanel} from './catalog.js'
 import {auditSummary,sitePanel,siteCard,deviceEvidence,wireEvidence} from './audit.js'
 export const group=(title,body,side='')=>`<section class="group"><h4>${title}${side}</h4>${body}</section>`
@@ -17,6 +17,12 @@ export function library(p,s){
   let html=''
   const match=d=>[d.tag,d.kind,d.name,d.order,d.model,d.brand,d.supplier].join(' ').toLowerCase().includes(s.query.toLowerCase())
   if(s.left==='library'){
+    const shared=sharedParts.map((d,i)=>{
+      if(!match(d))return ''
+      const n=p.library.length+brandParts.length+i
+      return `<button class="part-row shared-item" draggable="true" data-part="${n}" data-act="add:${n}" title="${esc([d.name,d.model,d.order,d.specs].filter(Boolean).join(' · '))}"><div class="preview">${thumbnail(d)}</div><div><b>${esc(d.name)}</b><small>${esc(d.model||d.order)} · ${d.w} × ${d.h} × ${d.d} mm</small></div>${icon('GripVertical',15)}</button>`
+    }).filter(Boolean)
+    if(shared.length)html+=`<details open><summary>${icon('ChevronDown',14)}我的器件 · 跨工程<small>${shared.length}</small></summary>${shared.join('')}</details>`
     const groups={'电气元件':[],'安装与走线':[],'现场设备':[],'自建器件':[]}
     p.library.forEach((d,i)=>{
       if(!match(d))return
@@ -70,7 +76,7 @@ function pinPanel(p,d,s) {
     '<p class="note">点击任意两个端子接线。跨面时可切换到柜门或现场，起点会保留。</p>'
 }
 export function deviceFields(d){
-  return grid(f(d,'tag','位号')+f(d,'face','安装面',faces))+f(d,'name','器件名称')+grid(f(d,'model','型号')+f(d,'order','订货号')+f(d,'brand','品牌')+f(d,'supplier','供货方',['甲供','厂购','现场自备']))
+  return grid(f(d,'tag','位号')+f(d,'face','安装面',faces))+f(d,'name','器件名称')+grid(f(d,'model','型号')+f(d,'order','订货号')+f(d,'brand','品牌')+f(d,'supplier','供货方',['甲供','厂购','现场自备','待核实']))
 }
 function wirePanel(p,a,w){
   const r=a.routes[w.id],pin=pinMap(p),names=Object.fromEntries([...pin].map(([id,t])=>[id,t.detail+' · '+t.t.role]))
@@ -116,7 +122,7 @@ export function inspector(p,a,s){
       `<div class="row align">${b('align:left','AlignStartVertical','左对齐')}${b('align:x','AlignCenterVertical','水平居中')}${b('align:y','AlignCenterHorizontal','垂直居中')}</div>`,'<small>mm</small>')+
     (d.pins.length?group('接点核对',b('connections','Cable','查看器件接线图','','outline wide'),'<small>已接 '+d.pins.filter(t=>wires.some(w=>[w.from,w.to].includes(t.id))).length+' / '+d.pins.length+'</small>'):d.catalogId?group('接点核对',b('pins:'+d.id,'Plus','按手册录入接点','','outline wide'),'<small>尚未建端子</small>'):'')+
     group('关联导线',wires.length?wires.map(w=>`<button class="connection" data-act="select:${w.id}"><i style="background:${colors[w.color]||'#567383'}"></i><b>${esc(w.no)}</b><span>${esc(w.signal)}</span>${icon('ChevronRight',14)}</button>`).join(''):'<small>暂无连接</small>',b('pins:'+d.id,'','端子 '+d.pins.length,'','link'))+
-    group('器件信息',deviceFields(d)+grid(f(d,'mount','安装方式')+f(d,'circuit','所属回路'))+f(d,'source','资料来源')+(match||boundary?'':f(d,'confirmed','器件及端子资料已核对','check')),b('replace','Replace','替换','','link'))+
+    group('器件信息',deviceFields(d)+grid(f(d,'mount','安装方式')+f(d,'circuit','所属回路'))+(d.specs!==undefined?f(d,'specs','技术参数'):'')+f(d,'source','资料来源')+(match||boundary?'':f(d,'confirmed','器件及端子资料已核对','check')),b('replace','Replace','替换','','link'))+
     group('安装与模型',b('photo','Eye','查看或更换器件照片','','outline wide')+fact(pattern?'完整长槽':'孔位',(pattern?.slots.length??d.holes.length)+' 个')+fact('三维',d.modelFile?.endsWith('.stl')?'STL':'包络占位')+b('geometry','Ruler','孔位、开孔与宏','','outline wide')+b('collect','Library','存入工程器件库','','wide')+b('delete','Trash2','移除器件','','danger wide'))
 }
 function table(cols,rows){

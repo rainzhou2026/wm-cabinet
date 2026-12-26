@@ -117,6 +117,8 @@ def validate(p):
             numeric(d,'x','y')
             if 'catalogId' in d:
                 string(d,'catalogId')
+            if 'specs' in d:
+                string(d,'specs')
             if d.get('photoFile','') != '' and not re.fullmatch(r'assets/[a-f0-9]{32}\.(?:png|jpe?g)',d['photoFile']):
                 raise ValueError('请从器件属性关联有效的本地照片')
             for key in ('modelFile','macro','macro3d'):

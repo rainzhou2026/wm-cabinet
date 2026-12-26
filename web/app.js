@@ -1,6 +1,6 @@
 import {drawingTools,drawingLayers} from './draft-tools.js'
 import {$,$$,esc,icon,button as b,field as f,options,read,readFields,setKey,toast,api,upload} from './ui.js'
-import {source,onMissingPhoto,allParts,brandParts,product,enrichModels} from './appearance.js'
+import {source,onMissingPhoto,allParts,brandParts,product,enrichModels,setSharedParts} from './appearance.js'
 import {productView,partDetail} from './catalog.js'
 import {showConnections} from './connections.js'
 import {openProcurement} from './procurement.js'
@@ -11,6 +11,7 @@ import {draw,defs} from './drawing.js'
 import {uid,faces,colors,size,pinMap,nextNo,clonePart,replacePart,wire,template} from './model.js'
 import {library,inspector,projectFields,deviceFields,grid,sheet} from './panels.js'
 import {editSite} from './audit.js'
+import {openImportCenter} from './import-center.js'
 
 const s={view:innerWidth>=1220?'both':'2d',left:brandParts.length?'catalog':'library',brand:'',category:'',right:'props',query:'',face:'panel',tool:'select',start:'',id:'',snap:true,layers:drawingLayers(),zoom:1,dx:0,dy:0,drawer:''}
 let p,a,stamp,dirty,scene,drag,opening3d,busy=false,epoch=0,undo=[],redo=[]
@@ -56,7 +57,7 @@ async function switchProject(action) {
 }
 function renderHead(){
   const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl+'
-  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.4.0 工程互联版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
+  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.5.0 智能器件版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
     <button class="project" data-act="projects"><span>${esc(p.title)}</span><b>${esc(p.revision)}</b>${icon('ChevronDown',14)}</button><span class="status">${p.status}</span>
     <div class="space"></div><small class="save-state">${icon(dirty?'HardDrive':'CircleCheck',14)} ${dirty?'已暂存':stamp?'已保存':'本地工程'}</small>
     ${b('training','Cable','电气实训','','border')}
@@ -74,7 +75,7 @@ function renderLib(){
   $('#libtabs').innerHTML=act('left',s.left,'catalog','','品牌库')+act('left',s.left,'library','','器件库')+act('left',s.left,'tree','','工程树')
   $('#searchbar').innerHTML=`${icon('Search',16)}<input type="search" value="${esc(s.query)}" placeholder="${s.left==='tree'?'查找位号、线号':'搜索品牌、型号、名称'}" aria-label="搜索器件">`
   $('#lib').innerHTML=library(p,s)
-  $('#libfoot').innerHTML=b('custom','Plus','自定义器件','','outline')+b('part-import','Import','','导入器件 JSON','outline')
+  $('#libfoot').innerHTML=b('import-center','ScanLine','智能元器件导入中心','','primary')+b('custom','Plus','自定义器件','','outline')+b('part-import','Import','','导入器件 JSON','outline')
 }
 function renderRight(reset=false){
   const node=$('#inspector'),y=reset?0:node.scrollTop
@@ -528,6 +529,11 @@ async function handle(action){
   }
   switch(key){
     case 'close':dialog.close();return
+    case 'import-center':return openImportCenter(dialog,(parts,show)=>{
+      setSharedParts(parts)
+      if(show){s.left='library';s.query=''}
+      renderLib()
+    })
     case 'new':return newProject()
     case 'training':return openTraining(p,a)
     case 'switchgear':window.open('./switchgear.html','_blank','noopener');return
@@ -855,6 +861,7 @@ document.addEventListener('keydown',e=>{
 })
 new ResizeObserver(repaint).observe(canvas)
 async function start(){
+  try{setSharedParts((await api('parts-library')).parts)}catch(err){warn(err)}
   const raw=localStorage.getItem(draftKey)
   if(raw)try{
     const data=JSON.parse(raw)

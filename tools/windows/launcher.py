@@ -85,7 +85,7 @@ def start_window(root, event):
     header.pack(fill="x")
     label(header, APP, 16, "white", True).pack(side="left")
     label(header, " WM Cabinet", 11, "#bfd6e9").pack(side="left")
-    label(header, "V" + version("wm-cabinet") + "  工程互联版", 10, "#c8e6fe").pack(side="right")
+    label(header, "V" + version("wm-cabinet") + "  智能器件版", 10, "#c8e6fe").pack(side="right")
     main = tk.Frame(root, bg="white", padx=20, pady=18)
     main.pack(fill="both")
     row = tk.Frame(main, bg="white")
@@ -117,7 +117,8 @@ def start_window(root, event):
     thread = Thread(target=http.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
     thread.start()
     try:
-        root.after(100, launch)
+        if "--no-browser" not in sys.argv:
+            root.after(100, launch)
         root.after(300, poll)
         root.mainloop()
     finally:

@@ -2,3 +2,9 @@ openpyxl==3.1.5
 reportlab==4.4.10
 pypdf==6.21.4
 certifi==2026.10.19
+defusedxml==0.7.1
+ezdxf==1.4.5
+pypdfium2==5.16.0
+xlrd==2.0.2
+cadquery-ocp-novtk==7.9.3.1.1
+winsdk==1.0.0b10; sys_platform == "win32"
