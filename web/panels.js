@@ -41,9 +41,36 @@ export function library(p,s){
   }
   return html||'<div class="empty">没有匹配的对象</div>'
 }
+export function surfaceFields(p,fresh=false){
+  const required={min:1,required:true}
+  const mode=p.door.mode||'single'
+  return group('安装板 · mm',grid(num(p,'panel.w','安装板宽',required)+num(p,'panel.h','安装板高',required)))+
+    group('柜门与柜深 · mm',`<div class="door-settings">${
+      grid(f({door:{mode}},'door.mode','开门方式',{single:'单开门',double:'双开门'})+
+      num(p,'depth','柜深',required)+num(p,'door.w','柜门总宽',required)+num(p,'door.h','柜门高度',required))}
+      <div class="door-pair" ${mode==='double'?'':'hidden'}>
+        ${grid(num(p,'door.split','左门宽',{min:.01,hint:'留空均分'})+'<label class="field"><span>右门宽</span><output class="door-width"></output></label>')}
+        <div class="door-preview"><span>左门</span><span>右门</span></div>
+      </div><p class="note">门和安装板尺寸独立，关门时按中心对齐。双开门按闭合正视图定位，左上角为原点。</p></div>`)+
+    (fresh?'':group('过门与进线 · mm',grid(many(p,[['hinge.length','跨接长度'],['hinge.y','过门点 Y']],num))+
+      `<div class="door-right" ${mode==='double'?'':'hidden'}>${grid(num(p,'hinge.rightLength','右门跨接长度',{hint:'同左门'})+num(p,'hinge.rightY','右门过门点 Y',{hint:'同左门'}))}</div>`+
+      grid(many(p,[['entry.x','进线口 X'],['entry.y','进线口 Y']],num))))
+}
+export function refreshDoorFields(host){
+  const get=k=>host.querySelector('[data-key="door.'+k+'"]')
+  if(!get('mode'))return
+  const pair=get('mode').value==='double',w=get('w').valueAsNumber
+  const split=get('split'),left=split.value===''?w/2:split.valueAsNumber
+  host.querySelectorAll('.door-pair,.door-right').forEach(n=>n.hidden=!pair)
+  const valid=w>left&&left>0
+  split.setCustomValidity(pair&&!valid?'左门宽须小于柜门总宽且大于零':'')
+  host.querySelector('.door-width').textContent=valid?String(+(w-left).toFixed(3)):'请检查总宽'
+  split.placeholder=valid?'均分 '+ +(w/2).toFixed(3):'留空均分'
+  host.querySelector('.door-preview').style.gridTemplateColumns=valid?left+'fr '+(w-left)+'fr':'1fr 1fr'
+}
 export function projectFields(p){
   return group('工程信息',f(p,'title','工程名称')+grid(f(p,'number','项目号')+f(p,'cabinet','柜号'))+grid(f(p,'date','编制日期','date')+f(p,'reviewer','电气负责人')))+
-    group('安装面 · mm',grid(many(p,[['panel.w','板宽'],['panel.h','板高'],['door.w','门宽'],['door.h','门高'],['depth','柜深'],['hinge.length','跨接长度'],['hinge.y','过门点 Y'],['entry.x','进线口 X'],['entry.y','进线口 Y']],num)))+
+    surfaceFields(p)+
     group('回路规则',(p.rules.connections?'<small>按选型时记录的实际器件和端子对检查回路</small>':grid(f(p,'rules.models.0','端子排型号')+f(p,'rules.models.1','指示灯型号')))+f(p,'rules.numbering','线号规则',['独立编号','同电位共号']))
 }
 function issuePanel(p,a) {
@@ -69,10 +96,12 @@ function issuePanel(p,a) {
 function pinPanel(p,d,s) {
   const map=pinMap(p)
   const used=d.pins.filter(t=>p.wires.some(w=>[w.from,w.to].includes(t.id))).length
-  return group('端子与接点',b('pinrow','Plus','批量录入一排端子','','outline wide')+(d.pins.length?b('connections','Cable','查看接线图 · 已接 '+used+' / '+d.pins.length,'','outline wide'):'')+d.pins.map((t,i)=>{
+  return group('端子与接点',b('editpin:new','Plus','在器件图上添加端子','','primary wide')+
+    b('pinrow','Plus','批量录入一排端子','','outline wide')+
+    (d.pins.length?b('place-pins','Move','拖动端子位置','','outline wide')+b('connections','Cable','查看接线图 · 已接 '+used+' / '+d.pins.length,'','outline wide'):'')+d.pins.map((t,i)=>{
     const ws=p.wires.filter(w=>w.from===t.id||w.to===t.id)
     return `<div class="pinrow"><button class="pinbtn ${s.start===t.id?'on':''}" data-act="pin:${t.id}">${icon('CircleDot')}<b>${esc(t.no)}</b> ${esc(t.role||'未指定角色')}</button>${b('editpin:'+i,'Pencil','','编辑端子')}<small>${esc(t.layer)} 层 · ${esc(t.side)} · ${ws.length} / ${esc(t.capacity??'?')}</small>${ws.map(w=>b('select:'+w.id,'Cable',w.no+' → '+(map.get(w.from===t.id?w.to:w.from)?.label||'缺失'),'','link')).join('')}</div>`
-  }).join('')+b('editpin:new','Plus','添加端子','','outline wide'))+
+  }).join(''))+
     '<p class="note">点击任意两个端子接线。跨面时可切换到柜门或现场，起点会保留。</p>'
 }
 export function deviceFields(d){

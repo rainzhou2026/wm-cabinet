@@ -103,6 +103,11 @@ export function cablePaths(project,routes) {
     const diameter=Math.min(wireDiameter(wire),terminalLimit(start),terminalLimit(end))
     const ducts=route.path.map(id=>parts.get(id))
     const depth=face=>Math.max(0,...ducts.filter(d=>d?.face===face).map(d=>d.d))+1.5+diameter/2
+    if(route.points.some(pt=>pt.leaf)){
+      // 双开门导线可有「左门、安装板、右门」三段，按路径原序保留每段所在门扇。
+      paths.set(wire.id,{points:route.points.map(pt=>({...pt,z:depth(pt.face)})),diameter})
+      continue
+    }
     const panel=(route.front?.length ? route.front : route.points.filter(p=>p.face==='panel')).map(p=>({...p,z:depth('panel')}))
     const door=route.points.filter(p=>p.face==='door').map(p=>({...p,z:depth('door')}))
     const reverse=route.points[0].face==='door'

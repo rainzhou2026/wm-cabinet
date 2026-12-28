@@ -33,6 +33,37 @@ class SwitchgearTest(TestCase):
                 self.assertEqual(a['missing'],len(a['items']))
                 self.assertTrue(all(i['amount'] is None for i in a['items']))
 
+    def test_feed_prices_and_extra_parts(self):
+        p=new_project(dict(family='GCS',feeders=1))
+        c=next(c for c in p['rows'][0]['cabinets'] if c['role']=='out')
+        c.update(qty=2,prices=dict(body=500,switch=99),
+                 feeds=[dict(name='一路',current=30,specs=dict(switch='TEST-A'),prices=dict(switch=100.2)),
+                        dict(name='二路',current=40,specs=dict(switch='TEST-B'),prices=dict(switch=62.3))],
+                 extras=[dict(name='信号灯',model='TEST-C',order='001',brand='测试',qty=2,unit='件',price=6)])
+        a=analyze(p)
+        self.assertEqual(a['subtotal'],'674.50')
+        self.assertEqual([it['spec'] for it in a['items'] if it['feed'] is not None and it['part']=='switch'],
+                         ['TEST-A','TEST-B'])
+        self.assertEqual([it['amount'] for it in a['items'] if it['extra']==0],['12.00'])
+        link=self.store.action('switchgear-xlsx',dict(p=p))['url']
+        book=load_workbook(self.store.home/unquote(link).lstrip('/'))
+        self.assertEqual(book['出线回路']['F5'].value,'TEST-B')
+        self.assertEqual(book['出线回路']['D4'].value,'一路')
+        self.assertEqual(book['出线回路'].max_row,5)
+        book.close()
+        c['qty']=1
+        with self.assertRaisesRegex(ValueError,'数量一致'):
+            analyze(p)
+
+    def test_protection_selection_is_specific_to_cabinet(self):
+        p=new_project(dict(family='KYN28A-12',feeders=1))
+        c=next(c for c in p['rows'][0]['cabinets'] if c['role']=='out')
+        c['feeds']=[dict(name='测试',current=100,specs=dict(relay='TEST-R'),prices=dict(relay=20))]
+        self.assertTrue(any(it['spec']=='TEST-R' and it['feed']==0 for it in analyze(p)['items']))
+        c['family']='RMU'
+        with self.assertRaisesRegex(ValueError,'柜型不符'):
+            analyze(p)
+
     def test_split_and_invalid_order(self):
         p = new_project(dict(family='KYN28A-12',layout='split',feeders=3))
         cs = p['rows'][0]['cabinets']

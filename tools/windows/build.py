@@ -2,7 +2,7 @@
 
 在装有 Inno Setup 6 的 Windows x64 上使用独立的 Python 3.12 虚拟环境。
 例如在仓库根目录执行
-    python -m pip install pyinstaller==6.22.3 dist/wm_cabinet-0.5.0-py3-none-any.whl
+    python -m pip install pyinstaller==6.22.3 dist/wm_cabinet-0.5.1-py3-none-any.whl
     python tools/windows/build.py --work ../work/windows-v050 --out ../deliverables
 未安装中文翻译时，可提前将 ChineseSimplified.isl 放到 --work 目录。
 """
@@ -68,7 +68,7 @@ def build(work, out, iscc):
     out.mkdir(exist_ok=True, parents=True)
     package = meta.distribution("wm-cabinet")
     version = package.version
-    file_version = version + ".1"
+    file_version = version + ".0"
     numbers = tuple(map(int, file_version.split(".")))
     if len(numbers) != 4:
         raise SystemExit("需要主版本号、次版本号和修订号")
@@ -119,7 +119,7 @@ def build(work, out, iscc):
     resources = app / "_internal" / "wm_cabinet"
     for part in ("web/index.html", "web/switchgear.html", "web/vendor/three.module.min.js",
                  "web/training.js", "web/training-model.js", "web/training.css",
-                 "web/import-center.js", "web/import-center.css",
+                 "web/import-center.js", "web/import-center.css", "web/pin-map.js", "web/switchgear-parts.js",
                  "recipes/servo-parts.json", "web/parts.png", "profiles/trusted-hosts.txt",
                  "eplan/Adapter.cs", "eplan/build_eplan29.ps1", "eplan/Probe.ps1", "standards/models.json"):
         if not (resources / part).is_file():

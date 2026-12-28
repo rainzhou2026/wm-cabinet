@@ -7,11 +7,11 @@ import time
 from pathlib import Path
 
 if __package__:
-    from . import appearance,hardware,manual_lookup,oem_store,component_readers as readers
+    from . import appearance,hardware,manual_lookup,oem_store,oem_data,component_readers as readers
     from .component_readers import clean,numeric
     from .library import uid,device
 else:
-    import appearance,hardware,manual_lookup,oem_store,component_readers as readers
+    import appearance,hardware,manual_lookup,oem_store,oem_data,component_readers as readers
     from component_readers import clean,numeric
     from library import uid,device
 
@@ -37,8 +37,51 @@ def _known(model):
     return part
 
 
+def _plc_matches(query,brand=''):
+    """仅匹配本地西门子 CPU 档案。系列名可列出候选，不能据此替用户确定订货号。"""
+    def norm(s):
+        return re.sub(r'[\s./_-]+','',hardware.clean(s))
+    value=norm(query)
+    if brand and not re.search('SIEMENS|西门子',norm(brand)):return []
+    if not re.search(r'西门子|SIEMENS|SIMATIC|6ES7|S7\d|(?:CPU)?1[25]\d\d|LOGO',value+norm(brand)):
+        return []
+    key=re.sub(r'西门子|SIEMENS|SIMATIC|PLC|可编程控制器','',value)
+    matches=[]
+    records=[(k,v) for k,v in appearance.catalog().items()
+             if 'SIEMENS' in norm(v['brand']) and re.search(r'CPU|LOGO',v['model'],re.I)]
+    found={v['order'] for _,v in records}
+    records.extend((None,v) for v in oem_data.profiles().values()
+                   if v.get('profile')=='plc' and v['order'] not in found and 'SIEMENS' in norm(v['brand']))
+    for catalog_id,item in records:
+        model,order=item['model'],item['order']
+        labels=[norm(v) for v in (model,order,*item.get('aliases',[])) if v]
+        if key and not any(key in label or key in label.replace('CPU','') for label in labels):continue
+        if catalog_id:
+            row=_known(order or model)
+        else:
+            w,h,d=item['size']
+            pins=[]
+            for y,names,positions in item['rows']:
+                for i,label in enumerate(names):
+                    no,role=label.split('/',1)
+                    x=positions[i] if positions else (i+.5)/len(names)
+                    pins.append(dict(no=no,role=role,layer='1',side='内侧',direction='上' if y<.5 else '下',
+                                     x=round(x*w,3),y=round(y*h,3),source='本机资料，端子位置示意'))
+            row=dict(brand=item['brand'],model=model,order=order,name=item['name'],mount=item['mount'],
+                     w=w,h=h,d=d,pins=pins,source=item.get('doc') or item.get('dimensionSource','本机资料'))
+        if not row:continue
+        row.update(provider='西门子 PLC · 本机档案',kind='board',tag='A1',
+                   note='请核对完整型号与电源、输出类型。端子位置为示意。' if row.get('pins') else
+                        '仅有外形资料，端子和订货号请对照实物补充。')
+        matches.append(row)
+    return sorted(matches,key=lambda v:v['model'])
+
+
 def _lookup(brand,code):
     if not code:raise ValueError('请输入完整型号或订货号')
+    plc=_plc_matches(code,brand)
+    if len(plc)==1:return plc[0]
+    if plc:raise ValueError('该系列有多个型号，请用搜索结果选择具体 CPU')
     known=_known(code)
     if known:
         if brand and brand.casefold() not in known['brand'].casefold():
@@ -46,6 +89,8 @@ def _lookup(brand,code):
         return known
     row=dict(brand=brand,model=code,source='型号检索')
     canonical=hardware._lookup_code(code)
+    if re.fullmatch(r'6ES7[A-Z0-9-]{5,24}',canonical):
+        row.update(brand=brand or '西门子 Siemens',order=canonical,kind='board',tag='A1')
     if __package__:from .component_search import manufacturer
     else:from component_search import manufacturer
     try:
@@ -78,6 +123,8 @@ def _lookup(brand,code):
     row['evidence']=ref.get('evidence','')
     if ref.get('verified'):
         row.update(brand=ref['brand'] or brand,name=ref['title'],specs=clean(ref.get('facts') or '',600))
+        if row.get('order','').startswith('6ES7'):
+            row.update({k:ref['facts'][k] for k in 'whd' if k in ref['facts']})
     else:row['note']=row.get('note') or '暂无完整匹配，保留输入内容供手动核对。'
     return row
 
@@ -133,7 +180,10 @@ def _part(source,entry):
     values['name']=values['name'] or values['model'] or values['order']
     kind=values['kind'] if values['kind'] in KINDS else 'custom'
     dims=[numeric(entry.get(k,source.get(k))) for k in 'whd']
-    if any(not n for n in dims):raise ValueError('请补齐宽、高、深，单位为 mm，最小值 0.01')
+    if any(not n for n in dims):
+        if entry.get('pendingSize') is True and not source.get('pins') and not source.get('assets'):
+            return dict(values,id=uid(),user=True,kind=kind,pendingSize=True,w=dims[0],h=dims[1],d=dims[2])
+        raise ValueError('请补齐宽、高、深，单位为 mm，最小值 0.01')
     w,h,d=dims
     part=device(kind,values['tag'] or KINDS[kind]+'1',values['name'],40,40,w,h,d)
     values['kind']=kind
@@ -142,6 +192,14 @@ def _part(source,entry):
     values['supplier']=values['supplier'] or '待核实'
     part.update(values,user=True,confirmed=False,source=values['source'] or '自建器件，待核实')
     part['pins']=_pin_data(source,part.pop('terminals'),w,h)
+    points=entry.get('pinLocations')
+    if points is not None:
+        if not isinstance(points,list) or len(points)!=len(part['pins']):raise ValueError('端子数量不符，请重新定位')
+        for pin,pt in zip(part['pins'],points):
+            if not isinstance(pt,dict) or pt.get('no')!=pin['no'] or not all(
+                    type(pt.get(k)) in (int,float) and 0<=pt[k]<=limit for k,limit in [('x',w),('y',h)]):
+                raise ValueError('端子标识或位置无效，请重新定位')
+            pin.update(x=pt['x'],y=pt['y'])
     indices=entry.get('holeIds',[])
     part['holes']=[v for i,v in enumerate(source.get('holes',[])) if i in indices]
     if any(hole['x']>w or hole['y']>h for hole in part['holes']):
@@ -183,8 +241,14 @@ class Center:
             elif ext=='search':
                 if __package__:from .component_search import search
                 else:from component_search import search
-                hits,message=search(query.get('model'),clean(query.get('brand'),80))
-                rows=[]
+                model=clean(query.get('model'),80)
+                brand=clean(query.get('brand'),80)
+                rows=_plc_matches(model,brand)
+                if rows:
+                    hits=[]
+                    message='已匹配本机西门子档案，按完整型号选取。'
+                else:
+                    hits,message=search(model,brand)
                 for hit in hits:
                     if hit['provider']=='本机资料库':
                         hit={**_known(hit.get('order') or hit['model']),**hit}
@@ -202,7 +266,10 @@ class Center:
             row['source']=row.get('source') or filename
             if ext in ('edz','xlsx','xls'):row['source']=filename+' · '+row['source']
             row['terminals']=row.get('terminals') or _pin_names(row.get('pins',[]))
-            entry={k:row[k] for k in (*EDITABLE,'note','outline','evidence','choices','editing','holes','provider') if k in row}
+            entry={k:row[k] for k in (*EDITABLE,'note','outline','evidence','choices','editing','holes','provider','pendingSize') if k in row}
+            entry['pinCount']=len(row.get('pins',[]))
+            if entry['pinCount']:
+                entry['initialPins']=[{k:t[k] for k in ('no','x','y')} for t in row['pins']]
             entry['assets']=[k for k in ATTACHMENTS if k in row.get('assets',{}) or row.get(k)]
             entry['idx']=i
             public.append(entry)
@@ -248,7 +315,8 @@ class Center:
                 old_id=existing.get(key)
                 if source.get('editing'):
                     part['id']=source['id']
-                    if not any(p=={k:v for k,v in source.items() if k not in ('editing','terminals')} for p in parts):
+                    saved_fields=('editing',) if source.get('pendingSize') else ('editing','terminals')
+                    if not any(p=={k:v for k,v in source.items() if k not in saved_fields} for p in parts):
                         raise ValueError('该器件已由另一窗口修改，请重新打开')
                     if old_id and old_id!=part['id']:raise ValueError('型号与库中另一个器件重复')
                 elif old_id:

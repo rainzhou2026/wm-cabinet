@@ -176,7 +176,27 @@ def validate(p):
             for key in ('width', 'depth', 'height'):
                 _number(c[key], '柜体尺寸', 10000, 1)
             _number(c['current'], '回路额定电流', 100000, 2)
-            _item_fields(c, equipment(series,c['role']))
+            keys=equipment(series,c['role'])
+            _item_fields(c,keys)
+            if 'feeds' in c:
+                feeds=c['feeds']
+                if c['role']!='out' or not isinstance(feeds,list) or len(feeds)!=c['qty']:
+                    raise ValueError('逐路选型须与出线回路数量一致')
+                for feed in feeds:
+                    _text(feed['name'],'出线回路名称',40,True)
+                    _number(feed['current'],'回路电流',100000,2)
+                    _item_fields(feed,keys[1:])
+            extras=c.get('extras',[])
+            if not isinstance(extras,list) or len(extras)>100:
+                raise ValueError('每面柜最多可补充 100 项器件')
+            for part in extras:
+                _text(part['name'],'补充器件名称',80,True)
+                _text(part['model'],'补充器件型号',165)
+                _text(part['brand'],'补充器件品牌',165)
+                _text(part['order'],'补充器件订货号',165)
+                _text(part['unit'],'计量单位',8,True)
+                _number(part['qty'],'器件数量',100000,optional=False)
+                _number(part['price'],'器件单价',999999999,2,zero=True)
 
 
 def analyze(p):
@@ -187,15 +207,16 @@ def analyze(p):
     def issue(text, row=None, cabinet=None, conflict=False):
         issues.append(dict(text=text, row=row, cabinet=cabinet, conflict=conflict))
 
-    def add(owner, part, qty, unit, location, ri=None, ci=None, detail=''):
+    def add(owner, part, qty, unit, location, ri=None, ci=None, detail='',feed=None,extra=None):
         nonlocal subtotal
-        price = owner['prices'].get(part)
-        spec = owner.get('specs', {}).get(part, '').strip()
+        price = owner['prices'].get(part) if extra is None else owner['price']
+        spec = owner.get('specs', {}).get(part, '').strip() if extra is None else owner['model']
         amount = None
         if price is not None and qty is not None:
             amount = (Decimal(str(price))*Decimal(str(qty))).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)
             subtotal += amount
-        items.append(dict(part=part, name=PARTS[part], spec=spec, detail=detail, qty=qty, unit=unit,
+        items.append(dict(part=part, name=PARTS[part] if extra is None else owner['name'],
+                          spec=spec, detail=detail, qty=qty, unit=unit,feed=feed,extra=extra,
                           price=price, amount=str(amount) if amount is not None else None,
                           location=location, row=ri, cabinet=ci))
 
@@ -234,17 +255,31 @@ def analyze(p):
                     issue('同段多路进线，需复核并列条件和闭锁方案',i,start)
                 sources, start = 0, j+1
             parts = equipment(series,role)
-            pending = [PARTS[k] for k in parts if k!='body' and not c['specs'].get(k,'').strip()]
-            if not c['current'] and role not in ('spare','pt'):
+            feeds=c.get('feeds')
+            pending = [PARTS[k] for k in parts if not feeds and k!='body' and not c['specs'].get(k,'').strip()]
+            if not feeds and not c['current'] and role not in ('spare','pt'):
                 pending.append('回路额定电流')
             if not all(c[k] for k in ('width','height','depth')):
                 pending.append('外形尺寸')
             if pending:
                 issue('待确认 · '+'、'.join(pending),i,j)
-            for k in parts:
+            for k in (['body'] if feeds else parts):
                 unit = '面' if k=='body' else '组' if k in ('ct','vt') else '套' if k in ('cap','meter') else '台'
                 detail = series+' '+ROLES[role] if k=='body' else (f"{c['current']} A / 回路" if c['current'] else '')
                 add(c, k, 1 if k=='body' else c['qty'], unit,tag,i,j,detail)
+            for n,feed in enumerate(feeds or []):
+                location=f'{tag} / {n+1:02d}'
+                detail=feed['name']+' · '+(f"{feed['current']} A" if feed['current'] else '电流待确认')
+                needs=[PARTS[k] for k in parts[1:] if not feed['specs'].get(k,'').strip()]
+                if not feed['current']:needs.append('回路电流')
+                if needs:issue(f"第 {n+1} 路 {feed['name']} 待确认 · "+'、'.join(needs),i,j)
+                for k in parts[1:]:
+                    add(feed,k,1,'组' if k=='ct' else '台',location,i,j,detail,feed=n)
+            for n,extra in enumerate(c.get('extras',[])):
+                detail=' · '.join(s for s in (extra['brand'],extra['order']) if s)
+                add(extra,'extra',extra['qty'],extra['unit'],tag,i,j,detail,extra=n)
+                if not extra['model'] and not extra['order']:
+                    issue(extra['name']+' 型号或订货号待确认',i,j)
         add(row,'bar',length,'m',label,i,detail=bar)
         if any(c['role']=='tie' for c in cs):
             issue('分段母联需核对进线与母联的操作条件、联锁和断开点，母排仅按通长估算',i)

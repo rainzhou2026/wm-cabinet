@@ -8,8 +8,9 @@ import {openConfigurator} from './configurator.js'
 import {openFront} from './front.js'
 import {openTraining} from './training.js'
 import {draw,defs} from './drawing.js'
-import {uid,faces,colors,size,pinMap,nextNo,clonePart,replacePart,wire,template} from './model.js'
-import {library,inspector,projectFields,deviceFields,grid,sheet} from './panels.js'
+import {uid,faces,colors,size,pinMap,pinLocal,nextNo,clonePart,replacePart,wire,template} from './model.js'
+import {pinMapEditor} from './pin-map.js'
+import {library,inspector,projectFields,surfaceFields,refreshDoorFields,deviceFields,grid,sheet} from './panels.js'
 import {editSite} from './audit.js'
 import {openImportCenter} from './import-center.js'
 
@@ -57,7 +58,7 @@ async function switchProject(action) {
 }
 function renderHead(){
   const mod=navigator.platform.includes('Mac')?'⌘':'Ctrl+'
-  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.5.0 智能器件版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
+  $('#head').innerHTML=`<div class="brand" title="无觅智柜 V0.5.1 智能器件版"><img src="mark.svg" alt="">无觅智柜</div>${sep}
     <button class="project" data-act="projects"><span>${esc(p.title)}</span><b>${esc(p.revision)}</b>${icon('ChevronDown',14)}</button><span class="status">${p.status}</span>
     <div class="space"></div><small class="save-state">${icon(dirty?'HardDrive':'CircleCheck',14)} ${dirty?'已暂存':stamp?'已保存':'本地工程'}</small>
     ${b('training','Cable','电气实训','','border')}
@@ -90,7 +91,8 @@ function repaint(){
   $('#zoom').innerHTML=b('minus','Minus','','缩小')+b('fit','',Math.round(s.zoom*100)+'%','复位视图')+b('plus','Plus','','放大')+sep+b('focus','Scan','','定位选中对象 F')
   $('#surfaces').innerHTML=Object.entries(faces).map(([key,label])=>act('face',s.face,key,'',label)).join('')
   editorTools.refresh()
-  $('#hint').textContent=s.tool==='wire'?(s.start?(pinMap(p).get(s.start)?.label||'')+' → 请选择终点':'请选择起点端子')+' · Esc 退出':''
+  $('#hint').textContent=s.tool==='wire'?(s.start?(pinMap(p).get(s.start)?.label||'')+' → 请选择终点':'请选择起点端子')+' · Esc 退出':
+    s.right==='pins'&&device()&&device().pins.length?'拖动端子调整位置 · 单击开始接线':''
 }
 function update3D(){
   if(s.view==='2d')return
@@ -110,6 +112,7 @@ function renderSheet(){
 function render(reset=false){
   if(!p)return
   renderHead();renderLib();renderRight(reset);renderSheet()
+  refreshDoorFields($('#inspector'))
   $('#views').className='mode-'+s.view
   repaint();update3D()
   $('#footer').innerHTML=`<span class="online"></span>本地工作区 ${sep} ${esc(p.number)} / ${esc(p.cabinet)} ${sep} ${p.devices.length} 个器件　${p.wires.length} 根导线<div class="space"></div><span id="coords"></span>${sep}${icon('Ruler',14)} mm ${sep}${s.snap?'吸附 5 mm':'自由移动'}${sep}<span>EPLAN 2.9 SP1 (x64)</span>`
@@ -185,17 +188,19 @@ function modal(title,body,submit,ok='确定',init){
     finally{busy=false}
   }
   if(!dialog.open)dialog.showModal()
+  refreshDoorFields(dialog)
   init?.()
 }
 function changeObject(obj,fields){
   for(const [key,val] of Object.entries(fields))setKey(obj,key,val)
 }
 function newProject(){
-  const obj={title:'未命名工程',number:'NEW-001',cabinet:'C01',panel:{w:600,h:700},door:{w:600,h:700},depth:260}
-  modal('新建空白工程',f(obj,'title','工程名称')+grid(f(obj,'number','项目号')+f(obj,'cabinet','柜号')+['panel.w','panel.h','door.w','door.h','depth'].map((key,i)=>f(obj,key,['板宽','板高','门宽','门高','柜深'][i]+' mm','number',{required:true,min:1})).join('')),async fields=>{
+  const obj={title:'未命名工程',number:'NEW-001',cabinet:'C01',panel:{w:600,h:700},door:{w:640,h:740},depth:260}
+  modal('新建空白工程',f(obj,'title','工程名称')+grid(f(obj,'number','项目号')+f(obj,'cabinet','柜号'))+
+    '<p>以下为示例尺寸，可按实际柜体分别修改。</p>'+surfaceFields(obj,true),async fields=>{
     const data=await api('new')
     changeObject(data.p,fields)
-    data.p.entry={x:Math.round(data.p.panel.w*.7),y:Math.max(0,data.p.panel.h-20)}
+    data.p.entry={x:Math.min(data.p.panel.w,Math.round(data.p.panel.w*.7)),y:Math.max(0,data.p.panel.h-20)}
     data.p.hinge={y:Math.round(Math.min(data.p.panel.h,data.p.door.h)*.78),length:data.p.depth}
     data.analysis=await api('analyze',{p:data.p})
     await switchProject(()=>data)
@@ -302,13 +307,27 @@ function addPinRow(){
 function editPin(i){
   const d=device(),fresh=i==='new'
   const pin=fresh?{id:uid(),no:nextNo(d.pins,'no','',2),layer:'1',side:'内侧',role:'',x:d.w/2,y:d.h,direction:'下',source:'',capacity:null}:structuredClone(d.pins[i])
-  modal('端子定义 · '+d.tag,grid(f(pin,'no','端子号')+f(pin,'layer','层号')+f(pin,'side','侧别',['内侧','外侧'])+f(pin,'role','角色')+f(pin,'x','局部 X','number',{required:true})+f(pin,'y','局部 Y','number',{required:true})+f(pin,'capacity','允许接线数','number')+f(pin,'direction','出线方向',['上','下','左','右']))+f(pin,'source','资料来源')+(fresh?'':b('remove-pin:'+i,'Trash2','移除端子，保留导线待处理','','danger')),async fields=>{
+  const items=d.pins.map(t=>t.id===pin.id?pin:t)
+  if(fresh)items.push(pin)
+  modal('端子定义 · '+d.tag,'<div class="pin-editor"><div><div id="pinMap"></div><small>按器件未旋转时的正面定位。方向键微调 0.1 mm，按住 Shift 每次移动 1 mm。</small></div><div>'+
+    grid(f(pin,'no','端子号','text',{required:true})+f(pin,'layer','层号')+f(pin,'side','侧别',{'':'未指定','内侧':'内侧','外侧':'外侧'})+f(pin,'role','角色')+
+    f(pin,'capacity','允许接线数','number')+f(pin,'direction','出线方向',['上','下','左','右','双向']))+
+    f(pin,'source','资料来源')+'<details><summary>精确坐标（可选）</summary>'+grid(f(pin,'x','局部 X','number',{required:true})+f(pin,'y','局部 Y','number',{required:true}))+'</details>'+
+    (fresh?'':b('remove-pin:'+i,'Trash2','移除端子，保留导线待处理','','danger'))+'</div></div>',async fields=>{
+    if(fields.x>d.w||fields.y>d.h)throw Error('端子位置超出器件范围')
+    if(!fields.no||d.pins.some(t=>t.id!==pin.id&&t.no===fields.no&&t.layer===fields.layer&&t.side===fields.side))throw Error('请检查端子号、层号和侧别，避免重复')
     const prev=begin()
     Object.assign(pin,fields)
     if(fresh)d.pins.push(pin);else d.pins[i]=pin
     d.confirmed=false
     await commit(prev)
-  },'保存端子')
+  },'保存端子',()=>{
+    const form=dialog.querySelector('form').elements
+    const paint=pinMapEditor($('#pinMap'),d,items,items.indexOf(pin),pt=>{
+      form.x.value=pt.x;form.y.value=pt.y
+    },source(d),true)
+    for(const k of ['x','y','no'])form[k].oninput=()=>{pin[k]=read(form[k]);paint()}
+  })
 }
 function geometry(){
   const d=device()
@@ -395,7 +414,8 @@ function assemblyTemplate(){
 function rule(){
   if(a.template)return assemblyTemplate()
   const pick=kind=>Object.fromEntries(p.devices.filter(d=>d.kind===kind).map(d=>[d.id,d.tag+' · '+d.name]))
-  const body=grid(f({},'x','柜内端子排',pick('terminal'))+f({},'h','柜门指示灯',pick('lamp')))+'<p>按端点角色匹配，经过左侧过门点 Y = '+p.hinge.y+' mm。新增线号取首个可用编号。演示型号只生成草稿。</p><div id="preview"></div>'
+  const hinge=p.door.mode==='double'?'按指示灯所在门扇选择左、右过门点':'经过左侧过门点 Y = '+p.hinge.y+' mm'
+  const body=grid(f({},'x','柜内端子排',pick('terminal'))+f({},'h','柜门指示灯',pick('lamp')))+'<p>按端点角色匹配，'+hinge+'。新增线号取首个可用编号。演示型号只生成草稿。</p><div id="preview"></div>'
   const calc=()=>template(p,$('#dialog [name=x]').value,$('#dialog [name=h]').value)
   function preview(){
     const rows=calc()
@@ -529,11 +549,11 @@ async function handle(action){
   }
   switch(key){
     case 'close':dialog.close();return
-    case 'import-center':return openImportCenter(dialog,(parts,show)=>{
+    case 'siemens-parts':case 'import-center':return openImportCenter(dialog,(parts,show)=>{
       setSharedParts(parts)
       if(show){s.left='library';s.query=''}
       renderLib()
-    })
+    },key==='siemens-parts'?(val||'西门子 PLC'):'')
     case 'new':return newProject()
     case 'training':return openTraining(p,a)
     case 'switchgear':window.open('./switchgear.html','_blank','noopener');return
@@ -576,6 +596,9 @@ async function handle(action){
       return modal('原厂查型与入库',f({model:s.query},'model','完整订货号或型号','text',{required:true,hint:'6ES7212-1AE40-0XB0、SV660PS2R8I、A9F74210、2966171'})+
         '<p>自动获取厂家技术资料和接线面照片。型号、尺寸、端子及接线位置匹配后加入本机品牌库。</p><div class="oem-step" role="status"></div>',
         async({model})=>{
+          if(/^(?:(?:西门子|siemens|simatic)\s*)?(?:PLC$|6ES7|S7[- ]?\d|(?:CPU\s*)?1[25]\d\d|LOGO)/i.test(model)){
+            return handle('siemens-parts:'+model)
+          }
           const form=dialog.querySelector('form'),status=form.querySelector('.oem-step')
           status.textContent='正在查询原厂规格、安装尺寸和产品图…'
           const [r]=await enrichModels({model})
@@ -622,7 +645,7 @@ async function handle(action){
     case 'face':s.face=val;resetZoom();if(d&&d.face!==val)s.id='';if(!w)s.right='props';break
     case 'tool':s.tool=val;s.start='';if(val==='wire'){s.right='pins';s.layers.devices=true;s.layers.wires=true}break
     case 'left':s.left=val;s.query='';break
-    case 'right':s.right=val;return renderRight(true)
+    case 'right':s.right=val;repaint();renderRight(true);return refreshDoorFields($('#inspector'))
     case 'drawer':s.drawer=s.drawer===val?'':val;return renderSheet()
     case 'toggle':s.drawer=s.drawer?'':'wires';return renderSheet()
     case 'feedback':{
@@ -652,6 +675,15 @@ async function handle(action){
     case 'pins':return select(val,'pins')
     case 'pin':return pickPin(val)
     case 'editpin':return editPin(val)
+    case 'place-pins':{
+      const pins=structuredClone(d.pins)
+      return modal('拖动端子位置 · '+d.tag,'<div id="pinMap"></div><p>选择一个端子拖到目标位置。保存时保留端子编号和接线，重新计算路径。</p>',
+        async()=>{
+          const prev=begin()
+          d.pins=pins;d.confirmed=false
+          await commit(prev,'端子位置已更新，已按原接线重新计算路径')
+        },'保存位置',()=>pinMapEditor($('#pinMap'),d,pins,0,()=>{},source(d)))
+    }
     case 'remove-pin':{
       const prev=begin()
       d.pins.splice(+val,1);d.confirmed=false;s.start='';dialog.close()
@@ -751,12 +783,15 @@ document.addEventListener('library-updated',()=>{
   if(p&&s.left==='catalog')$('#lib').innerHTML=library(p,s)
 })
 $('#searchbar').oninput=e=>{s.query=e.target.value;$('#lib').innerHTML=library(p,s)}
+document.addEventListener('input',e=>{
+  if(e.target.dataset.key?.startsWith('door.'))refreshDoorFields(e.target.closest('form,#inspector'))
+})
 $('#inspector').onchange=async e=>{
   const input=e.target,key=input.dataset.key
   if(!key)return
   try{
     const prev=begin(),obj=current()
-    if(!input.checkValidity())throw Error('参数范围无效')
+    if(!input.checkValidity())throw Error(input.validationMessage||'参数范围无效')
     setKey(obj,key,read(input))
     if(obj!==p&&key!=='confirmed'&&!['tag','no','x','y','rotation','circuit'].includes(key))obj.confirmed=false
     if(key==='face'){s.face=obj.face;resetZoom()}
@@ -795,6 +830,14 @@ const editorTools=drawingTools({
 canvas.onpointerdown=e=>{
   if(e.button>1)return
   const pin=e.target.closest('[data-pin]')?.dataset.pin
+  if(pin&&e.button===0&&s.right==='pins'&&s.tool==='select'&&p.status!=='正式'){
+    const t=device()?.pins.find(t=>t.id===pin)
+    if(t){
+      drag={terminal:t,doc:begin(),x:e.clientX,y:e.clientY}
+      canvas.setPointerCapture(e.pointerId)
+      return
+    }
+  }
   if(pin){try{Promise.resolve(pickPin(pin)).catch(warn)}catch(err){warn(err)}return}
   const id=e.target.closest('[data-id]')?.dataset.id
   const pos=local(e)
@@ -810,7 +853,12 @@ canvas.onpointermove=e=>{
   const pos=local(e)
   $('#coords').textContent='X  '+Math.round(pos.x)+'    Y  '+Math.round(pos.y)
   if(!drag)return
-  if(drag.pan){
+  if(drag.terminal){
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return
+    drag.moved=true
+    Object.assign(drag.terminal,pinLocal(device(),pos))
+    $('#coords').textContent=drag.terminal.no+'　X '+drag.terminal.x+'　Y '+drag.terminal.y
+  }else if(drag.pan){
     s.dx=drag.dx+e.clientX-drag.x;s.dy=drag.dy+e.clientY-drag.y
   }else{
     const step=n=>Math.round(n/(s.snap?5:1))*(s.snap?5:1)
@@ -821,9 +869,15 @@ canvas.onpointermove=e=>{
   }
   repaint()
 }
-canvas.onpointerup=canvas.onpointercancel=()=>{
+canvas.onpointerup=canvas.onpointercancel=e=>{
   const prev=drag;drag=null
   if(!prev)return
+  if(prev.terminal){
+    if(e.type==='pointercancel'){p=prev.doc.doc;render();return}
+    if(!prev.moved){Promise.resolve(pickPin(prev.terminal.id)).catch(warn);return}
+    device().confirmed=false
+    return commit(prev.doc,'已移动端子 '+prev.terminal.no)
+  }
   if(prev.pan){
     if(Math.abs(prev.dx-s.dx)+Math.abs(prev.dy-s.dy)<2)select('')
   }else if(device().x!==prev.x||device().y!==prev.y)commit(prev.doc)

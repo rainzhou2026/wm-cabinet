@@ -96,6 +96,16 @@ dialog{color:var(--ink);border:0;border-radius:4px;padding:0;width:min(490px,94v
 dialog::backdrop{background:#1327376b}
 .dialoghead{background:#293a48;color:white;padding:8px 16px;justify-content:space-between}
 .dialogbody{padding:18px 20px}
+.dialogbody:has(.feed-list){padding:12px 16px}
+.feed-list{max-height:55vh;overflow:auto;padding-right:4px}
+.feed-list fieldset{margin:4px 0 12px;padding:10px 12px 14px;border:1px solid var(--line);border-radius:5px}
+.feed-list legend{color:var(--blue);font-weight:600;padding:0 6px}
+.extra-row{display:flex;align-items:center;justify-content:space-between;background:#eff5fa}
+.extra-row span{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.extra-row small{display:block;margin-top:3px}
+#feed-pick{width:clamp(98px,14vw,220px);min-height:28px;padding-block:3px}
+dialog form{max-height:90dvh;display:flex;flex-direction:column}
+.dialogbody{overflow:auto}
 .dialogbody p{margin-top:12px}
 .dialogbody .add-current{margin-top:10px;color:var(--blue);width:100%}
 .dialogfoot{border-top:1px solid var(--line);padding:10px 20px;justify-content:end}

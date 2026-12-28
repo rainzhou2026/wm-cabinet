@@ -81,7 +81,8 @@ function primary(row,ri,lib,selected){
     let s=rect(-51,17,102,28,on?active:'#ebf0f4','none',3)+text(0,36,short(c.tag,10),15,on?'white':ink,true)
     const family=cabinetFamily(row,c)
     s+=text(0,65,family+' · '+lib.roles[c.role],family.length>4?11:13,ink,true)+group(0,y,branch(c))
-    if(c.current)s+=text(0,85,c.current+' A',12,muted)
+    if(c.feeds)s+=text(0,85,'逐路选型',12,muted)
+    else if(c.current)s+=text(0,85,c.current+' A',12,muted)
     s+=line(-56,337,56,337,'#d4dfe8',1)
     s+=group(-25,351,face(c,family,50,108,on))+text(0,483,short(c.name||'—',9),13,on?active:muted)
     art+=pick(ri,i,c,group(cx,0,s+rect(-step/2,0,step,h,'transparent')))
@@ -166,9 +167,11 @@ function station(svg,p,selected){
   return {w,h:svg.h+58,body:header+group((w-svg.w)/2,58,svg.body)}
 }
 
-export function drawing(mode,p,a,lib,ri,ci){
+export function drawing(mode,p,a,lib,ri,ci,feedIndex=0){
   const row=p.rows[ri], c=row.cabinets[ci]
-  let svg=mode==='secondary'?secondary(c,lib,a.items.filter(it=>it.row===ri&&it.cabinet===ci)):
+  const feed=c.feeds?.[feedIndex]
+  const selected=feed?{...c,name:`第 ${feedIndex+1} 路 · ${feed.name}${feed.current?' · '+feed.current+' A':''}`}:c
+  let svg=mode==='secondary'?secondary(selected,lib,a.items.filter(it=>it.row===ri&&it.cabinet===ci&&it.extra==null&&(it.feed==null||it.feed===feedIndex))):
       mode==='front'?elevation(row,ri,lib,ci):primary(row,ri,lib,ci)
   if(mode==='primary'&&p.transformer)svg=station(svg,p,ri)
   const code=short(p.code,Math.max(8,Math.floor((svg.w-350)/13)))

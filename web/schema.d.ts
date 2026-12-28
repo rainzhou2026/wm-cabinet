@@ -13,7 +13,7 @@ export type Wire = {id:string,no:string,from:string,to:string,signal:string,colo
   group?:string,outerDiameter?:number|null,fieldLength?:number|null,extraA:number|null,extraB:number|null,slack:number|null,included:boolean,confirmed:boolean,locked:boolean,via:string[],lockPath:string[]}
 export type Point={x:number,y:number,face:Face}
 export type Project={schemaVersion:1,id:string,number:string,cabinet:string,title:string,revision:string,parent:string,date:string,status:string,units:"mm",
-  panel:{w:number,h:number},door:{w:number,h:number},depth:number,hinge:{y:number,length:number},entry:{x:number,y:number},
+  panel:{w:number,h:number},door:{w:number,h:number,mode?:"single"|"double",split?:number|null},depth:number,hinge:{y:number,length:number,rightY?:number|null,rightLength?:number|null},entry:{x:number,y:number},
   scope?:string,checks?:string,doorHeader?:number,criteria?:{supply:number,budget?:number,di?:number,do?:number,cpu?:string},
   selectionNotes?:Record<string,[string,string]>,
   manualResults?:{model:string,status:string,verified:boolean,fit?:string,reason?:string,source?:string,url?:string,evidence?:string,facts?:Record<string,number>}[],

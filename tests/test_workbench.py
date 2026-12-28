@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from engine import Network, analyze
-from library import blank, duct, sample
+from library import blank, device, duct, sample
 from server import Storage
 
 
@@ -55,6 +55,61 @@ class DuctNetworkTest(unittest.TestCase):
         _,path,length=Network(self.p).section('panel',(250,60),(450,70),[],[])
         self.assertEqual(len(path),2)
         self.assertEqual(length,210)
+
+
+class DoubleDoorTest(unittest.TestCase):
+    def setUp(self):
+        self.p=p=blank()
+        p['door'].update(mode='double',split=400,w=900,h=800)
+        p['hinge'].update(y=300,length=270,rightY=300,rightLength=350)
+        left=device('lamp','H1','左灯',80,200,40,40,42,[('1',20,40,'控制')],'door')
+        right=device('lamp','H2','右灯',780,200,40,40,42,[('1',20,40,'控制')],'door')
+        p['devices']=[left,right,duct('DL',0,280,400,40,'door'),
+                      duct('DR',400,280,500,40,'door'),duct('D0',0,280,600,40)]
+        self.w=w=sample()['wires'][3]
+        w['from']=left['pins'][0]['id']
+        w['to']=right['pins'][0]['id']
+        p['wires']=[w]
+
+    def test_both_hinges_counted_once_and_no_shortcut(self):
+        w=self.w
+        r=analyze(self.p)['routes'][w['id']]
+        self.assertEqual((r['type'],r['length'],r['cut']),('过门线',160+270+600+350+160,1730))
+        self.assertEqual([pt['x'] for pt in r['points'] if pt['face']=='panel'],[0,600])
+        self.assertEqual((r['points'][0]['leaf'],r['points'][-1]['leaf']),('left','right'))
+        w['from'],w['to']=w['to'],w['from']
+        w.update(locked=True,lockPath=r['path'][::-1])
+        self.assertEqual(Network(self.p).route(w)['length'],1540)
+        self.p['devices'][-1]['disabled']=True
+        self.assertIsNone(Network(self.p).route(w)['cut'])
+
+    def test_right_door_to_panel_and_split_validation(self):
+        left=self.p['devices'][0]
+        left.update(face='panel',x=80)
+        r=Network(self.p).route(self.w)
+        self.assertEqual(r['length'],60+500+350+160)
+        self.assertEqual(r['points'][-1]['leaf'],'right')
+        self.w['via']=[self.p['devices'][2]['id']]
+        self.assertIn('必经点',Network(self.p).route(self.w)['reason'])
+        self.p['door']['split']=900
+        with self.assertRaisesRegex(ValueError,'左门宽'):
+            analyze(self.p)
+
+    def test_seam_and_centered_collision(self):
+        self.p['door']['split']=None
+        self.assertIn('DR 跨越双开门中缝',Network(self.p).route(self.w)['reason'])
+        self.p['door']['split']=400
+        left,right=self.p['devices'][:2]
+        left.update(x=380)
+        a=analyze(self.p)
+        self.assertIsNone(a['routes'][self.w['id']]['length'])
+        self.assertTrue(any('中缝' in i['reason'] for i in a['issues']))
+        self.p['door']['split']=None
+        left.update(face='panel',x=100,y=150,d=180)
+        right.update(x=250,y=200,d=100)
+        self.assertTrue(any('关闭干涉' in i['reason'] for i in analyze(self.p)['issues']))
+        right.update(x=100)
+        self.assertFalse(any('关闭干涉' in i['reason'] for i in analyze(self.p)['issues']))
 
 
 class WorkbenchTest(unittest.TestCase):

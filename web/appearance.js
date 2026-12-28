@@ -7,7 +7,7 @@ const photos=new Map()
 const missing=new Set()
 export let brandParts=[]
 export let sharedParts=[]
-export function setSharedParts(parts){sharedParts=parts}
+export function setSharedParts(parts){sharedParts=parts.filter(d=>!d.pendingSize)}
 let products={}
 export function product(d){
   const item=products[d?.catalogId]

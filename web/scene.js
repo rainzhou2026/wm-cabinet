@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { OrbitControls } from './vendor/OrbitControls.js'
 import { STLLoader } from './vendor/STLLoader.js'
-import { colors } from './model.js'
+import { colors,doorSplit,doorSide } from './model.js'
 import { cablePaths } from './cable.js'
 import { surfaceImage, appearanceKey } from './appearance.js'
 
@@ -66,7 +66,8 @@ class Parts {
 }
 
 function panelCase(parts, p) {
-  const {w,h} = p.panel
+  const w=Math.max(p.panel.w,p.door.w),h=Math.max(p.panel.h,p.door.h)
+  parts.transform=new M().makeTranslation((p.panel.w-w)/2,(h-p.panel.h)/2,0)
   const depth = p.depth
   // Folded edges, shallow metal tray and a recessed door stop.
   parts.box(w/2,-h/2,-17,w+36,h+36,9,'#899eaf')
@@ -82,26 +83,29 @@ function panelCase(parts, p) {
   }
 }
 
-function cabinetDoor(parts, p) {
-  const {w,h} = p.door
-  parts.box(w/2,-h/2,8,w+28,h+28,14,'#c7d4dc')
-  for (const x of [-10,w+10]) {
+function cabinetDoor(parts,w,h,leaf='') {
+  const right=leaf==='right',hinge=right?w:0
+  const leftEdge=right?1.5:-14,rightEdge=leaf==='left'?w-1.5:w+14
+  const center=(leftEdge+rightEdge)/2
+  parts.box(center,-h/2,8,rightEdge-leftEdge,h+28,14,'#c7d4dc')
+  for (const x of [leftEdge+4,rightEdge-4]) {
     parts.box(x,-h/2,-3,8,h+28,14,'#dce4eb')
-    parts.box(x<0 ? 5 : w-5,-h/2,-.5,6,h-8,5,'#43515d')
+    parts.box(x<center ? 5 : w-5,-h/2,-.5,6,Math.max(1,h-8),5,'#43515d')
   }
   for (const y of [10,-h-10]) {
-    parts.box(w/2,y,-3,w+20,8,14,white)
-    parts.box(w/2,y>0 ? -5 : -h+5,-.5,w-12,6,5,'#43515d')
+    parts.box(center,y,-3,rightEdge-leftEdge-8,8,14,white)
+    parts.box(w/2,y>0 ? -5 : -h+5,-.5,Math.max(1,w-12),6,5,'#43515d')
   }
   // Exterior latch and two hinge knuckles.
   const s = Math.min(1,w/230,h/380)
-  parts.box(w-22*s,-h/2,20,25*s,119*s,11,ink)
-  parts.box(w-22*s,-h/2-10*s,29,13*s,85*s,10,dark)
-  parts.screw(w-22*s,-h/2+42*s,26,11*s)
-  parts.box(w-20*s,-h/2,-5,32*s,58*s,12,metal)
+  const latch=right?22*s:w-22*s
+  parts.box(latch,-h/2,20,25*s,119*s,11,ink)
+  parts.box(latch,-h/2-10*s,29,13*s,85*s,10,dark)
+  parts.screw(latch,-h/2+42*s,26,11*s)
+  parts.box(latch,-h/2,-5,32*s,58*s,12,metal)
   for (const y of [-h*.16,-h*.84]) {
-    parts.box(0,y,0,19*s,66*s,20,'#667f92')
-    parts.box(0,y,0,20*s,27*s,21,'#abbcc8')
+    parts.box(hinge,y,0,19*s,66*s,20,'#667f92')
+    parts.box(hinge,y,0,20*s,27*s,21,'#abbcc8')
   }
 }
 
@@ -476,15 +480,17 @@ export function createScene(container,onSelect) {
   const surfaces=new Map()
   let surfacesChanged=false
   const shell=new T.Group(), door=new T.Group(), skin=new T.Group(), inside=new T.Group(), plate=new T.Group()
-  inside.scale.z=-1
+  const rightDoor=new T.Group(),rightSkin=new T.Group(),rightInside=new T.Group()
+  inside.scale.z=rightInside.scale.z=-1
   door.add(skin,inside)
-  scene.add(shell,door,plate)
+  rightDoor.add(rightSkin,rightInside)
+  scene.add(shell,door,rightDoor,plate)
   let project,selection='',layoutKey='',wireKey='',projectKey=''
   let wiring=false,startPin='',hoverPin='',modelStatus=''
   let alive=true,width=0,height=0,angle=0,opened=true,frame=0,autoFit=true
   let swing,focusId='',composing=false
   const projected=p=>p.clone().project(camera).multiply(new V(width*.5,-height*.5,1)).add(new V(width*.5,height*.5,0))
-  const worldPoint=(face,p)=>face==='door'?p.clone().applyMatrix4(inside.matrixWorld):p.clone()
+  const worldPoint=(face,p,leaf)=>face==='door'?p.clone().applyMatrix4((leaf==='right'?rightInside:inside).matrixWorld):p.clone()
   const currentDevice=id=>devices.get(id) || pins.get(id)?.device
 
   async function loadSurface(key,d) {
@@ -516,7 +522,7 @@ export function createScene(container,onSelect) {
 
   function rebuild() {
     surfacesChanged=false
-    for (const group of [shell,skin,plate,inside]) {
+    for (const group of [shell,skin,plate,inside,rightSkin,rightInside]) {
       for (const mesh of group.children) if (mesh.isInstancedMesh) mesh.dispose()
       group.clear()
     }
@@ -524,7 +530,10 @@ export function createScene(container,onSelect) {
     pins.clear()
     const outer=new Parts(assets), doorSkin=new Parts(assets), panel=new Parts(assets), mounted=new Parts(assets)
     panelCase(outer,project)
-    cabinetDoor(doorSkin,project)
+    const f=project.door, split=doorSplit(f)
+    const rightOuter=new Parts(assets),rightMounted=new Parts(assets)
+    cabinetDoor(doorSkin,split??f.w,f.h,split?'left':'')
+    if(split)cabinetDoor(rightOuter,f.w-split,f.h,'right')
     const {w,h}=project.panel
     panel.box(w/2,-h/2,-5,w,h,10,'#dce4e9')
     for (const x of [12,w-12]) for (const y of [-12,-h+12]) panel.screw(x,y,1,11)
@@ -536,7 +545,8 @@ export function createScene(container,onSelect) {
       devices.set(d.id,dev)
       for (const pin of d.pins) pins.set(pin.id,{pin,device:dev})
       if (d.face==='field') continue
-      const parts=d.face==='door'?mounted:panel
+      const right=doorSide(project,d)==='right'
+      const parts=right?rightMounted:d.face==='door'?mounted:panel
       parts.at(d.id,matrix)
       if (d.modelFile) {
         inUse.add(d.modelFile)
@@ -557,7 +567,7 @@ export function createScene(container,onSelect) {
         }
         envelope(parts,d,!!material)
         if (material) {
-          const parent=d.face==='door'?inside:plate
+          const parent=right?rightInside:d.face==='door'?inside:plate
           parent.add(frontSurface(assets.face,material,d,matrix))
         }
         count++
@@ -580,8 +590,20 @@ export function createScene(container,onSelect) {
     doorSkin.mount(skin)
     panel.mount(plate)
     mounted.mount(inside)
-    door.position.z=project.depth
+    door.position.set((w-f.w)/2,(f.h-h)/2,project.depth)
+    rightDoor.visible=!!split
+    if(split){
+      rightOuter.mount(rightSkin)
+      rightMounted.mount(rightInside)
+      rightDoor.position.copy(door.position)
+      rightDoor.position.x+=f.w
+      rightInside.position.x=-f.w
+      rightSkin.position.x=split-f.w
+      rightDoor.rotation.y=angle
+      rightDoor.updateMatrixWorld(true)
+    }
     door.updateMatrixWorld(true)
+    buttons()
 
     const status=[]
     if (!renderer) status.push('软件渲染')
@@ -621,7 +643,7 @@ export function createScene(container,onSelect) {
       }
       return new V(project.entry.x,-project.entry.y,48)
     }
-    return worldPoint(d.face,new V(pin.x-d.w/2,d.h/2-pin.y,d.d+1).applyMatrix4(matrix))
+    return worldPoint(d.face,new V(pin.x-d.w/2,d.h/2-pin.y,d.d+1).applyMatrix4(matrix),doorSide(project,d))
   }
 
   function clearWire(item) {
@@ -636,7 +658,7 @@ export function createScene(container,onSelect) {
     const {wire,path}=item
     clearWire(item)
     if (!path) return
-    const pts=path.points.map(({x,y,z,face})=>worldPoint(face,new V(x,-y,z)))
+    const pts=path.points.map(({x,y,z,face,leaf})=>worldPoint(face,new V(x,-y,z),leaf))
       .filter((p,i,all)=>!i || p.distanceToSquared(all[i-1])>1e-6)
     if (pts.length<2) return
     const curve=new CableCurve(pts)
@@ -657,6 +679,8 @@ export function createScene(container,onSelect) {
     angle=value
     door.rotation.y=-angle
     door.updateMatrixWorld(true)
+    rightDoor.rotation.y=angle
+    rightDoor.updateMatrixWorld(true)
     for (const item of connections.values()) if (item.crossing) buildWire(item)
   }
 
@@ -665,7 +689,7 @@ export function createScene(container,onSelect) {
     if (dev) {
       const {d,matrix}=dev
       if (d.face==='field') return [new V(project.entry.x,-project.entry.y,48)]
-      return corners(-d.w/2,-d.h/2,0,d.w,d.h,d.d).map(p=>worldPoint(d.face,p.applyMatrix4(matrix)))
+      return corners(-d.w/2,-d.h/2,0,d.w,d.h,d.d).map(p=>worldPoint(d.face,p.applyMatrix4(matrix),doorSide(project,d)))
     }
     const conn=connections.get(id)
     if (conn) {
@@ -674,17 +698,20 @@ export function createScene(container,onSelect) {
       if (pts.length) return pts
     }
     const {panel:p,door:f,depth}=project
-    return corners(-23,-p.h-23,-23,p.w+46,p.h+46,depth+23).concat(
-      corners(-16,-f.h-16,-36,f.w+32,f.h+32,50).map(p=>worldPoint('door',p))
-    )
+    const split=doorSplit(f),w=Math.max(p.w,f.w),h=Math.max(p.h,f.h)
+    const pts=corners((p.w-w)/2-23,-(h+p.h)/2-23,-23,w+46,h+46,depth+23)
+    pts.push(...corners(-16,-f.h-16,-36,(split??f.w)+32,f.h+32,50).map(p=>worldPoint('door',p)))
+    if(split)pts.push(...corners(split-16,-f.h-16,-36,f.w-split+32,f.h+32,50).map(p=>worldPoint('door',p,'right')))
+    return pts
   }
 
   // Fit projected corners rather than a world AABB so the opened door doesn't
   // shrink the cabinet to a tiny object when the split view is tall and narrow.
   function compose() {
     const size=Math.max(project.panel.w,project.panel.h,project.door.w,project.door.h,project.depth,80)
-    const face=currentDevice(focusId)?.d.face
-    const dir=face==='door' && angle>1.5 ? new V(1.1,.16,.58) : new V(.133,.178,1)
+    const focused=currentDevice(focusId)?.d
+    const dir=focused?.face==='door' && angle>1.5 ?
+      new V(doorSide(project,focused)==='right'?-1.1:1.1,.16,.58) : new V(.133,.178,1)
     dir.normalize()
     const pts=bounds(focusId)
     camera.far=Math.max(size*25,1e5)
@@ -793,7 +820,6 @@ export function createScene(container,onSelect) {
     tagAreas.length=0
     const viewer=camera.position.clone().sub(controls.target).normalize()
     const showInside=!shell.visible || (viewer.z>0 && angle>1.16)
-    const backVisible=viewer.dot(new V(Math.sin(angle),0,-Math.cos(angle)))>0
     const active=currentDevice(selection), wire=connections.get(selection)?.wire
     const tags=[]
     for (const item of devices.values()) {
@@ -803,10 +829,12 @@ export function createScene(container,onSelect) {
         continue
       }
       const lamp=d.face==='door'&&d.kind==='lamp'
+      const leaf=doorSide(project,d)
+      const backVisible=viewer.dot(new V(Math.sin(leaf==='right'?-angle:angle),0,-Math.cos(angle)))>0
       if (!showInside && !lamp) continue
       if (!selected && !lamp && (d.face==='door'&&!backVisible || d.kind==='rail'||d.kind==='duct')) continue
       const center=new V(0,0,lamp&&!backVisible?-20:d.d)
-      const pos=projected(worldPoint(d.face,center.applyMatrix4(matrix)))
+      const pos=projected(worldPoint(d.face,center.applyMatrix4(matrix),leaf))
       if (selected) {
         const ps=bounds(d.id).map(projected)
         ctx.beginPath()
@@ -879,13 +907,15 @@ export function createScene(container,onSelect) {
   }
 
   function openAngle() {
+    if(project&&doorSplit(project.door))return rad(clamp(121+12*(width/Math.max(height,1)-.5),121,144))
     return rad(clamp(99+23*(width/Math.max(height,1)-.5),99,125))
   }
   function buttons() {
-    const title=opened?'关闭柜门':'打开柜门'
+    const pair=project&&doorSplit(project.door)
+    const title=(opened?'关闭':'打开')+(pair?'双开门':'柜门')
     ui.door.title=title
     ui.door.setAttribute('aria-label',title)
-    ui.door.querySelector('span').textContent=opened?'关门':'开门'
+    ui.door.querySelector('span').textContent=pair?(opened?'关双门':'开双门'):(opened?'关门':'开门')
     ui.shell.title=shell.visible?'隐藏外壳':'显示外壳'
     ui.shell.setAttribute('aria-label',ui.shell.title)
     ui.shell.setAttribute('aria-pressed',String(shell.visible))
@@ -934,7 +964,7 @@ export function createScene(container,onSelect) {
     if (switching) {
       swing=null
       projectKey=nextKey
-      opened=shell.visible=skin.visible=true
+      opened=shell.visible=skin.visible=rightSkin.visible=true
       autoFit=true
       focusId=''
       angle=openAngle()
@@ -1041,7 +1071,7 @@ export function createScene(container,onSelect) {
   })
   ui.door.onclick=toggleDoor
   ui.shell.onclick=()=>{
-    shell.visible=skin.visible=!shell.visible
+    shell.visible=skin.visible=rightSkin.visible=!shell.visible
     buttons()
     draw()
   }

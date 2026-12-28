@@ -1,10 +1,18 @@
 export const uid=()=>crypto.randomUUID()
 export const faces={panel:'安装板',door:'柜门',field:'现场'}
+export const doorSplit=door=>door.mode==='double'?(door.split??door.w/2):null
+export const doorSide=(p,d)=>!doorSplit(p.door)||d.face!=='door'?'':d.x+size(d)[0]/2>=doorSplit(p.door)?'right':'left'
 export const colors={'棕色':'#915232','黄绿双色':'#338440','青色':'#048c9b','红色':'#d45045','蓝色':'#2273d0','绿色':'#06976c','紫色':'#9263d9','橙色':'#ec8832','黑色':'#303b49','黄色':'#d9ae13','白色':'#f9fcff','灰色':'#778899','粉色':'#d95a9b'}
 export const size=d=>d.rotation%180?[d.h,d.w]:[d.w,d.h]
 export function world(d,p) {
   const [x,y]=[[p.x,p.y],[d.h-p.y,p.x],[d.w-p.x,d.h-p.y],[p.y,d.w-p.x]][d.rotation/90]
   return [d.x+x,d.y+y]
+}
+export function pinLocal(d,point){
+  const a=point.x-d.x,b=point.y-d.y
+  const [x,y]=[[a,b],[b,d.h-a],[d.w-a,d.h-b],[d.w-b,a]][d.rotation/90]
+  const bound=(v,max)=>Math.min(max,Math.max(0,Math.round(v*100)/100))
+  return {x:bound(x,d.w),y:bound(y,d.h)}
 }
 export function pinMap(p){
   return new Map(p.devices.flatMap(d=>d.pins.map(t=>[t.id,{d,t,label:d.tag+':'+t.no,detail:d.tag+':'+t.no+' · '+t.layer+'层'+t.side}])))

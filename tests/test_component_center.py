@@ -33,6 +33,36 @@ class ComponentImportTest(TestCase):
         wb.close()
         return out.getvalue()
 
+    def test_siemens_plc_search_and_direct_import(self):
+        with patch.object(search,'search',side_effect=AssertionError('不应发起外部搜索')):
+            for code in ['1214C','CPU 1214C','西门子 S7-1200 1214C','6ES7 214-1AG40-0XB0']:
+                result=self.center.preview('search',query=dict(model=code))
+                self.assertEqual([r['order'] for r in result['rows']],['6ES7214-1AG40-0XB0'])
+            parts=self.center.commit(result)['parts']
+            self.assertEqual(len(parts[0]['pins']),35)
+            self.assertFalse(parts[0]['confirmed'])
+            entries=self.center.preview('search',query=dict(model='西门子 PLC'))['rows']
+            self.assertTrue(any('1212C' in r['model'] for r in entries))
+        with patch.object(search,'search',return_value=([],'')):
+            result=self.center.preview('search',query=dict(model='6ES7214-1BG40-0XB0'))
+            self.assertEqual(result['rows'],[])
+
+    def test_pending_dimensions_and_dragged_pins(self):
+        result=self.center.preview('model',query=dict(model='QA-DEMO-MODEL'))
+        result['rows'][0].update(pendingSize=True,terminals='L1, L2')
+        part=self.center.commit(result)['parts'][0]
+        self.assertTrue(part['pendingSize'])
+        result=self.center.preview('library',query=dict(id=part['id']))
+        points=[dict(no='L1',x=10,y=20),dict(no='L2',x=150,y=30)]
+        result['rows'][0].update(w=90,h=100,d=72,pinLocations=points)
+        with self.assertRaisesRegex(ValueError,'位置无效'):
+            self.center.commit(result)
+        points[1]['x']=18
+        saved=self.center.commit(result)['parts'][0]
+        self.assertEqual(saved['id'],part['id'])
+        self.assertFalse(saved.get('pendingSize'))
+        self.assertEqual([(t['x'],t['y']) for t in saved['pins']],[(10,20),(18,30)])
+
     def test_manual_and_ocr_text(self):
         row=readers.from_text('品牌：测试\n型号：TEST-501\nW × H × D：56 × 90 × 12 mm\n端子号：A1,A2\n额定电压：24V')
         self.assertEqual([row[k] for k in ('brand','model','w','h','d','terminals')],['测试','TEST-501',56,90,12,'A1,A2'])

@@ -1,5 +1,5 @@
 import {esc,icon,options} from './ui.js'
-import {source,product,brandParts,faceSource} from './appearance.js'
+import {source,product,brandParts,sharedParts,faceSource} from './appearance.js'
 import {thumbnail} from './drawing.js'
 
 function credit(item){
@@ -25,9 +25,22 @@ export function partDetail(d){
 export function catalogPanel(p,s){
   const groups=new Map(),brands=new Set(),categories=new Set()
   const norm=str=>str.toLowerCase().replace(/[\s\-_./]+/g,'')
-  const terms=s.query.toLowerCase().trim().split(/\s+/).map(norm)
+  const terms=s.query.toLowerCase().trim().replace(/(西门子|siemens|simatic)/g,' $1 ').split(/\s+/).map(norm)
   let n=0
-  const learned=brandParts.filter(d=>product(d)?.localKey).length
+  const learned=brandParts.filter(d=>product(d)?.localKey).length+sharedParts.length
+  if(s.onlyImported)sharedParts.forEach((d,index)=>{
+    const group='我的器件 · 跨工程'
+    if(d.brand)brands.add(d.brand)
+    categories.add(group)
+    if(s.brand&&d.brand!==s.brand||s.category&&s.category!==group)return
+    const label=[d.name,d.brand,d.model,d.order].join(' ')
+    if(!terms.every(t=>norm(label).includes(t)))return
+    const id=p.library.length+brandParts.length+index
+    if(!groups.has(group))groups.set(group,[])
+    groups.get(group).push(`<button class="part-row shared-item" data-part="${id}" data-act="add:${id}" draggable="true" title="${esc(label)}">
+      <div class="preview">${thumbnail(d)}</div><div><b>${esc(d.name)}</b><small>${esc(d.model||d.order)} · ${d.pins.length} 接点</small></div></button>`)
+    n++
+  })
   brandParts.forEach((d,index)=>{
     const item=product(d)
     brands.add(d.brand);categories.add(item.group)
@@ -47,6 +60,7 @@ export function catalogPanel(p,s){
   let html='<div class="catalog-filter">'+filters('brand','全部品牌',brands)+filters('category','全部类别',categories)+'</div>'
   html+=`<div class="oem-actions"><button class="outline" data-act="oem">${icon('Search',13)}原厂查型</button>
     <button class="${s.onlyImported?'on':''}" data-act="only-imported" aria-pressed="${!!s.onlyImported}">已入库 ${learned}</button></div>
+    <button class="outline wide" data-act="siemens-parts">${icon('Plus',14)}西门子 PLC 入库</button>
     <div class="catalog-count">${n} 款器件 · 拖入或点击添加</div>`
   for(const [key,rows] of groups)html+='<details open><summary>'+icon('ChevronDown',14)+esc(key)+'<small>'+rows.length+'</small></summary>'+rows.join('')+'</details>'
   return html+(n?'':'<div class="empty">没有匹配的品牌器件</div>')

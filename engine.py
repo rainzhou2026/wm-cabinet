@@ -21,6 +21,29 @@ def bounds(d):
     return d['x'],d['y'],d['x']+w,d['y']+h
 
 
+def door_split(p):
+    face=p['door']
+    if face.get('mode')=='double':
+        return face['w']/2 if face.get('split') is None else face['split']
+
+
+def door_leaf(p,d):
+    split=door_split(p)
+    if d['face']!='door' or split is None:return None
+    x,_,right,_=bounds(d)
+    if right<=split:return 'left'
+    return 'right' if x>=split else 'cross'
+
+
+def hinge_at(p,face,leaf):
+    hinge=p['hinge']
+    right=leaf=='right'
+    y=hinge.get('rightY') if right else None
+    length=hinge.get('rightLength') if right else None
+    return ((p[face]['w'] if right else 0,hinge['y'] if y is None else y),
+            hinge['length'] if length is None else length)
+
+
 def validate(p):
     """拒绝损坏的结构。未匹配端点、缺参数与其他设计冲突保留给问题列表。"""
     if not isinstance(p,dict) or p.get('schemaVersion')!=1 or p.get('units')!='mm':
@@ -71,6 +94,14 @@ def validate(p):
     for s in ('panel','door'): numeric(p[s],'w','h',low=1)
     numeric(p,'depth',low=1)
     numeric(p['hinge'],'y','length',low=0)
+    if p['door'].get('mode','single') not in ('single','double'):
+        raise ValueError('柜门形式须为单开门或双开门')
+    if 'split' in p['door']:numeric(p['door'],'split',low=0,nullable=True)
+    for k in ('rightY','rightLength'):
+        if k in p['hinge']:numeric(p['hinge'],k,low=0,nullable=True)
+    split=door_split(p)
+    if split is not None and not 0<split<p['door']['w']:
+        raise ValueError('左门宽必须大于零且小于柜门总宽')
     numeric(p['entry'],'x','y')
     if not isinstance(p['rules'],dict) or any(not isinstance(p[k],list) for k in ('devices','wires','library','feedback')):
         raise ValueError('缺少器件库或回路配置')
@@ -190,6 +221,7 @@ class Network:
     def __init__(self,p):
         self.p=p
         self.parts={d['id']:d for d in p['devices']}
+        self.leaves={i:door_leaf(p,d) for i,d in self.parts.items()}
         self.pins={t['id']:(d,t) for d in p['devices'] for t in d['pins']}
         self.segs={'panel':{},'door':{}}
         self.boxes={}
@@ -201,13 +233,20 @@ class Network:
             else: a=c=(a+c)/2
             self.segs[d['face']][i]=((a,b),(c,e))
 
-    def section(self,face,start,end,via,lock,exits=None,channel=None):
+    def section(self,face,start,end,via,lock,exits=None,channel=None,leaf=None):
         segs=self.segs[face]
+        if leaf:
+            segs={k:v for k,v in segs.items() if self.leaves[k]==leaf}
         if channel:
             allowed=(None,'aux','control') if channel=='aux' else (None,channel)
             segs={k:v for k,v in segs.items() if self.parts[k].get('channel') in allowed}
-        title='安装板' if face=='panel' else '柜门'
-        if not segs: raise ValueError(title+'没有线槽')
+        title='安装板' if face=='panel' else {'left':'左门','right':'右门'}.get(leaf,'柜门')
+        if not segs:
+            if leaf:
+                crossing=[self.parts[k]['tag'] for k in self.segs['door'] if self.leaves[k]=='cross']
+                if crossing:
+                    raise ValueError(title+'无可用线槽，'+'、'.join(crossing)+' 跨越双开门中缝，请按门扇分开布置')
+            raise ValueError(title+'没有线槽')
         nodes={k:set(v) for k,v in segs.items() if not self.parts[k].get('disabled')}
         def entry(pt):
             # 按端子实际出线方向选槽，避免朝侧槽横穿一排相邻螺钉。
@@ -222,7 +261,8 @@ class Network:
             k=min(choices or segs,key=lambda i:dist(pt,project(pt,segs[i])))
             q=project(pt,segs[k])
             if k not in nodes: raise ValueError(self.parts[k]['tag']+' 线槽已断开')
-            if pt[0]==0 and dist(pt,q)>80: raise ValueError(title+'过门点未接入线槽')
+            if (pt[0]==0 or (door_split(self.p) and pt[0]==self.p[face]['w'])) and dist(pt,q)>80:
+                raise ValueError(title+'过门点未接入线槽')
             nodes[k].add(q)
             return q,k
         a,first=entry(start)
@@ -298,10 +338,12 @@ class Network:
             return r
         def end(k):
             d,t=self.pins[w[k]]
-            return d['face'],world(d,t['x'],t['y'])
-        fa,a=end('from')
-        fb,b=end('to')
-        hinge=(0,self.p['hinge']['y'])
+            return d['face'],world(d,t['x'],t['y']),self.leaves[d['id']]
+        fa,a,la=end('from')
+        fb,b,lb=end('to')
+        if 'cross' in (la,lb):
+            r['reason']='器件跨越双开门中缝，请先移至单扇门内'
+            return r
         field='field' in (fa,fb)
         if field:
             r['type']='现场线'
@@ -312,15 +354,29 @@ class Network:
             x=self.p.get('feedbackExit',point['x']) if w.get('group')=='enc' else point['x']
             if fa=='field':fa,a='panel',(x,point['y'])
             else:fb,b='panel',(x,point['y'])
-        elif fa!=fb: r['type']='过门线'
-        legs=[(fa,a,b)] if fa==fb else [(fa,a,hinge),(fb,hinge,b)]
-        length=0 if fa==fb else self.p['hinge']['length']
+        elif fa!=fb or la!=lb:r['type']='过门线'
+        # 双门之间的导线必须经过两侧铰链和安装板，不能把活动门缝当成连续槽。
+        if fa==fb and la!=lb:
+            ha,na=hinge_at(self.p,'door',la)
+            hb,nb=hinge_at(self.p,'door',lb)
+            legs=[('door',a,ha,la),('panel',hinge_at(self.p,'panel',la)[0],hinge_at(self.p,'panel',lb)[0],None),
+                  ('door',hb,b,lb)]
+            length=na+nb
+        elif fa!=fb:
+            ha,length=hinge_at(self.p,fa,la or lb)
+            hb,_=hinge_at(self.p,fb,la or lb)
+            legs=[(fa,a,ha,la),(fb,hb,b,lb)]
+        else:
+            legs=[(fa,a,b,la)]
+            length=0
         try:
             lock=w['lockPath'] if w['locked'] else []
-            if any(k not in self.parts or self.parts[k]['kind']!='duct' or self.parts[k]['face'] not in (fa,fb) for k in w['via']+lock):
+            faces={(face,leaf) for face,_,_,leaf in legs}
+            if any(k not in self.parts or self.parts[k]['kind']!='duct' or
+                   (self.parts[k]['face'],self.leaves[k]) not in faces for k in w['via']+lock):
                 raise ValueError('必经点或锁定线槽失效，请重选')
-            for face,start,endpt in legs:
-                local=lambda keys:[k for k in keys if k in self.segs[face]]
+            for face,start,endpt,leaf in legs:
+                local=lambda keys:[k for k in keys if k in self.segs[face] and self.leaves[k]==leaf]
                 if w['locked'] and not local(lock): raise ValueError('锁定路线不完整，请重新选择')
                 exits={}
                 leads={}
@@ -342,10 +398,12 @@ class Network:
                     if channel=='control' and any(self.pins[w[k]][0].get('auxDuct') for k in ('from','to')):
                         channel='aux'
                 aa,bb=leads.get(start,start),leads.get(endpt,endpt)
-                pts,path,n=self.section(face,aa,bb,local(w['via']),local(lock),exits,channel)
+                pts,path,n=self.section(face,aa,bb,local(w['via']),local(lock),exits,channel,leaf)
                 if aa!=start:pts.insert(0,dict(x=start[0],y=start[1],face=face))
                 if bb!=endpt:pts.append(dict(x=endpt[0],y=endpt[1],face=face))
                 n+=dist(start,aa)+dist(endpt,bb)
+                if leaf:
+                    for pt in pts:pt['leaf']=leaf
                 r['points'].extend(pts)
                 r['path'].extend(path)
                 length+=n
@@ -355,7 +413,7 @@ class Network:
                     return r
                 length+=w['fieldLength']
             r['length']=round(length,3)
-            slack=0 if w['included'] or fa==fb else w['slack']
+            slack=0 if w['included'] or len(legs)==1 else w['slack']
             if None in (w['extraA'],w['extraB'],slack):
                 r['reason']='工艺或过门余量待核实'
             else: r['cut']=round(length+w['extraA']+w['extraB']+slack,3)
@@ -384,12 +442,18 @@ def inspect(p,net,routes,audit,issues):
         if not 0<=p['hinge']['y']<=p[face]['h'] or p['hinge']['length']<p['depth']:
             add(p,'过门点越界或跨接长度小于柜深','安装面尺寸 / 柜深')
             break
+    if door_split(p):
+        (_,y),length=hinge_at(p,'door','right')
+        if y>min(p['panel']['h'],p['door']['h']) or length<p['depth']:
+            add(p,'右门过门点越界或跨接长度小于柜深','右门过门点 / 柜深')
     if not (0<=p['entry']['x']<=p['panel']['w'] and 0<=p['entry']['y']<=p['panel']['h']):
         add(p,'进线口位于安装板外','安装板尺寸')
     for d in ds:
         face=d['face']
         if face!='field':
             x,y,x2,y2=bounds(d)
+            if net.leaves[d['id']]=='cross':
+                add(d,'跨越双开门中缝 · '+d['tag']+'，请移至一扇门内或分开布置','柜门分界 / 旋转后包络')
             if min(x,y)<0 or x2>p[face]['w'] or y2>p[face]['h'] or depth(d)>p['depth']:
                 add(d,'安装越界 · '+('柜门' if face=='door' else '安装板'),'旋转后包络 / 柜深')
             if d['kind']=='duct' and d.get('disabled'):
@@ -437,6 +501,11 @@ def inspect(p,net,routes,audit,issues):
         if not same and depth(a)+depth(b)<=p['depth']: continue
         l,t,r,u=bounds(a)
         x,y,x2,y2=bounds(b)
+        if not same:
+            # 安装板与柜门使用各自左上角坐标，关门后按两个面的中心对齐。
+            dx=(p[a['face']]['w']-p[b['face']]['w'])/2
+            dy=(p[a['face']]['h']-p[b['face']]['h'])/2
+            x+=dx;x2+=dx;y+=dy;y2+=dy
         if max(l,x)<min(r,x2) and max(t,y)<min(u,y2):
             part=('安装板' if a['face']=='panel' else '柜门')+'重叠' if same else '安装板与柜门关闭干涉'
             add(a,f"{part} · {a['tag']} / {b['tag']}",'矩形包络和净深','冲突',[b['id']])

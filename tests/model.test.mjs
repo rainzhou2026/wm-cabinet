@@ -1,6 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {replacePart,template} from '../web/model.js'
+import {replacePart,template,world,pinLocal,doorSide,doorSplit} from '../web/model.js'
+test('拖动端子使用器件自身坐标，双开门归属按旋转后的宽度计算',()=>{
+  const d={x:355,y:78,w:110,h:48,face:'door'},pin={x:25.5,y:17.75}
+  const p={door:{w:800,mode:'double'}}
+  assert.equal(doorSplit(p.door),400)
+  for(const rotation of [0,90,180,270]){
+    d.rotation=rotation
+    const [x,y]=world(d,pin)
+    assert.deepEqual(pinLocal(d,{x,y}),pin)
+    assert.equal(doorSide(p,d),rotation%180?'left':'right')
+  }
+  assert.equal(doorSplit({w:800}),null)
+})
 const pin=(id,no,role,side='内侧')=>({id,no,role,layer:'1',side,capacity:1})
 const x={id:'x',tag:'X1',model:'X',face:'panel',confirmed:true,pins:[
   pin('a','03','指示输出'),pin('b','03','备用','外侧'),pin('c','04','指示返回')

@@ -93,6 +93,20 @@ details:not([open]) summary .ico{transform:rotate(-90deg)}
 #draft:active,.part:active{cursor:grabbing}
 .part{cursor:move}
 .wire,.pin{cursor:pointer}
+.pm-hint{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#496674;margin:5px 0 9px;flex-wrap:wrap}
+.pm-hint output{font-variant-numeric:tabular-nums;color:#07695f;font-weight:600}
+.pm-pad{padding:18px;background:#eff5f6;border-radius:6px;margin-bottom:14px}
+.pm-face{position:relative;margin:auto;cursor:crosshair;touch-action:none;user-select:none;outline:1px solid #839ca8;background:linear-gradient(90deg,#d2dfe6 1px,transparent 1px),linear-gradient(#d2dfe6 1px,transparent 1px),#f8fbfc;background-size:10% 10%}
+.pm-face img{width:100%;height:100%;position:absolute;object-fit:contain;pointer-events:none}
+.pm-face button[data-dot]{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:0;min-height:0;width:10px;height:10px;border-radius:50%;background:white;border:2px solid #38627f;cursor:grab;opacity:1;box-shadow:0 0 0 1px #fff}
+.pm-face button[data-dot]:disabled{pointer-events:none}
+.pm-face button[data-dot].current{z-index:1;width:16px;height:16px;background:#00846f;border:3px solid #fff;box-shadow:0 0 0 2px #00846f}
+.pm-face button[data-dot]:active{cursor:grabbing}
+dialog:has(.pin-editor){width:815px}
+.modalbody:has(.pin-editor){max-height:calc(100dvh - 158px)}
+.pin-editor{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px}
+.pin-editor summary{cursor:pointer;color:#0c7169;font-size:12px;margin:12px 0 8px}
+@media(max-width:720px){.pin-editor{grid-template-columns:1fr;gap:6px}}
 .pin:hover circle{stroke:#f78b29;stroke-width:3}
 .part:hover>g:first-of-type{opacity:.91}
 .viewlabel{position:absolute;pointer-events:none;top:16px;left:15px;font-weight:600;color:#526779;font-size:12px}
@@ -128,6 +142,14 @@ h4,.fact{display:flex;align-items:center;justify-content:space-between}
 .field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#65788a;min-width:0}
 .field input,.field select{width:100%;min-width:0;height:32px;line-height:1.5;border:1px solid #d9e2e8;padding:0 8px;border-radius:5px;color:#263c50;background:#fcfdfe;font-size:13px}
 .field input[type=file]{padding:5px}
+.door-pair,.door-right,.door-preview{margin:10px 0}
+.door-width,.door-preview span{padding:6px;background:#e7f4f1;text-align:center;color:#176756;border-radius:4px}
+.door-preview{display:grid;gap:3px}
+.door-preview span{overflow:hidden;white-space:nowrap;border:1px solid #8fbfb9}
+.door-preview span:first-child{border-left-width:4px}
+.door-preview span:last-child{border-right-width:4px}
+.door-settings .note{margin-top:8px;line-height:1.6}
+dialog:has(.door-settings) .modalbody{max-height:calc(100dvh - 170px)}
 .field input:disabled,.field select:disabled{opacity:.65}
 .field input:hover,.field select:hover{border-color:#a0b5c6}
 .field input:focus,.field select:focus{outline:none;border-color:#199986;box-shadow:0 0 0 2px #0a917516}

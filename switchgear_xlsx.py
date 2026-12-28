@@ -54,14 +54,18 @@ def workbook(p, a):
         ws.oddFooter.center.text='&P / &N'
         return ws
 
-    cabinets, bars = [], []
+    cabinets, bars, feeds = [], [], []
     for row,s in zip(p['rows'],a['summary']):
         bars.append([s['label'],s['width'] or MISSING,s['bar'],s['area'] or MISSING,
                      row['count'] or MISSING,s['length'] or MISSING])
         for c in row['cabinets']:
             cabinets.append([c['tag'], cabinet_family(row, c),row['voltage'], ROLES[c['role']], c['name'],
-                             c['qty'] if c['role']=='out' else '—', c['current'] or MISSING,
+                             c['qty'] if c['role']=='out' else '—', '见出线回路' if c.get('feeds') else c['current'] or MISSING,
                              *(c[k] or MISSING for k in ['width','height','depth']), c['note']])
+            for n,feed in enumerate(c.get('feeds',[]),1):
+                feeds.append([c['tag'],cabinet_family(row,c),n,feed['name'],feed['current'] or MISSING,
+                              *(feed['specs'].get(k) or MISSING for k in ['switch','ct']),
+                              feed['specs'].get('relay') or (MISSING if cabinet_family(row,c)=='KYN28A-12' else '—')])
     sheet('柜列明细',['柜号','系列','系统电压 V','柜型','回路名称','出线回路数','电流 A','宽 mm','高 mm','深 mm','备注'],
           [13,15,14,17,21,14,12,11,11,11,32],cabinets,'按柜列从左至右排列。尺寸、选型与图纸需经专业复核。')
     sheet('母排估算',['柜列','总宽 mm','材质及规格','单根截面 mm²','贯通总根数','通长合计 m'],
@@ -69,7 +73,7 @@ def workbook(p, a):
     data = [[x['location'],x['name'],x['detail'],x['spec'] or ('见规格' if x['part']=='bar' else MISSING),
              x['unit'],x['qty'],x['price'],None] for x in a['items']]
     ws = sheet('清单报价',['位置','项目','规格','选用型号或说明','单位','数量','单价 / 元','金额 / 元'],
-               [15,19,29,32,9,13,18,21],data,'空白单价或数量不计金额。仅统计列内功能单元和母排，未计安装、税费及其他配套费用。')
+               [15,19,29,32,9,13,18,21],data,'空白单价或数量不计金额。含所列功能单元、补充器件和母排，未计安装、税费及其他配套费用。')
     n=ws.max_row
     for i in range(4,n+1):
         ws[f'H{i}']=f'=IF(COUNT(F{i}:G{i})=2,ROUND(F{i}*G{i},2),"")'
@@ -95,4 +99,7 @@ def workbook(p, a):
         issues.append([location,'结构冲突' if entry['conflict'] else '待确认',entry['text']])
     sheet('方案核对',['位置','类别','核对内容'],[26,17,88],issues,
           '方案未进行保护整定、短路、温升或绝缘验证。所有核对项均须由专业人员确认。')
+    if feeds:
+        sheet('出线回路',['柜号','系列','序号','回路名称','电流 A','主开关','电流互感器组','保护装置'],
+              [14,16,10,24,15,27,25,26],feeds,'仅列逐路选型的出线柜。单价与数量见清单报价，每面柜只计一套柜体。')
     return book

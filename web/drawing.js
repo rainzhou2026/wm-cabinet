@@ -1,7 +1,7 @@
 import {visiblePart,drawingLayers} from './draft-tools.js'
 import {wireDiameter} from './cable.js'
 import {esc} from './ui.js'
-import {colors,world,size,pinMap} from './model.js'
+import {colors,world,size,pinMap,doorSplit} from './model.js'
 import {source} from './appearance.js'
 const rect=(x,y,w,h,fill,r=0,stroke='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
 const circle=(x,y,r,fill,stroke='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
@@ -53,6 +53,13 @@ export function draw(p,a,state,frame){
   let html=field?'':dim(w,0,-fs*1.65,0)+dim(h,-fs*1.65,h,-90)
   html+=rect(0,0,w,h,field?'#ffffff88':'url(#steel)',5,'#869fae',stroke(1.2))+rect(0,0,w,h,'url(#panelDots)')+
       (field?'':[[14,14],[w-14,14],[14,h-14],[w-14,h-14]].map(([x,y])=>screw(x,y,5)).join(''))
+  const split=doorSplit(p.door)
+  if(face==='door'&&split){
+    html+=`<g data-door-seam="${split}"><path d="M${split} 0V${h}" stroke="#486371" stroke-width="${stroke(3)}"/>`+
+      [[0,split,'左门'],[split,w,'右门']].map(([l,r,label])=>
+        text((l+r)/2,h+1.5*fs,label+' · '+ +(r-l).toFixed(3)+' mm',fs,'#19645e',650)).join('')+'</g>'
+    for(const edge of [0,w])for(const y of [h*.18,h*.82])html+=rect(edge-fs*.28,y-fs,fs*.56,fs*2,'#637f8b',2)
+  }
   for(const d of pieces.sort((a,b)=>order(a)-order(b))){
     const [bw,bh]=size(d)
     const trans={0:'',90:`translate(${d.h} 0) rotate(90)`,180:`translate(${d.w} ${d.h}) rotate(180)`,270:`translate(0 ${d.w}) rotate(270)`}[d.rotation]
@@ -70,11 +77,18 @@ export function draw(p,a,state,frame){
 </g>`
   }
   if(field)html+=text(80,34,'柜体进线口 · 示意',fs,dimColor)
-  if(!p.devices.some(d=>d.face===face))html+=text(w/2,h/2,field?'从左侧添加现场器件':'拖入器件开始布置',fs*1.25,dimColor)
+  if(!p.devices.some(d=>d.face===face)){
+    if(face==='door'&&split)for(const x of [split/2,(split+w)/2])html+=text(x,h/2,'拖入器件',fs,dimColor)
+    else html+=text(w/2,h/2,field?'从左侧添加现场器件':'拖入器件开始布置',fs*1.25,dimColor)
+  }
   if(!field){
     for(const [i,point] of [[0,{x:0,y:p.hinge.y}],[1,p.entry]]){
       if(i&&face!=='panel')continue
-      html+=circle(point.x,point.y,fs*.56,'#fff',dimColor,stroke(1.3))+text(point.x+fs*2.45,point.y,i?'进线':'过门',fs*.92,dimColor)
+      html+=circle(point.x,point.y,fs*.56,'#fff',dimColor,stroke(1.3))+text(point.x+fs*2.45,point.y,i?'进线':split?'左过门':'过门',fs*.92,dimColor)
+    }
+    if(split){
+      const y=p.hinge.rightY??p.hinge.y
+      html+=circle(w,y,fs*.56,'#fff',dimColor,stroke(1.3))+text(w-fs*2.45,y,'右过门',fs*.92,dimColor)
     }
   }
   const pins=pinMap(p)
@@ -100,15 +114,16 @@ export function draw(p,a,state,frame){
       }
       continue
     }
-    const points=pts.map(q=>q.x+','+q.y).join(' ')
+    const points=pts.map((q,i)=>(!i||q.leaf!==pts[i-1].leaf?'M':'L')+q.x+','+q.y).join(' ')
     const c=bad.has(w.id)?'#d34637':Object.hasOwn(colors,w.color)?colors[w.color]:'#477387'
     const n=Math.max(1.25,Math.min(3.1,wireDiameter(w)*(dense ? .94 : 1.2)))
     html+=`<g data-id="${w.id}" class="wire" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${sw&&id!==w.id?.38:1}">
       <title>${esc(w.no+' · '+w.signal)}</title>
-      <polyline points="${points}" stroke="${id===w.id?'#ffd980':'#ffffffdb'}" stroke-width="${stroke(n+(id===w.id?4:1.8))}"/>
-      <polyline points="${points}" stroke="${c}" stroke-width="${stroke(n)}" ${field||r.reason&&r.type!=='现场线'?'stroke-dasharray="6 4"':''}/>
-      <polyline points="${points}" stroke="transparent" stroke-width="${stroke(10)}"/></g>`
-    const sorted=pts.slice(1).map((q,i)=>[q,pts[i],Math.hypot(q.x-pts[i].x,q.y-pts[i].y)]).sort((a,b)=>b[2]-a[2])
+      <path d="${points}" stroke="${id===w.id?'#ffd980':'#ffffffdb'}" stroke-width="${stroke(n+(id===w.id?4:1.8))}"/>
+      <path d="${points}" stroke="${c}" stroke-width="${stroke(n)}" ${field||r.reason&&r.type!=='现场线'?'stroke-dasharray="6 4"':''}/>
+      <path d="${points}" stroke="transparent" stroke-width="${stroke(10)}"/></g>`
+    const sorted=pts.slice(1).map((q,i)=>[q,pts[i],Math.hypot(q.x-pts[i].x,q.y-pts[i].y)]).filter(([u,v])=>u.leaf===v.leaf).sort((a,b)=>b[2]-a[2])
+    if(!sorted.length)continue
     const [q,z,len]=sorted[0]
     if(len>fs*4&&layers.numbers&&(!sw||!dense||sw.id===w.id)){
       const x=(q.x+z.x)/2,y=(q.y+z.y)/2,ww=fs*Math.max(3.55,w.no.length*.61+.65)
@@ -123,7 +138,7 @@ export function draw(p,a,state,frame){
     const [x,y]=world(d,t),active=start===t.id||sw&&[sw.from,sw.to].includes(t.id)
     const col=active?'#f08922':usedPins.has(t.id)?'#006f62':t.role==='备用'?'#6f8090':'#a9611a'
     const tight=d.pins.length>8&&scale<1.1
-    if(!active&&!layers.pins&&tool!=='wire'&&(tight||scale<.6))continue
+    if(!active&&!layers.pins&&tool!=='wire'&&!(state.right==='pins'&&id===d.id)&&(tight||scale<.6))continue
     const labelY=y+(t.y>d.h/2?1:-1)*fs*1.44
     const showPin=active||((layers.pins||tool==='wire'&&!tight)&&room(x,labelY,fs*(t.no.length*.62+.7),false))
     const radius=active?5:tight?2.35:tool==='wire'?4.4:3.5

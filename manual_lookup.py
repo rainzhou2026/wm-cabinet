@@ -224,11 +224,16 @@ def _html(data, code, host):
         if not _matches(body, code) or not re.search(r"Supply voltage|General information|Product type designation|Technical data", body, re.I):
             return "", {}, ""
         title = body[body.upper().find(code):].partition("General information")[0]
+        dims = {}
+        section = re.search(r'\bDimensions\s+Width\s+([\d.,]+)\s*mm\s+Height\s+([\d.,]+)\s*mm\s+Depth\s+([\d.,]+)\s*mm\b',body,re.I)
+        if section and all(re.fullmatch(r'\d+(?:[.,]\d+)?',n) for n in section.groups()):
+            dims = {key:float(n.replace(',','.')) for key,n in zip('whd',section.groups())}
         io = re.search(r"(\d+) DI ([0-9.]+) V DC; (\d+) DO ([0-9.]+) V DC; (\d+) AI ([0-9.-]+) V DC", title)
         if io:
             di, vin, do, vout, ai, voltage = io.groups()
             return (f"原厂产品页 · {code} · 数字输入 {di} 路 DC {vin} V，数字输出 {do} 路 DC {vout} V，"
-                    f"模拟输入 {ai} 路 DC {voltage} V"), {"di": int(di), "do": int(do), "ai": int(ai)}, ""
+                    f"模拟输入 {ai} 路 DC {voltage} V"), {"di": int(di), "do": int(do), "ai": int(ai), **dims}, ""
+        if dims:return f"原厂产品页 · {code} · 外形尺寸",dims,""
     elif host == "www.proface.com":
         if not title or "Product or component type" not in body:
             return "", {}, ""

@@ -21,11 +21,11 @@ from reportlab.pdfgen import canvas
 if __package__:
     from .mounting import purchase_parts
     from .appearance import picture, product
-    from .engine import bounds, size, world
+    from .engine import bounds, size, world, door_split, door_leaf, hinge_at
 else:
     from mounting import purchase_parts
     from appearance import picture, product
-    from engine import bounds, size, world
+    from engine import bounds, size, world, door_split, door_leaf, hinge_at
 
 TABLES = ("接线与线号.xlsx", "物料清单.xlsx", "变更与实装.xlsx")
 DRAWINGS = ("发图清单.pdf", "布置与开孔图.pdf", "电气与端子图.pdf")
@@ -928,6 +928,19 @@ def _face_view(c, face, parts, surface="panel", project=None):
                 _dimension(c, a, b, 22, _num(xs[1]-xs[0]))
                 _dimension(c, a, point(xs[0], ys[0]), -24, _num(ys[1]-ys[0]))
     if project:
+        split=door_split(project)
+        if split:
+            if surface=='door':
+                sx,_=point(split,0)
+                c.line(sx,y0,sx,y0-fh)
+                for left,right,name in ((0,split,'左门'),(split,face['w'],'右门')):
+                    _text(c,point(left,0)[0],y0-fh-13,name+' '+_num(right-left)+' mm',(right-left)*scale,10,'center')
+            (right_x,right_y),_=hinge_at(project,surface,'right')
+            hx,hy=point(right_x,right_y)
+            c.line(hx,hy,hx-9,hy+4)
+            c.line(hx,hy,hx-9,hy-4)
+            c.line(hx-9,hy-4,hx-9,hy+4)
+            _text(c,hx-18,hy+8,'PR',18,9)
         hx, hy = point(0, project["hinge"]["y"])
         c.setLineWidth(1)
         c.line(hx, hy, hx+9, hy+4)
@@ -963,6 +976,9 @@ def _visual_panel(doc, surface, left, bottom, width, height, wire=None):
     c.setFillGray(.945)
     c.setStrokeGray(.35)
     c.rect(x0, y0-fh, fw, fh, fill=1)
+    if surface=='door' and door_split(idx.p):
+        sx=x0+door_split(idx.p)*k
+        c.line(sx,y0,sx,y0-fh)
     frame = c.beginPath()
     frame.rect(x0, y0-fh, fw, fh)
     c.clipPath(frame, stroke=0)
@@ -1028,15 +1044,16 @@ def _visual_panel(doc, surface, left, bottom, width, height, wire=None):
             _text(c, label+1, ly+4, d["tag"], span-2, sz, "center")
     if wire:
         route=idx.a["routes"][wire["id"]]
-        points = [at(q["x"], q["y"]) for q in (route.get("front") if surface=="panel" and route.get("front") else route["points"]) if q["face"]==surface]
+        path=[q for q in (route.get("front") if surface=="panel" and route.get("front") else route["points"]) if q["face"]==surface]
+        points = [at(q["x"],q["y"]) for q in path]
         if points:
             c.setLineJoin(1)
             c.setLineCap(1)
             for stroke,line in (("#FFFFFF",5),(_wire_color(wire),2.6)):
                 c.setStrokeColor(stroke)
                 c.setLineWidth(line)
-                for a,b in zip(points,points[1:]):
-                    c.line(*a,*b)
+                for index,(a,b) in enumerate(zip(points,points[1:])):
+                    if path[index].get('leaf')==path[index+1].get('leaf'):c.line(*a,*b)
             c.setFillGray(1)
             c.setLineWidth(1.8)
             for point in (points[0],points[-1]):
@@ -1074,9 +1091,10 @@ def _route_notes(doc, wire, x, y, width):
         values=[]
         for side,title in (("panel","板内"),("door","门内")):
             pts=[pt for pt in r["points"] if pt["face"]==side]
-            span=sum(abs(a["x"]-b["x"])+abs(a["y"]-b["y"]) for a,b in zip(pts,pts[1:]))
+            span=sum(abs(a["x"]-b["x"])+abs(a["y"]-b["y"]) for a,b in zip(pts,pts[1:]) if a.get('leaf')==b.get('leaf'))
             values.append(title+" "+_num(span))
-        values.insert(1,"跨接 "+_num(idx.p["hinge"]["length"]))
+        leaves={q.get('leaf') for q in r['points'] if q['face']=='door'}
+        values.insert(1,"跨接 "+_num(sum(hinge_at(idx.p,'door',leaf)[1] for leaf in leaves)))
         rows.append("路径    "+" + ".join(values)+" = "+_num(r["length"])+" mm")
     elif r["length"] is not None:
         rows.append("路径长度    "+_num(r["length"])+" mm")
@@ -1169,7 +1187,8 @@ def _layout(doc):
         rows = []
         for d in parts:
             w, h = size(d)
-            rows.append([d["tag"] + "\n" + d["name"],
+            leaf={'left':'左门 · ','right':'右门 · ','cross':'跨缝 · '}.get(door_leaf(p,d),'')
+            rows.append([d["tag"] + "\n" + leaf + d["name"],
                          f"({_num(d['x'])}, {_num(d['y'])})\n顺时针 {d['rotation']}°",
                          f"{_num(w)} × {_num(h)}\n{d['mount'] or PENDING}",
                          "\n".join(_features(d, doc.idx.patterns.get(d["id"]))) or "按安装方式定位"])
@@ -1178,9 +1197,13 @@ def _layout(doc):
             _face_view(doc.c, p[face], parts, face, p)
             _text(doc.c, LEFT, 103, "X 向右，Y 向下。安装基准为旋转后外框左上角，孔中心及矩形中心均为面坐标。", 542)
             detail = f"P 过门点 (0, {_num(p['hinge']['y'])})   跨接长度 {_num(p['hinge']['length'])}"
+            if door_split(p):
+                (rx,ry),rl=hinge_at(p,face,'right')
+                detail+=f"   PR ({_num(rx)}, {_num(ry)}) 跨接 {_num(rl)}"
             if face == "panel":
                 detail += f"     E 进线点 ({_num(p['entry']['x'])}, {_num(p['entry']['y'])})"
             _text(doc.c, LEFT, 82, detail + "     路径标记不表示加工孔。", 542)
+        if face=='door' and door_split(p):name='双开门'
         doc.table(name + "正视图", "柜门采用关门状态的正视坐标，左上角为原点，单位 mm。圆孔标注直径，矩形开孔标注宽 × 高。"
                   "孔距为表内指定两孔中心的直线距离。", ["位号 / 名称", "安装基准 X, Y", "宽 × 高 / 安装", "孔中心 X, Y / 开孔 / 切割长度"],
                   [88, 105, 104, RIGHT - 596 - 297], rows, left=596, backdrop=backdrop)
